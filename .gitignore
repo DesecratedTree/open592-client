@@ -7,3 +7,12 @@ rl-math.jar
 
 /*.txt
 /*.log
+/launcher
+/build
+/.gradle
+/.idea
+/gradle
+gradlew
+gradlew.bat
+client-current.jar
+.freebuff/controller-support.stash.patch
