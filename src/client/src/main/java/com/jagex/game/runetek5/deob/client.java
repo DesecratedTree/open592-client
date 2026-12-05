@@ -91,6 +91,7 @@ import com.jagex.game.runetek5.deob.FloType;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
+import com.jagex.game.runetek5.graphics.NativeLibraries;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.deob.Class189;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub5;
@@ -1175,10 +1176,26 @@ public final class client extends GameShell {
 				Static366.aClass76_100 = RequestManager.method3820(false, 30, true);
 				Shadow.aString53 = Class191.aClass83_117.method2267(NativeBillboardFace.anInt3423);
 				GlFramebuffer.anInt4590 = 15;
-				Static1.anInt5 = 30;
+				Static1.anInt5 = 25;
 			} else {
 				Shadow.aString53 = Class4_Sub7.aClass83_18.method2267(NativeBillboardFace.anInt3423);
 				GlFramebuffer.anInt4590 = 12;
+			}
+		} else if (Static1.anInt5 == 25) {
+			// Index 30 is registered above; install and load its natives before
+			// the other indexes and before any toolkit is created.
+			if (NativeLibraries.prepare()) {
+				try {
+					NativeLibraries.load("jaclib");
+				} catch (Throwable ignored) {
+					// GlToolkit reports the missing native and falls back.
+				}
+				Shadow.aString53 = Class191.aClass83_117.method2267(NativeBillboardFace.anInt3423);
+				GlFramebuffer.anInt4590 = 18;
+				Static1.anInt5 = 30;
+			} else {
+				Shadow.aString53 = Class4_Sub7.aClass83_18.method2267(NativeBillboardFace.anInt3423);
+				GlFramebuffer.anInt4590 = 16;
 			}
 		} else if (Static1.anInt5 == 30) {
 			local10 = 0;
