@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.ui.InterfaceHookQueue;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -32,14 +33,11 @@ import com.jagex.game.runetek5.deob.FloType;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.config.material.texture.TextureOpKaleidoscope;
 import com.jagex.game.runetek5.deob.Class135;
-import com.jagex.game.runetek5.deob.Class164;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpCurve;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Class79_Sub1;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
@@ -54,7 +52,6 @@ import com.jagex.game.runetek5.deob.Class191;
 import com.jagex.game.runetek5.graphics.texture.RectangularTextureGL;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
 import com.jagex.game.runetek5.deob.TileLighting;
-import com.jagex.game.runetek5.deob.GlVboElementsArrayBuffer;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
 import com.jagex.game.runetek5.deob.SpotAnimation;
 import com.jagex.game.runetek5.deob.Class190;
@@ -68,13 +65,11 @@ import com.jagex.game.runetek5.deob.Class4_Sub6_Sub23;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.deob.TextureOpBlend;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
-import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
 import com.jagex.game.runetek5.deob.Class7;
 import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import com.jagex.game.runetek5.EnvironmentSampler;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMandelbrot;
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.graphics.light.LightGL;
 import com.jagex.game.runetek5.deob.Class145_Sub1;
@@ -85,15 +80,12 @@ import com.jagex.game.runetek5.config.material.texture.TextureType;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
-import com.jagex.game.runetek5.tools.Isaac;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSprite;
 import com.jagex.game.runetek5.deob.Class193;
-import com.jagex.game.runetek5.deob.Class4_Sub17;
 import com.jagex.game.runetek5.deob.Class95_Sub3;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Class105;
 import com.jagex.game.runetek5.deob.Class208;
-import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
 import com.jagex.game.runetek5.deob.Class154;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
@@ -101,7 +93,6 @@ import com.jagex.game.runetek5.config.material.texture.operation.TextureOpDiagon
 import com.jagex.game.runetek5.deob.DequeIterator;
 import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
@@ -111,7 +102,6 @@ import com.jagex.game.runetek5.cache.node.GlGroundLayer;
 import com.jagex.game.runetek5.deob.Class21;
 import com.jagex.game.runetek5.deob.Class58;
 import com.jagex.game.runetek5.js5.request.RequestManager;
-import com.jagex.game.runetek5.deob.Class3_Sub4;
 import com.jagex.game.runetek5.config.rsinterface.Component;
 @OriginalClass("client!wa")
 public abstract class Class174 {
@@ -551,89 +541,49 @@ public abstract class Class174 {
 			ParticleNode.aClass4_Sub12_Sub1_5.method2532(Class145_Sub1.anInt7274 | Class4_Sub6_Sub25.anInt4958 << 14 | Class16_Sub4.anInt3644 << 28);
 			AbstractFontRenderer.aBoolean588 = false;
 		}
-		while (true) {
-			@Pc(1462) HookRequest local1462;
-			@Pc(1467) com.jagex.game.runetek5.config.rsinterface.Component local1467;
-			do {
-				local1462 = (HookRequest) ComponentSurface.aClass183_52.method4136();
-				if (local1462 == null) {
-					while (true) {
-						do {
-							local1462 = (HookRequest) TextureOpCurve.aClass183_3.method4136();
-							if (local1462 == null) {
-								while (true) {
-									do {
-										local1462 = (HookRequest) TextureOpMandelbrot.aClass183_35.method4136();
-										if (local1462 == null) {
-											if (GlGroundLayer.aClass247_2 == null) {
-												SpotAnimation.anInt1367 = 0;
-											}
-											if (Static281.aClass247_12 != null) {
-												Static1.method3();
-											}
-											if (GlToolkit.activeChildCount > 0 && Static384.aClass244_1.isControlHeld() && Static384.aClass244_1.isKeyHeld(81) && PointLight.pendingWheelDelta != 0) {
-												local416 = Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82 - PointLight.pendingWheelDelta;
-												if (local416 < 0) {
-													local416 = 0;
-												} else if (local416 > 3) {
-													local416 = 3;
-												}
-												Class4_Sub21_Sub2.method3168(local416, OpenGLTextureCache.anInt1771 + Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseY[0], Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseX[0] + Class50_Sub1.anInt3453);
-											}
-											ObjStackEntity.method730();
-											for (local416 = 0; local416 < 5; local416++) {
-												@Pc(1675) int local1675 = Class95_Sub3.anIntArray486[local416]++;
-											}
-											if (TextureOpKaleidoscope.aBoolean256 && FloType.aLong119 < Class168.method3962() - 60000L) {
-												Class190.method4216();
-											}
-											Class105.anInt6744++;
-											if (Class105.anInt6744 > 50) {
-												PingWorker.method5476(Static14.aClass215_2);
-											}
-											if (Class58.aBoolean159) {
-												Class95_Sub3_Sub1.method4996();
-												Class58.aBoolean159 = false;
-											}
-											try {
-												if (QuickchatMessageTypeList.aClass11_5 != null && ParticleNode.aClass4_Sub12_Sub1_5.currentPosition > 0) {
-													GlRenderList.anInt1097 += ParticleNode.aClass4_Sub12_Sub1_5.currentPosition;
-													QuickchatMessageTypeList.aClass11_5.method142(ParticleNode.aClass4_Sub12_Sub1_5.currentPosition, ParticleNode.aClass4_Sub12_Sub1_5.buffer);
-													ParticleNode.aClass4_Sub12_Sub1_5.currentPosition = 0;
-													Class105.anInt6744 = 0;
-													return;
-												}
-												return;
-											} catch (@Pc(1884) IOException local1884) {
-												ParticleEffector.method2731();
-												return;
-											}
-										}
-										local1467 = local1462.source;
-										if (local1467.anInt6865 < 0) {
-											break;
-										}
-										local840 = ParticleBinaryTree.method5121(local1467.anInt6850);
-									} while (local840 == null || local840.slotChildren == null || local1467.anInt6865 >= local840.slotChildren.length || local1467 != local840.slotChildren[local1467.anInt6865]);
-									Static271.executeHookInner(local1462);
-								}
-							}
-							local1467 = local1462.source;
-							if (local1467.anInt6865 < 0) {
-								break;
-							}
-							local840 = ParticleBinaryTree.method5121(local1467.anInt6850);
-						} while (local840 == null || local840.slotChildren == null || local1467.anInt6865 >= local840.slotChildren.length || local840.slotChildren[local1467.anInt6865] != local1467);
-						Static271.executeHookInner(local1462);
-					}
-				}
-				local1467 = local1462.source;
-				if (local1467.anInt6865 < 0) {
-					break;
-				}
-				local840 = ParticleBinaryTree.method5121(local1467.anInt6850);
-			} while (local840 == null || local840.slotChildren == null || local840.slotChildren.length <= local1467.anInt6865 || local1467 != local840.slotChildren[local1467.anInt6865]);
-			Static271.executeHookInner(local1462);
+		InterfaceHookQueue.drain();
+		if (GlGroundLayer.aClass247_2 == null) {
+			SpotAnimation.anInt1367 = 0;
+		}
+		if (Static281.aClass247_12 != null) {
+			Static1.method3();
+		}
+		if (GlToolkit.activeChildCount > 0 && Static384.aClass244_1.isControlHeld() && Static384.aClass244_1.isKeyHeld(81) && PointLight.pendingWheelDelta != 0) {
+			local416 = Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82 - PointLight.pendingWheelDelta;
+			if (local416 < 0) {
+				local416 = 0;
+			} else if (local416 > 3) {
+				local416 = 3;
+			}
+			Class4_Sub21_Sub2.method3168(local416, OpenGLTextureCache.anInt1771 + Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseY[0], Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseX[0] + Class50_Sub1.anInt3453);
+		}
+		ObjStackEntity.method730();
+		for (local416 = 0; local416 < 5; local416++) {
+			@Pc(1675) int local1675 = Class95_Sub3.anIntArray486[local416]++;
+		}
+		if (TextureOpKaleidoscope.aBoolean256 && FloType.aLong119 < Class168.method3962() - 60000L) {
+			Class190.method4216();
+		}
+		Class105.anInt6744++;
+		if (Class105.anInt6744 > 50) {
+			PingWorker.method5476(Static14.aClass215_2);
+		}
+		if (Class58.aBoolean159) {
+			Class95_Sub3_Sub1.method4996();
+			Class58.aBoolean159 = false;
+		}
+		try {
+			if (QuickchatMessageTypeList.aClass11_5 != null && ParticleNode.aClass4_Sub12_Sub1_5.currentPosition > 0) {
+				GlRenderList.anInt1097 += ParticleNode.aClass4_Sub12_Sub1_5.currentPosition;
+				QuickchatMessageTypeList.aClass11_5.method142(ParticleNode.aClass4_Sub12_Sub1_5.currentPosition, ParticleNode.aClass4_Sub12_Sub1_5.buffer);
+				ParticleNode.aClass4_Sub12_Sub1_5.currentPosition = 0;
+				Class105.anInt6744 = 0;
+				return;
+			}
+			return;
+		} catch (@Pc(1884) IOException local1884) {
+			ParticleEffector.method2731();
+			return;
 		}
 	}
 @OriginalMember(owner = "client!wa", name = "a", descriptor = "(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;")

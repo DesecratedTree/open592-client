@@ -44,6 +44,25 @@ names and annotations intact. Mark added hooks in deobfuscated code with
   priorities and resolves ties during placement. Keep the recording and placement
   passes consistent when changing the tile footprint.
 
+## Interfaces, login and shutdown
+
+- `client/ui/InterfaceProcessor` walks each component's children, dynamic slots
+  and attached interfaces. It keeps the supplied pointer coordinates separate
+  from the mouse recorder's hover position. Use `InterfaceKeys` for shortcuts,
+  `InterfaceContent` for special components such as maps, and `InterfaceHooks`
+  for script events.
+- `InterfaceHookQueue.drain()` runs timer, deferred mouse and general events
+  in that order during login and gameplay. A dynamic child must still occupy
+  its original slot when its hook runs.
+- `client/login/LoginController` drives the login screen in state 10 and
+  reconnects in state 40. `LoginScene` advances the background NPCs and camera.
+  The existing network handlers retain their packet formats and retry rules.
+- `client/lifecycle/ShutdownCoordinator` handles shell stop, destroy and loop
+  exit. Release game resources in `ClientResources` before native unload.
+  The desktop loader uses Swing's exit-on-close behavior. To exercise shell
+  cleanup, call `GameShell.stop()` and allow the four-second grace period to
+  elapse before checking for the shutdown completion message.
+
 ## Timing and verification
 
 Keep game state in the tick. Advance visual effects through

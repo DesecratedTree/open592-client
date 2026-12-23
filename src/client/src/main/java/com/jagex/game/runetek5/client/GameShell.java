@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.client;
 
+import com.jagex.game.runetek5.client.lifecycle.ShutdownCoordinator;
 import com.jagex.game.runetek5.client.bootstrap.RuntimeCompatibility;
 import com.jagex.game.runetek5.client.cycle.ClientLoop;
 import com.jagex.game.runetek5.client.frame.CanvasLayout;
@@ -235,11 +236,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	@OriginalMember(owner = "client!o", name = "stop", descriptor = "()V")
 	@Override
 	public final void stop() {
-		System.out.println("[stop] called");
-		new Exception("stop").printStackTrace(System.out);
-		if (Class174.anApplet_Sub1_2 == this && !FramebufferCompositor.aBoolean675) {
-			Static173.aLong118 = Class168.method3962() + 4000L;
-		}
+		ShutdownCoordinator.stop(this);
 	}
 
 	@OriginalMember(owner = "client!o", name = "update", descriptor = "(Ljava/awt/Graphics;)V")
@@ -260,22 +257,10 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 	@OriginalMember(owner = "client!o", name = "a", descriptor = "(ZZ)V")
 	private void method876(@OriginalArg(1) boolean arg0) {
-		System.out.println("[shutdown] clean=" + arg0);
-		new Exception("shutdown-path").printStackTrace(System.out);
-		ClientFeatures.savePreferences();
-		synchronized (this) {
-			if (FramebufferCompositor.aBoolean675) {
-				return;
-			}
-			FramebufferCompositor.aBoolean675 = true;
-		}
-		if (Class126.aClass66_4.anApplet1 != null) {
-			Class126.aClass66_4.anApplet1.destroy();
-		}
-		try {
-			this.method886();
-		} catch (@Pc(33) Exception local33) {
-		}
+		ShutdownCoordinator.shutdown(this, arg0, this::method886, this::quitJagmisc, this::method880);
+	}
+
+	private void quitJagmisc() {
 		if (this.jagmiscLoaded) {
 			try {
 				jagmisc.quit();
@@ -283,31 +268,6 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			}
 			this.jagmiscLoaded = false;
 		}
-		@Pc(48) SignedResource local48 = Class126.aClass66_4.method1746(Class174.anApplet_Sub1_2.getClass());
-		while (local48.anInt5760 == 0) {
-			Class259.method5503(100L);
-		}
-		if (Class164.aCanvas5 != null) {
-			try {
-				Class164.aCanvas5.removeFocusListener(this);
-				Class164.aCanvas5.getParent().remove(Class164.aCanvas5);
-			} catch (@Pc(75) Exception local75) {
-			}
-		}
-		if (Class126.aClass66_4 != null) {
-			try {
-				Class126.aClass66_4.method1732();
-			} catch (@Pc(83) Exception local83) {
-			}
-		}
-		this.method880();
-		if (ModelNormalsGL.aFrame1 != null) {
-			try {
-				System.exit(0);
-			} catch (@Pc(93) Throwable local93) {
-			}
-		}
-		System.out.println("Shutdown complete - clean:" + arg0);
 	}
 
 	@OriginalMember(owner = "client!o", name = "c", descriptor = "(B)V")
@@ -333,12 +293,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	@OriginalMember(owner = "client!o", name = "destroy", descriptor = "()V")
 	@Override
 	public final void destroy() {
-		if (Class174.anApplet_Sub1_2 == this && !FramebufferCompositor.aBoolean675) {
-			Static173.aLong118 = Class168.method3962();
-			Class259.method5503(5000L);
-			Class99_Sub1.aClass66_5 = null;
-			this.method876(false);
-		}
+		ShutdownCoordinator.destroy(this, () -> this.method876(false));
 	}
 
 	@OriginalMember(owner = "client!o", name = "focusLost", descriptor = "(Ljava/awt/event/FocusEvent;)V")
