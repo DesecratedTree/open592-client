@@ -1,12 +1,9 @@
 package com.jagex.game.runetek5.client.camera;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.Properties;
+
+import com.jagex.game.runetek5.client.config.PreferenceFile;
 
 /**
  * Persists the OSHD-style camera zoom and fog distance targets across
@@ -23,9 +20,6 @@ import java.util.Properties;
  * a level the player set before the change is not silently reinterpreted.
  */
 public final class CameraPreferences {
-
-	/** Subdirectory of the user home holding this client's local settings. */
-	private static final String DIRECTORY_NAME = ".open592";
 
 	private static final String FILE_NAME = "camera.properties";
 
@@ -53,7 +47,7 @@ public final class CameraPreferences {
 	 * stock defaults when nothing valid was saved.
 	 */
 	public static void load() {
-		Properties properties = readProperties();
+		Properties properties = preferences().read();
 		boolean legacy = parseVersion(properties) < VERSION;
 		CameraZoom.snapTo(parseLevel(properties, KEY_ZOOM, CameraZoom.ZOOM_DEFAULT, legacy));
 		FogDistance.snapTo(parseLevel(properties, KEY_FOG, FogDistance.FOG_DEFAULT, legacy));
@@ -65,23 +59,7 @@ public final class CameraPreferences {
 		properties.setProperty(KEY_VERSION, Integer.toString(VERSION));
 		properties.setProperty(KEY_ZOOM, Integer.toString(CameraZoom.getTargetZoom()));
 		properties.setProperty(KEY_FOG, Integer.toString(FogDistance.getTargetFog()));
-		File file = propertiesFile();
-		try {
-			File parent = file.getParentFile();
-			if (parent != null) {
-				parent.mkdirs();
-			}
-			OutputStream out = new FileOutputStream(file);
-			try {
-				properties.store(out, "open592 camera zoom and fog distance");
-			} finally {
-				out.close();
-			}
-		} catch (IOException ignored) {
-			// Persistence is best-effort; the session keeps running.
-		} catch (SecurityException ignored) {
-			// Sandboxed runtimes may forbid local file writes.
-		}
+		preferences().write(properties);
 	}
 
 	/** Test hook: redirects the properties file under the given directory. */
@@ -125,32 +103,7 @@ public final class CameraPreferences {
 		}
 	}
 
-	private static Properties readProperties() {
-		Properties properties = new Properties();
-		File file = propertiesFile();
-		if (!file.isFile()) {
-			return properties;
-		}
-		try {
-			InputStream in = new FileInputStream(file);
-			try {
-				properties.load(in);
-			} finally {
-				in.close();
-			}
-		} catch (IOException ignored) {
-			// Corrupt or unreadable file means stock defaults.
-		} catch (SecurityException ignored) {
-			// Sandboxed runtimes may forbid local file reads.
-		}
-		return properties;
-	}
-
-	private static File propertiesFile() {
-		File directory = directoryOverride;
-		if (directory == null) {
-			directory = new File(System.getProperty("user.home"), DIRECTORY_NAME);
-		}
-		return new File(directory, FILE_NAME);
+	private static PreferenceFile preferences() {
+		return new PreferenceFile(FILE_NAME, "open592 camera zoom and fog distance", directoryOverride);
 	}
 }

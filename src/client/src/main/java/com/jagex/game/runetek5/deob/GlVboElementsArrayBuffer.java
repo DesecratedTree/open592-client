@@ -8,8 +8,7 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.buffer.ElementsBufferGL;
-import com.jagex.game.runetek5.client.animation.Tweening;
-import com.jagex.game.runetek5.client.cursor.CursorSettings;
+import com.jagex.game.runetek5.client.features.FeatureCommands;
 import com.jagex.game.runetek5.client.render.RenderCores;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
@@ -17,7 +16,6 @@ import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 import jagex3.jagmisc.jagmisc;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.client.cycle.FrameRateLimit;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpPerlinNoise;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
@@ -180,22 +178,10 @@ public final class GlVboElementsArrayBuffer extends AbstractArbBufferGL implemen
 				Static441.method5568(MusicPatch.aBoolean507 ? "fps debug enabled" : "fps debug disabled");
 				return;
 			}
-			if (arg0.equalsIgnoreCase("cursor")) {
-				boolean cursorsEnabled = CursorSettings.toggle();
-				CursorSettings.save();
-				Static441.method5568(cursorsEnabled ? "custom cursors enabled" : "custom cursors disabled");
-				return;
-			}
-			if (arg0.equalsIgnoreCase("cursoron")) {
-				CursorSettings.setEnabled(true);
-				CursorSettings.save();
-				Static441.method5568("custom cursors enabled");
-				return;
-			}
-			if (arg0.equalsIgnoreCase("cursoroff")) {
-				CursorSettings.setEnabled(false);
-				CursorSettings.save();
-				Static441.method5568("custom cursors disabled");
+			// Not part of the original client. Keep local commands behind the console permission check.
+			String response = FeatureCommands.execute(arg0);
+			if (response != null) {
+				Static441.method5568(response);
 				return;
 			}
 			if (arg0.equals("systemmem")) {
@@ -459,12 +445,6 @@ public final class GlVboElementsArrayBuffer extends AbstractArbBufferGL implemen
 				Static441.method5568("Failed to enable bloom");
 				return;
 			}
-			if (arg0.equalsIgnoreCase("tween")) {
-				boolean tweening = Tweening.toggle();
-				Tweening.save();
-				Static441.method5568(tweening ? "Forced tweening ENABLED!" : "Forced tweening disabled.");
-				return;
-			}
 			if (arg0.equalsIgnoreCase("shiftclick")) {
 				if (!Country.aBoolean692) {
 					Static441.method5568("Shift-click ENABLED!");
@@ -610,13 +590,6 @@ public final class GlVboElementsArrayBuffer extends AbstractArbBufferGL implemen
 					TextureOpBrightness.aClass50_Sub1_1.anInt3437 = local106;
 				}
 				Static441.method5568("cpuusage=" + TextureOpBrightness.aClass50_Sub1_1.anInt3437);
-				return;
-			}
-			if (arg0.startsWith("maxfps")) {
-				if (arg0.length() > 6) {
-					FrameRateLimit.setConfiguredFps(ParticleProducerType.method3113(arg0.substring(6).trim()));
-				}
-				Static441.method5568("maxfps=" + FrameRateLimit.getConfiguredFps() + " (0 = uncapped)");
 				return;
 			}
 			if (arg0.startsWith("getclientvarpbit")) {

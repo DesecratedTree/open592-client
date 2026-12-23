@@ -1,0 +1,28 @@
+# Adding a built-in feature to 592
+
+The Java sources below live under `src/client/src/main/java/com/jagex/game/runetek5`.
+Following [Void's 634 client](https://github.com/2011Scape/634-client), keep original
+names and annotations intact. Mark added hooks in deobfuscated code with
+`// Not part of the original client.`
+
+## Example: custom cursors
+
+1. `client/cursor/CursorSettings` owns the default, current value and saved key.
+   `client/config/PreferenceFile` handles file access under `~/.open592` when the
+   directory argument is null. Pass a temporary directory in tests.
+2. `client/features/ClientFeatures.loadPreferences()` restores the setting from
+   `client.init()`. Keep renderer-dependent settings at renderer setup, as
+   `RenderCores` does.
+3. `client/features/FeatureCommands.execute()` handles local console input after
+   the existing permission check in `GlVboElementsArrayBuffer.method5186`.
+   Return a message for a handled command and null for legacy dispatch.
+4. The cursor application path in `Static368` consults the same setting.
+   Other entry points, including scripts, should use the same state owner.
+
+## Timing and verification
+
+Keep game state in the tick. Advance visual effects through
+`FramePresentation.beginFrame(delta)`, using elapsed time for easing.
+Add tests under the matching package in `src/client/src/test/java`.
+Run `./gradlew test :compileClientJava` and check defaults and changed
+settings in `./gradlew runClient`.

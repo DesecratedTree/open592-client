@@ -1,12 +1,9 @@
 package com.jagex.game.runetek5.client.animation;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.Properties;
+
+import com.jagex.game.runetek5.client.config.PreferenceFile;
 
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 
@@ -25,9 +22,6 @@ import com.jagex.game.runetek5.deob.OutputStream_Sub1;
  * ones that would otherwise step.
  */
 public final class Tweening {
-
-	/** Subdirectory of the user home holding this client's local settings. */
-	private static final String DIRECTORY_NAME = ".open592";
 
 	private static final String FILE_NAME = "tween.properties";
 
@@ -71,40 +65,14 @@ public final class Tweening {
 	 * and switch tweening off.
 	 */
 	public static void load() {
-		Properties properties = readProperties();
-		String value = properties.getProperty(KEY_ENABLED);
-		if (value != null) {
-			String trimmed = value.trim();
-			if (trimmed.equalsIgnoreCase("true")) {
-				enabled = true;
-			} else if (trimmed.equalsIgnoreCase("false")) {
-				enabled = false;
-			}
-		}
-		OutputStream_Sub1.aBoolean244 = enabled;
+		setEnabled(preferences().readBoolean(KEY_ENABLED, enabled));
 	}
 
 	/** Persists the choice. Safe to call on every change. */
 	public static void save() {
 		Properties properties = new Properties();
 		properties.setProperty(KEY_ENABLED, Boolean.toString(enabled));
-		File file = propertiesFile();
-		try {
-			File parent = file.getParentFile();
-			if (parent != null) {
-				parent.mkdirs();
-			}
-			OutputStream out = new FileOutputStream(file);
-			try {
-				properties.store(out, "open592 animation tweening");
-			} finally {
-				out.close();
-			}
-		} catch (IOException ignored) {
-			// Persistence is best-effort; the session keeps running.
-		} catch (SecurityException ignored) {
-			// Sandboxed runtimes may forbid local file writes.
-		}
+		preferences().write(properties);
 	}
 
 	/** Restores the shipped default and pushes it. */
@@ -122,32 +90,7 @@ public final class Tweening {
 		setEnabled(value);
 	}
 
-	private static Properties readProperties() {
-		Properties properties = new Properties();
-		File file = propertiesFile();
-		if (!file.isFile()) {
-			return properties;
-		}
-		try {
-			InputStream in = new FileInputStream(file);
-			try {
-				properties.load(in);
-			} finally {
-				in.close();
-			}
-		} catch (IOException ignored) {
-			// Corrupt or unreadable file means the default.
-		} catch (SecurityException ignored) {
-			// Sandboxed runtimes may forbid local file reads.
-		}
-		return properties;
-	}
-
-	private static File propertiesFile() {
-		File directory = directoryOverride;
-		if (directory == null) {
-			directory = new File(System.getProperty("user.home"), DIRECTORY_NAME);
-		}
-		return new File(directory, FILE_NAME);
+	private static PreferenceFile preferences() {
+		return new PreferenceFile(FILE_NAME, "open592 animation tweening", directoryOverride);
 	}
 }

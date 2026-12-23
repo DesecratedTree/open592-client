@@ -1,12 +1,9 @@
 package com.jagex.game.runetek5.client.render;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.Properties;
+
+import com.jagex.game.runetek5.client.config.PreferenceFile;
 
 import com.jagex.game.runetek5.config.material.texture.TextureType;
 
@@ -28,9 +25,6 @@ import com.jagex.game.runetek5.config.material.texture.TextureType;
  * scratch buffers.
  */
 public final class RenderCores {
-
-	/** Subdirectory of the user home holding this client's local settings. */
-	private static final String DIRECTORY_NAME = ".open592";
 
 	private static final String FILE_NAME = "render.properties";
 
@@ -122,7 +116,7 @@ public final class RenderCores {
 	 * resolved through {@link #resolve}, so it can never widen the range.
 	 */
 	public static void load() {
-		Properties properties = readProperties();
+		Properties properties = preferences().read();
 		int saved = parseCores(properties);
 		cores = resolve(saved, Runtime.getRuntime().availableProcessors());
 		TextureType.anInt4043 = cores;
@@ -132,23 +126,7 @@ public final class RenderCores {
 	public static void save() {
 		Properties properties = new Properties();
 		properties.setProperty(KEY_CORES, Integer.toString(get()));
-		File file = propertiesFile();
-		try {
-			File parent = file.getParentFile();
-			if (parent != null) {
-				parent.mkdirs();
-			}
-			OutputStream out = new FileOutputStream(file);
-			try {
-				properties.store(out, "open592 software renderer cores");
-			} finally {
-				out.close();
-			}
-		} catch (IOException ignored) {
-			// Persistence is best-effort; the session keeps running.
-		} catch (SecurityException ignored) {
-			// Sandboxed runtimes may forbid local file writes.
-		}
+		preferences().write(properties);
 	}
 
 	/** Test hook: redirects the properties file under the given directory. */
@@ -175,32 +153,7 @@ public final class RenderCores {
 		}
 	}
 
-	private static Properties readProperties() {
-		Properties properties = new Properties();
-		File file = propertiesFile();
-		if (!file.isFile()) {
-			return properties;
-		}
-		try {
-			InputStream in = new FileInputStream(file);
-			try {
-				properties.load(in);
-			} finally {
-				in.close();
-			}
-		} catch (IOException ignored) {
-			// Corrupt or unreadable file means the machine default.
-		} catch (SecurityException ignored) {
-			// Sandboxed runtimes may forbid local file reads.
-		}
-		return properties;
-	}
-
-	private static File propertiesFile() {
-		File directory = directoryOverride;
-		if (directory == null) {
-			directory = new File(System.getProperty("user.home"), DIRECTORY_NAME);
-		}
-		return new File(directory, FILE_NAME);
+	private static PreferenceFile preferences() {
+		return new PreferenceFile(FILE_NAME, "open592 software renderer cores", directoryOverride);
 	}
 }

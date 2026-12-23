@@ -11,3 +11,4 @@ launcher/src-tauri/gen/
 /gradle
 gradlew
 gradlew.bat
+/launcher
