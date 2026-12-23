@@ -29,6 +29,21 @@ names and annotations intact. Mark added hooks in deobfuscated code with
 | Overlays | `DebugOverlay.drawCompact` draws upward in the viewport. `drawWidget` draws downward and returns whether the widget needs a redraw. Both use the same FPS, renderer and heap summary. |
 | Lifecycle | `ClientFeatures` loads and saves feature preferences. Start requests a pacer and statistics reset. Focus gain only requests a pacer reset. The loop applies both kinds of request. |
 
+## Startup and scene rendering
+
+- `client/bootstrap/StartupParameters` applies applet or standalone arguments.
+  `RuntimeCompatibility` handles the JVM and applet checks before canvas creation.
+- `client/loading/ClientLoading` runs one numbered stage each tick. The stage
+  handlers cover archives and natives, renderer startup, definitions, and login
+  resources. Preserve the stage numbers and wait for pending resources before
+  advancing. The defaults decoder and error screen stay on the original client.
+- `client/cycle/ClientLoop` runs the tick batch and passes the executed count to
+  frame statistics. `client/frame/CanvasLayout` attaches the canvas and checks its
+  size and position once per second using the same timestamp as the statistics.
+- `client/scene/EntityPlacement` scores players and NPCs, records competing tile
+  priorities and resolves ties during placement. Keep the recording and placement
+  passes consistent when changing the tile footprint.
+
 ## Timing and verification
 
 Keep game state in the tick. Advance visual effects through

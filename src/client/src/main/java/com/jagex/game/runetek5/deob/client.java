@@ -1,5 +1,8 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.scene.EntityPlacement;
+import com.jagex.game.runetek5.client.bootstrap.StartupParameters;
+import com.jagex.game.runetek5.client.loading.ClientLoading;
 import com.jagex.game.runetek5.client.input.ClientInput;
 import jagex3.jagmisc.jagmisc;
 import java.awt.Container;
@@ -19,16 +22,6 @@ import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.FileOnDisk;
 import com.jagex.game.runetek5.client.GameShell;
-import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
-import com.jagex.game.runetek5.config.cursor.CursorTypeList;
-import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
-import com.jagex.game.runetek5.config.flo.FloTypeList;
-import com.jagex.game.runetek5.config.flu.FluTypeList;
-import com.jagex.game.runetek5.config.idktype.IDKTypeList;
-import com.jagex.game.runetek5.config.loctype.LocTypeList;
-import com.jagex.game.runetek5.config.mapsprite.MapSpriteTypeList;
-import com.jagex.game.runetek5.config.mec.MECTypeList;
-import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.config.param.ParamTypeList;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
@@ -41,7 +34,6 @@ import com.jagex.game.runetek5.js5.Js5WorkerThread;
 import com.jagex.game.runetek5.js5.request.RequestManager;
 import com.jagex.game.runetek5.js5.request.local.LocalRequester;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.config.struct.StructTypeList;
 import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
@@ -54,43 +46,30 @@ import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub5;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
-import com.jagex.game.runetek5.config.material.texture.ColorImageCache;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
 import com.jagex.game.runetek5.deob.Class70_Sub2;
 import com.jagex.game.runetek5.config.enumtype.EnumType;
-import com.jagex.game.runetek5.deob.Class170;
 import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.JavaMatrix;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
-import com.jagex.game.runetek5.js5.NamedFileReference;
-import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.deob.Class120;
 import com.jagex.game.runetek5.deob.FluType;
-import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
-import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 import com.jagex.game.runetek5.deob.Class210;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.deob.Class145_Sub2;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTile;
 import com.jagex.game.runetek5.deob.Class196;
-import com.jagex.game.runetek5.cache.node.PingRequest;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
-import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
 import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub37;
 import com.jagex.game.runetek5.config.material.texture.TextureOpKaleidoscope;
 import com.jagex.game.runetek5.deob.FloType;
-import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
-import com.jagex.game.runetek5.graphics.NativeLibraries;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.deob.Class189;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub5;
@@ -104,33 +83,24 @@ import com.jagex.game.runetek5.config.material.texture.operation.TextureOpCurve;
 import com.jagex.game.runetek5.deob.Class4_Sub25;
 import com.jagex.game.runetek5.deob.Class48;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
-import com.jagex.game.runetek5.deob.Class225;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.deob.Class79_Sub1;
 import com.jagex.game.runetek5.config.material.MaterialType;
-import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.deob.Class249;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.deob.Class229;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
 import com.jagex.game.runetek5.deob.Class4_Sub10;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.entity.pathingentity.player.PlayerAppearance;
-import com.jagex.game.runetek5.scene.CollisionMap;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub9;
 import com.jagex.game.runetek5.config.staticelements.StaticElements;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
 import com.jagex.game.runetek5.entity.DynamicWall;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboArrayBuffer;
@@ -140,12 +110,9 @@ import com.jagex.game.runetek5.deob.Class16_Sub2;
 import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub12;
-import com.jagex.game.runetek5.core.compress.BzipDecompressor;
 import com.jagex.game.runetek5.deob.Class191;
-import com.jagex.game.runetek5.cache.node.lru.GlShadow;
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTexture;
-import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.graphics.texture.RectangularTextureGL;
 import com.jagex.game.runetek5.entity.EntityNode;
@@ -153,25 +120,16 @@ import com.jagex.game.runetek5.config.quickchat.QuickchatMessageType;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
-import com.jagex.game.runetek5.config.quickchat.QuickChatCategoryType;
-import com.jagex.game.runetek5.deob.TileLighting;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.deob.Class223;
 import com.jagex.game.runetek5.deob.Class204;
-import com.jagex.game.runetek5.deob.Class4_Sub9;
-import com.jagex.game.runetek5.deob.Class4_Sub14;
 import com.jagex.game.runetek5.deob.SpotAnimation;
 import com.jagex.game.runetek5.deob.Class190;
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
 import com.jagex.game.runetek5.deob.Class16_Sub5_Sub2;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
-import com.jagex.game.runetek5.sound.player.PcmPlayer;
-import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;
-import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
-import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
 import com.jagex.game.runetek5.deob.Class269;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
@@ -180,9 +138,7 @@ import com.jagex.game.runetek5.deob.Class101;
 import com.jagex.game.runetek5.deob.Class50;
 import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.deob.Class6_Sub2;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
 import com.jagex.game.runetek5.deob.Resampler;
@@ -196,9 +152,6 @@ import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.deob.Class243;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
-import com.jagex.game.runetek5.deob.Class244;
-import com.jagex.game.runetek5.deob.Class149;
-import com.jagex.game.runetek5.graphics.gl.GlShadowMap;
 import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMandelbrot;
 import com.jagex.game.runetek5.EnvironmentSampler;
@@ -207,30 +160,23 @@ import com.jagex.game.runetek5.graphics.light.LightGL;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.deob.Class145_Sub1;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
-import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.deob.Class95;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
 import com.jagex.game.runetek5.cache.node.StringNode;
-import com.jagex.game.runetek5.ByteArrayWrapper;
 import com.jagex.game.runetek5.EnvironmentContext;
 import com.jagex.game.runetek5.deob.TileMessage;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub33;
 import com.jagex.game.runetek5.deob.Huffman;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
 import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectiveRipplingWaterEffect;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
 import com.jagex.game.runetek5.graphics.model.particle.EffectiveVertex;
-import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.deob.Class60;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
-import com.jagex.game.runetek5.deob.Class173;
 import com.jagex.game.runetek5.config.material.texture.TextureOpFlip;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
-import com.jagex.game.runetek5.tools.Isaac;
 import com.jagex.game.runetek5.deob.Class120_Sub1;
 import com.jagex.game.runetek5.deob.Class193;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
@@ -238,30 +184,24 @@ import com.jagex.game.runetek5.graphics.texture.water.BillowNoiseGenerator;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Class95_Sub3;
-import com.jagex.game.runetek5.deob.Class105;
-import com.jagex.game.runetek5.deob.Class208;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
 import com.jagex.game.runetek5.deob.TextureCombinerOp;
 import com.jagex.game.runetek5.StackFrame;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.deob.Class95_Sub2;
-import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.deob.Class180;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
 import com.jagex.game.runetek5.client.input.keyboard.KeyRecordEntry;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub6_Sub2;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.deob.Class267;
 import com.jagex.game.runetek5.graphics.Toolkit;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
 import com.jagex.game.runetek5.deob.Class217;
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
-import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
 import com.jagex.game.runetek5.config.particle.ParticleType;
 import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.graphics.model.particle.EmissiveTriangle;
@@ -271,7 +211,6 @@ import com.jagex.game.runetek5.client.frame.FramePresentation;
 import com.jagex.game.runetek5.client.features.ClientFeatures;
 
 import com.jagex.game.runetek5.client.input.mouse.MiddleMouseCamera;
-import com.jagex.game.runetek5.client.input.mouse.SimpleMouseLog;
 import com.jagex.game.runetek5.deob.Class10;
 import com.jagex.game.runetek5.LocEntity;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
@@ -291,45 +230,7 @@ public final class client extends GameShell {
 	@OriginalMember(owner = "client!client", name = "main", descriptor = "([Ljava/lang/String;)V")
 	public static void main(@OriginalArg(0) String[] arg0) {
 		try {
-			if (arg0.length != 4) {
-				Class186.method4159("argument count");
-			}
-			Static107.anInt2335 = Integer.parseInt(arg0[0]);
-			GlToolkit.aClass219_2 = SoundBankCache.MODE_WHERE_WTQA;
-			if (arg0[1].equals("live")) {
-				Class95.aClass117_9 = Js5ResourceRequest.aClass117_4;
-			} else if (arg0[1].equals("rc")) {
-				Class95.aClass117_9 = Class204.aClass117_6;
-			} else if (arg0[1].equals("wip")) {
-				Class95.aClass117_9 = Texture3DShaderGL.aClass117_1;
-			} else {
-				Class186.method4159("modewhat");
-			}
-			NativeBillboardFace.anInt3423 = Static73.method1357(arg0[2]);
-			if (NativeBillboardFace.anInt3423 == -1) {
-				if (arg0[2].equals("english")) {
-					NativeBillboardFace.anInt3423 = 0;
-				} else if (arg0[2].equals("german")) {
-					NativeBillboardFace.anInt3423 = 1;
-				} else {
-					Class186.method4159("language");
-				}
-			}
-			Class70_Sub2.aBoolean591 = false;
-			Class105.aBoolean607 = false;
-			if (arg0[3].equals("game0")) {
-				DynamicWall.aClass121_3 = TextureOpTexture.aClass121_1;
-			} else if (arg0[3].equals("game1")) {
-				DynamicWall.aClass121_3 = FixedFunctionSpecularPass.WRITE_PING;
-			} else {
-				Class186.method4159("game");
-			}
-			Model.aBoolean573 = true;
-			Class4_Sub29.aBoolean423 = true;
-			ReflectionCheck.aString13 = "";
-			ModelNormalsGL.anInt4373 = 0;
-			GlCubeTexture.anInt3259 = 0;
-			StructType.anInt5940 = DynamicWall.aClass121_3.anInt3570;
+			StartupParameters.standalone(arg0);
 			@Pc(130) client local130 = new client();
 			ClientScript.aClient1 = local130;
 			local130.method885(DynamicWall.aClass121_3.aString36, Class95.aClass117_9.method2865() + 32);
@@ -812,70 +713,7 @@ public final class client extends GameShell {
 	public void init() {
 		// Not part of the original client. Restore local settings before initialization.
 		ClientFeatures.loadPreferences();
-		Static107.anInt2335 = Integer.parseInt(this.getParameter("worldid"));
-		GlToolkit.aClass219_2 = Class190.method4222(Integer.parseInt(this.getParameter("modewhere")));
-		if (!Class16_Sub4_Sub3.method3034(GlToolkit.aClass219_2) && Class222.aClass219_6 != GlToolkit.aClass219_2) {
-			GlToolkit.aClass219_2 = Class222.aClass219_6;
-		}
-		Class95.aClass117_9 = Class173.method3983(Integer.parseInt(this.getParameter("modewhat")));
-		if (Class95.aClass117_9 != Texture3DShaderGL.aClass117_1 && Class95.aClass117_9 != Class204.aClass117_6 && Class95.aClass117_9 != Js5ResourceRequest.aClass117_4) {
-			Class95.aClass117_9 = Js5ResourceRequest.aClass117_4;
-		}
-		try {
-			NativeBillboardFace.anInt3423 = Integer.parseInt(this.getParameter("lang"));
-		} catch (@Pc(56) Exception local56) {
-			NativeBillboardFace.anInt3423 = 0;
-		}
-		@Pc(62) String local62 = this.getParameter("objecttag");
-		if (local62 != null && local62.equals("1")) {
-			Class105.aBoolean607 = true;
-		} else {
-			Class105.aBoolean607 = false;
-		}
-		@Pc(78) String local78 = this.getParameter("js");
-		if (local78 != null && local78.equals("1")) {
-			Class70_Sub2.aBoolean591 = true;
-		} else {
-			Class70_Sub2.aBoolean591 = false;
-		}
-		@Pc(94) String local94 = this.getParameter("advert");
-		if (local94 != null && local94.equals("1")) {
-			Class183.aBoolean484 = true;
-		} else {
-			Class183.aBoolean484 = false;
-		}
-		@Pc(110) String local110 = this.getParameter("game");
-		if (local110 != null && local110.equals("1")) {
-			DynamicWall.aClass121_3 = FixedFunctionSpecularPass.WRITE_PING;
-		} else {
-			DynamicWall.aClass121_3 = TextureOpTexture.aClass121_1;
-		}
-		try {
-			GlCubeTexture.anInt3259 = Integer.parseInt(this.getParameter("affid"));
-		} catch (@Pc(129) Exception local129) {
-			GlCubeTexture.anInt3259 = 0;
-		}
-		Class16_Sub2.aString45 = this.getParameter("quiturl");
-		ReflectionCheck.aString13 = this.getParameter("settings");
-		if (ReflectionCheck.aString13 == null) {
-			ReflectionCheck.aString13 = "";
-		}
-		@Pc(147) String local147 = this.getParameter("country");
-		if (local147 != null) {
-			try {
-				ModelNormalsGL.anInt4373 = Integer.parseInt(local147);
-			} catch (@Pc(154) Exception local154) {
-				ModelNormalsGL.anInt4373 = 0;
-			}
-		}
-		StructType.anInt5940 = Integer.parseInt(this.getParameter("colourid"));
-		if (StructType.anInt5940 < 0 || SpotAnimation.aColorArray3.length <= StructType.anInt5940) {
-			StructType.anInt5940 = 0;
-		}
-		if (Integer.parseInt(this.getParameter("sitesettings_member")) == 1) {
-			Model.aBoolean573 = true;
-			Class4_Sub29.aBoolean423 = true;
-		}
+		StartupParameters.applet(this::getParameter);
 		ClientScript.aClient1 = this;
 		if (TextureOpTexture.aClass121_1 == DynamicWall.aClass121_3) {
 			Class210.anInt6121 = 765;
@@ -1048,369 +886,7 @@ public final class client extends GameShell {
 
 	@OriginalMember(owner = "client!client", name = "p", descriptor = "(I)V")
 	private void method910() {
-		@Pc(10) int local10;
-		if (!TextureOpBrightness.aClass50_Sub1_1.aBoolean297) {
-			for (local10 = 0; local10 < Class4_Sub6_Sub15.anInt3602; local10++) {
-				if (Class16_Sub2.aClass30Array4[local10].method749() == 's' || Class16_Sub2.aClass30Array4[local10].method749() == 'S') {
-					TextureOpBrightness.aClass50_Sub1_1.aBoolean297 = true;
-					break;
-				}
-			}
-		}
-		@Pc(57) int local57;
-		if (Static1.anInt5 == 0) {
-			@Pc(47) Runtime local47 = Runtime.getRuntime();
-			local57 = (int) ((local47.totalMemory() - local47.freeMemory()) / 1024L);
-			@Pc(60) long local60 = Class168.method3962();
-			if (Class16_Sub1_Sub1.aLong17 == 0L) {
-				Class16_Sub1_Sub1.aLong17 = local60;
-			}
-			if (local57 > 16384 && local60 - Class16_Sub1_Sub1.aLong17 < 5000L) {
-				if (local60 - StaticElements.aLong190 > 1000L) {
-					System.gc();
-					StaticElements.aLong190 = local60;
-				}
-				Shadow.aString53 = Static107.aClass83_40.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 5;
-			} else {
-				Shadow.aString53 = Shadow.aClass83_111.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 10;
-				GlFramebuffer.anInt4590 = 5;
-			}
-		} else if (Static1.anInt5 == 10) {
-			for (local10 = 0; local10 < 4; local10++) {
-				PlayerVarDomain.aClass213Array1[local10] = Class267.method5622(Static283.anInt5187, GLBillowTextureData.anInt5666);
-			}
-			Shadow.aString53 = Class4_Sub1_Sub11.aClass83_61.method2267(NativeBillboardFace.anInt3423);
-			GlFramebuffer.anInt4590 = 10;
-			Static1.anInt5 = 20;
-		} else if (Static1.anInt5 == 20) {
-			if (Class64_Sub1.aClass159_1 == null) {
-				Class64_Sub1.aClass159_1 = new RequestManager(MECType.aClass255_2, Class70_Sub2.aClass254_3);
-			}
-			if (Class64_Sub1.aClass159_1.method3814()) {
-				Static395.aClass76_92 = RequestManager.method3820(false, 0, true);
-				Class193.aClass76_69 = RequestManager.method3820(false, 1, true);
-				Isaac.aClass76_20 = RequestManager.method3820(false, 2, true);
-				TileLighting.aClass76_50 = RequestManager.method3820(false, 3, true);
-				Class4_Sub6_Sub4.aClass76_19 = RequestManager.method3820(false, 4, true);
-				Class4_Sub10.aClass76_27 = RequestManager.method3820(true, 5, true);
-				TextureCombinerOp.aClass76_54 = RequestManager.method3820(true, 6, false);
-				CollisionMap.aClass76_82 = RequestManager.method3820(false, 7, true);
-				GlGround.aClass76_60 = RequestManager.method3820(false, 8, true);
-				TextureOpTexture.aClass76_44 = RequestManager.method3820(false, 9, true);
-				Class60.aClass76_23 = RequestManager.method3820(false, 10, true);
-				Class170.aClass76_55 = RequestManager.method3820(false, 11, true);
-				TextureOpBlend.aClass76_45 = RequestManager.method3820(false, 12, true);
-				Static209.aClass76_48 = RequestManager.method3820(false, 13, true);
-				Static312.aClass76_66 = RequestManager.method3820(false, 14, false);
-				Class208.aClass76_79 = RequestManager.method3820(false, 15, true);
-				Class4_Sub43.aClass76_99 = RequestManager.method3820(false, 16, true);
-				Class36.aClass76_29 = RequestManager.method3820(false, 17, true);
-				ParamTypeList.aClass76_87 = RequestManager.method3820(false, 18, true);
-				Static391.aClass76_91 = RequestManager.method3820(false, 19, true);
-				Class230.aClass76_90 = RequestManager.method3820(false, 20, true);
-				WorldMapElement.aClass76_16 = RequestManager.method3820(false, 21, true);
-				SpotAnimation.aClass76_17 = RequestManager.method3820(false, 22, true);
-				Class4_Sub23.aClass76_39 = RequestManager.method3820(true, 23, true);
-				Class48.aClass76_70 = RequestManager.method3820(false, 24, true);
-				ByteArrayWrapper.aClass76_11 = RequestManager.method3820(false, 25, true);
-				Shadow.aClass76_61 = RequestManager.method3820(true, 26, true);
-				Class16_Sub1_Sub6.aClass76_98 = RequestManager.method3820(false, 27, true);
-				Class6_Sub2.aClass76_2 = RequestManager.method3820(true, 28, true);
-				Static366.aClass76_83 = RequestManager.method3820(false, 29, true);
-				Static366.aClass76_100 = RequestManager.method3820(false, 30, true);
-				Shadow.aString53 = Class191.aClass83_117.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 15;
-				Static1.anInt5 = 25;
-			} else {
-				Shadow.aString53 = Class4_Sub7.aClass83_18.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 12;
-			}
-		} else if (Static1.anInt5 == 25) {
-			// Index 30 is registered above; install and load its natives before
-			// the other indexes and before any toolkit is created.
-			if (NativeLibraries.prepare()) {
-				try {
-					NativeLibraries.load("jaclib");
-				} catch (Throwable ignored) {
-					// GlToolkit reports the missing native and falls back.
-				}
-				Shadow.aString53 = Class191.aClass83_117.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 18;
-				Static1.anInt5 = 30;
-			} else {
-				Shadow.aString53 = Class4_Sub7.aClass83_18.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 16;
-			}
-		} else if (Static1.anInt5 == 30) {
-			local10 = 0;
-			for (local57 = 0; local57 < 31; local57++) {
-				local10 += Class16_Sub4_Sub2.aClass143_Sub1Array1[local57].method3525() * BasType.anIntArray307[local57] / 100;
-			}
-			if (local10 == 100) {
-				Shadow.aString53 = Class16_Sub5.aClass83_135.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 20;
-				Class4_Sub6_Sub12.method2373(GlGround.aClass76_60);
-				Class4_Sub1_Sub6_Sub2.method3346(GlGround.aClass76_60);
-				Static1.anInt5 = 40;
-			} else {
-				if (local10 != 0) {
-					Shadow.aString53 = Class4_Sub6_Sub7.aClass83_37.method2267(NativeBillboardFace.anInt3423) + local10 + "%";
-				}
-				GlFramebuffer.anInt4590 = 20;
-			}
-		} else if (Static1.anInt5 == 40) {
-			if (Class6_Sub2.aClass76_2.method2116()) {
-				this.method908(Class6_Sub2.aClass76_2.method2122(1));
-				Shadow.aString53 = Class244.aClass83_145.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 25;
-				Static1.anInt5 = 50;
-			} else {
-				Shadow.aString53 = EasedAngle.aClass83_27.method2267(NativeBillboardFace.anInt3423) + Class6_Sub2.aClass76_2.method2112() + "%";
-				GlFramebuffer.anInt4590 = 25;
-			}
-		} else if (Static1.anInt5 == 50) {
-			Class9_Sub3.method1354();
-			Shadow.aString53 = Class186.aClass83_114.method2267(NativeBillboardFace.anInt3423);
-			GlFramebuffer.anInt4590 = 30;
-			Static1.anInt5 = 60;
-		} else if (Static1.anInt5 == 60) {
-			local10 = Terrain.method5632(Static209.aClass76_48, GlGround.aClass76_60);
-			local57 = PointEntity.method3302();
-			if (local10 < local57) {
-				Shadow.aString53 = CubeMapSpecularEffect.aClass83_67.method2267(NativeBillboardFace.anInt3423) + local10 * 100 / local57 + "%";
-				GlFramebuffer.anInt4590 = 35;
-			} else {
-				Shadow.aString53 = Ground.aClass83_151.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 70;
-				GlFramebuffer.anInt4590 = 35;
-			}
-		} else if (Static1.anInt5 == 70) {
-			local10 = Class4_Sub6_Sub8.method1701(GlGround.aClass76_60);
-			local57 = Static395.method5165();
-			if (local57 > local10) {
-				Shadow.aString53 = Static363.aClass83_123.method2267(NativeBillboardFace.anInt3423) + local10 * 100 / local57 + "%";
-				GlFramebuffer.anInt4590 = 40;
-			} else {
-				Shadow.aString53 = Static363.aClass83_122.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 80;
-				GlFramebuffer.anInt4590 = 40;
-			}
-		} else if (Static1.anInt5 == 80) {
-			if (Shadow.aClass76_61.method2116()) {
-				MidiPcmStream.anInterface7_3 = new Js5TextureSource(Shadow.aClass76_61, TextureOpTexture.aClass76_44, GlGround.aClass76_60);
-				Shadow.aString53 = SimpleMouseLog.aClass83_22.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 45;
-				Static1.anInt5 = 90;
-			} else {
-				Shadow.aString53 = GlModel.aClass83_71.method2267(NativeBillboardFace.anInt3423) + Shadow.aClass76_61.method2112() + "%";
-				GlFramebuffer.anInt4590 = 45;
-			}
-		} else if (Static1.anInt5 == 90) {
-			Shadow.aString53 = Class149.aClass83_95.method2267(NativeBillboardFace.anInt3423);
-			GlFramebuffer.anInt4590 = 50;
-			Static1.anInt5 = 95;
-		} else if (Static1.anInt5 == 95) {
-			if (TextureOpBrightness.aClass50_Sub1_1.aBoolean297) {
-				TextureOpBrightness.aClass50_Sub1_1.anInt3442 = 0;
-				TextureOpBrightness.aClass50_Sub1_1.anInt3447 = 1;
-				TextureOpBrightness.aClass50_Sub1_1.anInt3440 = 0;
-				TextureOpBrightness.aClass50_Sub1_1.anInt3445 = 0;
-				TextureOpBrightness.aClass50_Sub1_1.anInt3434 = 0;
-			}
-			TextureOpBrightness.aClass50_Sub1_1.aBoolean297 = true;
-			TextureOpBrightness.aClass50_Sub1_1.method2856(Class126.aClass66_4);
-			LocTypeList.method5561(false, TextureOpBrightness.aClass50_Sub1_1.anInt3445);
-			Shadow.aString53 = TextureOpTile.aClass83_126.method2267(NativeBillboardFace.anInt3423);
-			GlFramebuffer.anInt4590 = 55;
-			Static1.anInt5 = 100;
-		} else if (Static1.anInt5 == 100) {
-			EmissiveTriangle.method696(MonoStereoData.aClass19_16, GlGround.aClass76_60, Static209.aClass76_48);
-			Shadow.aString53 = StringNode.aClass83_109.method2267(NativeBillboardFace.anInt3423);
-			GlFramebuffer.anInt4590 = 60;
-			Huffman.method2932(5);
-			Static1.anInt5 = 110;
-		} else if (Static1.anInt5 == 110) {
-			Isaac.aClass76_20.method2116();
-			local10 = Isaac.aClass76_20.method2112();
-			Class4_Sub43.aClass76_99.method2116();
-			local10 += Class4_Sub43.aClass76_99.method2112();
-			Class36.aClass76_29.method2116();
-			local10 += Class36.aClass76_29.method2112();
-			ParamTypeList.aClass76_87.method2116();
-			local10 += ParamTypeList.aClass76_87.method2112();
-			Static391.aClass76_91.method2116();
-			local10 += Static391.aClass76_91.method2112();
-			Class230.aClass76_90.method2116();
-			local10 += Class230.aClass76_90.method2112();
-			WorldMapElement.aClass76_16.method2116();
-			local10 += WorldMapElement.aClass76_16.method2112();
-			SpotAnimation.aClass76_17.method2116();
-			local10 += SpotAnimation.aClass76_17.method2112();
-			Class48.aClass76_70.method2116();
-			local10 += Class48.aClass76_70.method2112();
-			ByteArrayWrapper.aClass76_11.method2116();
-			local10 += ByteArrayWrapper.aClass76_11.method2112();
-			Class16_Sub1_Sub6.aClass76_98.method2116();
-			local10 += Class16_Sub1_Sub6.aClass76_98.method2112();
-			Static366.aClass76_83.method2116();
-			local10 += Static366.aClass76_83.method2112();
-			if (local10 < 1200) {
-				Shadow.aString53 = Class16_Sub1_Sub1.aClass83_13.method2267(NativeBillboardFace.anInt3423) + local10 / 12 + "%";
-				GlFramebuffer.anInt4590 = 65;
-			} else {
-				Class4_Sub1_Sub11.aClass180_1 = new Class180(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Class133.aClass249_1 = new Class249(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Js5ResourceProvider.aClass172_2 = new CursorTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20, GlGround.aClass76_60);
-				PingRequest.aClass158_1 = new EnumTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Class36.aClass76_29);
-				ByteArrayWrapper.aClass124_2 = new FloTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Class4_Sub6_Sub22.aClass192_2 = new FluTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				MaterialType.aClass109_2 = new IDKTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20, CollisionMap.aClass76_82);
-				LRUCache.aClass75_1 = new Class75(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				NPCTypeList.aClass204_1 = new Class204(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Static267.aClass262_2 = new LocTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, true, Class4_Sub43.aClass76_99, CollisionMap.aClass76_82);
-				Class4_Sub6_Sub31.aClass182_4 = new MECTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20, GlGround.aClass76_60);
-				Class4_Sub14.aClass265_2 = new MapSpriteTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20, GlGround.aClass76_60);
-				Class196.aClass240_1 = new NPCTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, true, ParamTypeList.aClass76_87, CollisionMap.aClass76_82);
-				Terrain.aClass206_3 = new ObjTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, true, Class4_Sub1_Sub11.aClass180_1, Static391.aClass76_91, CollisionMap.aClass76_82);
-				LocalRequester.aClass208_1 = new Class208(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				SceneLocEntity.aClass55_1 = new SeqTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Class230.aClass76_90, Static395.aClass76_92, Class193.aClass76_69);
-				StringNode.aClass217_1 = new Class217(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				CacheableNodeByteArray.aClass226_1 = new ParamTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Js5MasterIndex.aClass194_2 = new SpotAnimationTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, WorldMapElement.aClass76_16, CollisionMap.aClass76_82);
-				Class4_Sub6_Sub26.aClass72_1 = new StructTypeList(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Class4_Sub25.aClass197_1 = new Js5GroupLoader(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				Ground.aClass93_4 = new Class93(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				KeyRecordEntry.aClass26_1 = new Class26(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, SpotAnimation.aClass76_17);
-				Js5ResourceRequest.aClass223_1 = new Class223(DynamicWall.aClass121_3, NativeBillboardFace.anInt3423, Isaac.aClass76_20);
-				NPCType.method5586(TileLighting.aClass76_50, Static209.aClass76_48, CollisionMap.aClass76_82, GlGround.aClass76_60);
-				Class4_Sub18.method2034(742);
-				Class4_Sub18.method2034(882);
-				ParticleEffector.method2730(Static366.aClass76_83);
-				GlShadowMap.aClass62_1 = new Class62(NativeBillboardFace.anInt3423, Class48.aClass76_70, ByteArrayWrapper.aClass76_11);
-				Class145_Sub1.aClass81_2 = new QuickchatMessageTypeList(NativeBillboardFace.anInt3423, Class48.aClass76_70, ByteArrayWrapper.aClass76_11, new Class130());
-				Shadow.aString53 = GlShadow.aClass83_52.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 65;
-				Class28.method673();
-				Static267.aClass262_2.method5562(!TextureOpBrightness.aClass50_Sub1_1.method2861(Packet.anInt2973));
-				Class4_Sub6_Sub24.aClass114_1 = new PlayerVarDomain();
-				Class16_Sub4_Sub2.method2149();
-				EnvironmentSampler.method3227(Class16_Sub1_Sub6.aClass76_98);
-				Class164.method3916(CollisionMap.aClass76_82, MidiPcmStream.anInterface7_3);
-				Static1.anInt5 = 120;
-			}
-		} else if (Static1.anInt5 == 120) {
-			local10 = Class95_Sub2.method5014(GlGround.aClass76_60);
-			local57 = Class78_Sub1.method3176();
-			if (local10 < local57) {
-				Shadow.aString53 = EntityNode.aClass83_153.method2267(NativeBillboardFace.anInt3423) + local10 * 100 / local57 + "%";
-				GlFramebuffer.anInt4590 = 70;
-			} else {
-				Class4_Sub6_Sub8.method1700(GlGround.aClass76_60, MonoStereoData.aClass19_16);
-				Class193.method4387(PingWorker.aClass57Array18);
-				Shadow.aString53 = Static391.aClass83_132.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 130;
-				GlFramebuffer.anInt4590 = 70;
-			}
-		} else if (Static1.anInt5 == 130) {
-			if (Class60.aClass76_23.method2123("", "huffman")) {
-				@Pc(1252) Huffman local1252 = new Huffman(Class60.aClass76_23.method2109("huffman", ""));
-				Class4_Sub6_Sub16.method3074(local1252);
-				Shadow.aString53 = ParticleNode.aClass83_88.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 75;
-				Static1.anInt5 = 140;
-			} else {
-				Shadow.aString53 = GlRenderList.aClass83_29.method2267(NativeBillboardFace.anInt3423) + "0%";
-				GlFramebuffer.anInt4590 = 75;
-			}
-		} else if (Static1.anInt5 == 140) {
-			if (TileLighting.aClass76_50.method2116()) {
-				Shadow.aString53 = Class225.aClass83_130.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 150;
-				GlFramebuffer.anInt4590 = 80;
-			} else {
-				Shadow.aString53 = Class222.aClass83_127.method2267(NativeBillboardFace.anInt3423) + TileLighting.aClass76_50.method2112() + "%";
-				GlFramebuffer.anInt4590 = 80;
-			}
-		} else if (Static1.anInt5 == 150) {
-			if (TextureOpBlend.aClass76_45.method2116()) {
-				Shadow.aString53 = NamedFileReference.aClass83_138.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 160;
-				GlFramebuffer.anInt4590 = 82;
-			} else {
-				Shadow.aString53 = Class64_Sub1.aClass83_35.method2267(NativeBillboardFace.anInt3423) + TextureOpBlend.aClass76_45.method2112() + "%";
-				GlFramebuffer.anInt4590 = 82;
-			}
-		} else if (Static1.anInt5 == 160) {
-			if (Static209.aClass76_48.method2116()) {
-				Shadow.aString53 = ParticleBinaryTree.aClass83_134.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 170;
-				GlFramebuffer.anInt4590 = 85;
-			} else {
-				Shadow.aString53 = ParticleBinaryTree.aClass83_134.method2267(NativeBillboardFace.anInt3423) + Static209.aClass76_48.method2112() + "%";
-				GlFramebuffer.anInt4590 = 85;
-			}
-		} else if (Static1.anInt5 == 170) {
-			if (Class4_Sub23.aClass76_39.method2103("details")) {
-				Static148.method4514(Class4_Sub23.aClass76_39, ByteArrayWrapper.aClass124_2, Class4_Sub6_Sub22.aClass192_2, Static267.aClass262_2, Class4_Sub6_Sub31.aClass182_4, Class4_Sub14.aClass265_2, Class4_Sub6_Sub24.aClass114_1);
-				Shadow.aString53 = MECType.aClass83_103.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 180;
-				GlFramebuffer.anInt4590 = 89;
-			} else {
-				Shadow.aString53 = QuickChatCategoryType.aClass83_106.method2267(NativeBillboardFace.anInt3423) + Class4_Sub23.aClass76_39.method2113("details") + "%";
-				GlFramebuffer.anInt4590 = 87;
-			}
-		} else if (Static1.anInt5 == 180) {
-			local10 = Class4_Sub18.method2035();
-			if (local10 == -1) {
-				Shadow.aString53 = Class4_Sub6_Sub26.aClass83_108.method2267(NativeBillboardFace.anInt3423);
-				GlFramebuffer.anInt4590 = 90;
-			} else if (local10 == 7 || local10 == 9) {
-				this.raiseErrorScreen("worldlistfull");
-				Huffman.method2932(1000);
-			} else if (Class64_Sub1.aBoolean176) {
-				Shadow.aString53 = Class16_Sub4_Sub2.aClass83_44.method2267(NativeBillboardFace.anInt3423);
-				Static1.anInt5 = 190;
-				GlFramebuffer.anInt4590 = 90;
-			} else {
-				this.raiseErrorScreen("worldlistio_" + local10);
-				Huffman.method2932(1000);
-			}
-		} else if (Static1.anInt5 == 190) {
-			RequestManager.aStringArray20 = new String[Class4_Sub25.aClass197_1.anInt5738];
-			Class16_Sub1_Sub1.aBooleanArray3 = new boolean[Ground.aClass93_4.anInt2890];
-			ParticleEffector.WALL_ROTATION_FLAGS = new int[Ground.aClass93_4.anInt2890];
-			for (local10 = 0; local10 < Ground.aClass93_4.anInt2890; local10++) {
-				if (Ground.aClass93_4.method2430(local10).anInt6668 == 0) {
-					Class16_Sub1_Sub1.aBooleanArray3[local10] = true;
-					SpotAnimationType.anInt4998++;
-				}
-				ParticleEffector.WALL_ROTATION_FLAGS[local10] = -1;
-			}
-			PcmPlayer.method2068();
-			ColorImageCache.anInt4755 = TileLighting.aClass76_50.method2099("loginscreen");
-			Class4_Sub10.aClass76_27.method2128(false);
-			TextureCombinerOp.aClass76_54.method2128(true);
-			GlGround.aClass76_60.method2128(true);
-			Static209.aClass76_48.method2128(true);
-			Class60.aClass76_23.method2128(true);
-			TileLighting.aClass76_50.method2128(true);
-			Isaac.aClass76_20.loadType = 2;
-			ParticleType.aBoolean10 = true;
-			Class36.aClass76_29.loadType = 2;
-			Class4_Sub43.aClass76_99.loadType = 2;
-			ParamTypeList.aClass76_87.loadType = 2;
-			Static391.aClass76_91.loadType = 2;
-			Class230.aClass76_90.loadType = 2;
-			WorldMapElement.aClass76_16.loadType = 2;
-			Class120.method4107(TextureOpBrightness.aClass50_Sub1_1.anInt3447, -1, -1, false);
-			Shadow.aString53 = BzipDecompressor.aClass83_30.method2267(NativeBillboardFace.anInt3423);
-			GlFramebuffer.anInt4590 = 95;
-			Static1.anInt5 = 200;
-		} else if (Static1.anInt5 == 200) {
-			Class95_Sub3_Sub1.method4994(true);
-		}
+		ClientLoading.step(this::method908, this::raiseErrorScreen);
 	}
 
 	@OriginalMember(owner = "client!client", name = "f", descriptor = "(B)V")
@@ -1439,73 +915,7 @@ public final class client extends GameShell {
 	}
 @OriginalMember(owner = "client!client", name = "k", descriptor = "(I)V")
 	public static void positionEntitiesOnPlane(@OriginalArg(0) int level) {
-		@Pc(1) int local1 = Class4_Sub7.anInt606;
-		@Pc(3) int[] local3 = Static99.anIntArray157;
-		@Pc(11) int local11 = Class48.aBoolean508 ? local1 : local1 + Class10.anInt163;
-		for (@Pc(13) int local13 = 0; local13 < local11; local13++) {
-			@Pc(23) PathingEntity local23;
-			if (local13 < local1) {
-				local23 = Static267.aClass16_Sub1_Sub5_Sub1Array1[local3[local13]];
-			} else {
-				local23 = Class93.aClass16_Sub1_Sub5_Sub2Array1[TextureOpBoxBlur.anIntArray412[local13 - local1]];
-			}
-			if (local23.aByte82 == level) {
-				local23.overheadStackCount = 0;
-				if (local23.worldPriority < 0) {
-					local23.isHidden = false;
-				} else {
-					@Pc(50) int local50 = local23.getSize();
-					if ((local50 & 0x1) == 0) {
-						if ((local23.anInt6893 & 0x7F) != 0 || (local23.anInt6892 & 0x7F) != 0) {
-							local23.isHidden = false;
-							continue;
-						}
-					} else if ((local23.anInt6893 & 0x7F) != 64 || (local23.anInt6892 & 0x7F) != 64) {
-						local23.isHidden = false;
-						continue;
-					}
-					@Pc(92) int local92;
-					@Pc(97) int local97;
-					@Pc(122) int local122;
-					if (local50 == 1) {
-						local92 = local23.anInt6893 >> 7;
-						local97 = local23.anInt6892 >> 7;
-						if (local23.worldPriority != EasedAngle.anIntArrayArray8[local92][local97]) {
-							local23.isHidden = true;
-							continue;
-						}
-						if (Class4_Sub9.anIntArrayArray7[local92][local97] > 1) {
-							local122 = Class4_Sub9.anIntArrayArray7[local92][local97]--;
-							local23.isHidden = true;
-							continue;
-						}
-					} else {
-						local92 = (local50 - 1) * 64 + 60;
-						local97 = local23.anInt6893 - local92 >> 7;
-						@Pc(151) int local151 = local23.anInt6892 - local92 >> 7;
-						@Pc(158) int local158 = local23.anInt6893 + local92 >> 7;
-						@Pc(165) int local165 = local23.anInt6892 + local92 >> 7;
-						if (!Static298.method4083(local165, local151, local158, local23.worldPriority, local97)) {
-							for (@Pc(176) int local176 = local97; local176 <= local158; local176++) {
-								for (@Pc(179) int local179 = local151; local179 <= local165; local179++) {
-									if (local23.worldPriority == EasedAngle.anIntArrayArray8[local176][local179]) {
-										local122 = Class4_Sub9.anIntArrayArray7[local176][local179]--;
-									}
-								}
-							}
-							local23.isHidden = true;
-							continue;
-						}
-					}
-					if (local23 instanceof PlayerEntity && local23.aClass4_Sub23_3 != null && Shadow.anInt5323 >= local23.aClass4_Sub23_3.anInt3191 && Shadow.anInt5323 < local23.aClass4_Sub23_3.anInt3202) {
-						((PlayerEntity) local23).shouldSuppressMovingAnimation = false;
-					}
-					local23.isHidden = false;
-					local23.anInt6889 = BufferedSocket.method135(local23.anInt6893, local23.aByte82, local23.anInt6892);
-					Class193.method4385(local23, true);
-				}
-			}
-		}
+		EntityPlacement.positionEntitiesOnPlane(level);
 	}
 @OriginalMember(owner = "client!client", name = "b", descriptor = "(IB)I")
 	public static int method898(@OriginalArg(0) int arg0) {
@@ -2068,55 +1478,7 @@ public final class client extends GameShell {
 	}
 @OriginalMember(owner = "client!client", name = "n", descriptor = "(I)V")
 	public static void updateDrawPriority(@OriginalArg(0) int level) {
-		@Pc(1) int local1 = Class4_Sub7.anInt606;
-		@Pc(3) int[] local3 = Static99.anIntArray157;
-		for (@Pc(5) int local5 = 0; local5 < local1 + Class10.anInt163; local5++) {
-			@Pc(15) PathingEntity local15;
-			if (local5 < local1) {
-				local15 = Static267.aClass16_Sub1_Sub5_Sub1Array1[local3[local5]];
-			} else {
-				local15 = Class93.aClass16_Sub1_Sub5_Sub2Array1[TextureOpBoxBlur.anIntArray412[local5 - local1]];
-			}
-			if (local15.aByte82 == level && local15.worldPriority >= 0) {
-				@Pc(35) int local35 = local15.getSize();
-				if ((local35 & 0x1) == 0) {
-					if ((local15.anInt6893 & 0x7F) != 0 || (local15.anInt6892 & 0x7F) != 0) {
-						continue;
-					}
-				} else if ((local15.anInt6893 & 0x7F) != 64 || (local15.anInt6892 & 0x7F) != 64) {
-					continue;
-				}
-				@Pc(71) int local71;
-				@Pc(76) int local76;
-				@Pc(112) int local112;
-				if (local35 == 1) {
-					local71 = local15.anInt6893 >> 7;
-					local76 = local15.anInt6892 >> 7;
-					if (local15.worldPriority > EasedAngle.anIntArrayArray8[local71][local76]) {
-						EasedAngle.anIntArrayArray8[local71][local76] = local15.worldPriority;
-						Class4_Sub9.anIntArrayArray7[local71][local76] = 1;
-					} else if (local15.worldPriority == EasedAngle.anIntArrayArray8[local71][local76]) {
-						local112 = Class4_Sub9.anIntArrayArray7[local71][local76]++;
-					}
-				} else {
-					local71 = (local35 - 1) * 64 + 60;
-					local76 = local15.anInt6893 - local71 >> 7;
-					@Pc(138) int local138 = local15.anInt6892 - local71 >> 7;
-					@Pc(145) int local145 = local15.anInt6893 + local71 >> 7;
-					@Pc(152) int local152 = local15.anInt6892 + local71 >> 7;
-					for (@Pc(154) int local154 = local76; local154 <= local145; local154++) {
-						for (@Pc(157) int local157 = local138; local157 <= local152; local157++) {
-							if (local15.worldPriority > EasedAngle.anIntArrayArray8[local154][local157]) {
-								EasedAngle.anIntArrayArray8[local154][local157] = local15.worldPriority;
-								Class4_Sub9.anIntArrayArray7[local154][local157] = 1;
-							} else if (local15.worldPriority == EasedAngle.anIntArrayArray8[local154][local157]) {
-								local112 = Class4_Sub9.anIntArrayArray7[local154][local157]++;
-							}
-						}
-					}
-				}
-			}
-		}
+		EntityPlacement.updateDrawPriority(level);
 	}
 @OriginalMember(owner = "client!client", name = "b", descriptor = "()V")
 	public static void method904() {
@@ -2193,109 +1555,10 @@ public final class client extends GameShell {
 	}
 @OriginalMember(owner = "client!client", name = "d", descriptor = "()V")
 	public static void resetDrawPriorities() {
-		for (@Pc(1) int local1 = 0; local1 < GLBillowTextureData.anInt5666; local1++) {
-			@Pc(6) int[] local6 = EasedAngle.anIntArrayArray8[local1];
-			for (@Pc(8) int local8 = 0; local8 < Static283.anInt5187; local8++) {
-				local6[local8] = 0;
-			}
-		}
+		EntityPlacement.resetDrawPriorities();
 	}
 @OriginalMember(owner = "client!client", name = "e", descriptor = "()V")
 	public static void calculateEntityPriorities() {
-		@Pc(1) int local1 = Class4_Sub7.anInt606;
-		@Pc(3) int[] local3 = Static99.anIntArray157;
-		@Pc(20) boolean local20 = TextureOpBrightness.aClass50_Sub1_1.anInt3433 == 1 && local1 > 200 || TextureOpBrightness.aClass50_Sub1_1.anInt3433 == 0 && local1 > 50;
-		@Pc(75) int local75;
-		for (@Pc(22) int local22 = 0; local22 < local1; local22++) {
-			@Pc(29) PlayerEntity local29 = Static267.aClass16_Sub1_Sub5_Sub1Array1[local3[local22]];
-			if (local29.hasAppearance()) {
-				local29.method5346();
-				if (local29.aShort94 >= 0 && local29.aShort96 >= 0 && local29.aShort97 < GLBillowTextureData.anInt5666 && local29.aShort95 < Static283.anInt5187) {
-					local29.shouldSuppressMovingAnimation = local29.aBoolean562 ? local20 : false;
-					if (local29 == Static1.aClass16_Sub1_Sub5_Sub1_1) {
-						local29.worldPriority = Integer.MAX_VALUE;
-					} else {
-						local75 = 0;
-						if (!local29.isHidden) {
-							local75++;
-						}
-						if (local29.anInt6072 > Shadow.anInt5323) {
-							local75 += 2;
-						}
-						local75 += 5 - local29.getSize() << 2;
-						if (local29.pMapdot) {
-							local75 += 512;
-						} else {
-							if (SpotAnimationType.anInt4991 == 0) {
-								local75 += 32;
-							} else {
-								local75 += 128;
-							}
-							local75 += 256;
-						}
-						local29.worldPriority = local75 + 1;
-					}
-				} else {
-					local29.worldPriority = -1;
-				}
-			} else {
-				local29.worldPriority = -1;
-			}
-		}
-		for (@Pc(116) int local116 = 0; local116 < Class10.anInt163; local116++) {
-			@Pc(123) NPCEntity local123 = Class93.aClass16_Sub1_Sub5_Sub2Array1[TextureOpBoxBlur.anIntArray412[local116]];
-			if (local123.hasType() && local123.npcType.resolvesToNpc(Class4_Sub6_Sub24.aClass114_1)) {
-				local123.method5346();
-				if (local123.aShort94 >= 0 && local123.aShort96 >= 0 && local123.aShort97 < GLBillowTextureData.anInt5666 && local123.aShort95 < Static283.anInt5187) {
-					@Pc(160) int local160 = 0;
-					if (!local123.isHidden) {
-						local160++;
-					}
-					if (local123.anInt6072 > Shadow.anInt5323) {
-						local160 += 2;
-					}
-					local160 += 5 - local123.getSize() << 2;
-					if (SpotAnimationType.anInt4991 == 0) {
-						if (local123.npcType.aBoolean685) {
-							local160 += 64;
-						} else {
-							local160 += 128;
-						}
-					} else if (SpotAnimationType.anInt4991 == 1) {
-						if (local123.npcType.aBoolean685) {
-							local160 += 32;
-						} else {
-							local160 += 64;
-						}
-					}
-					if (local123.npcType.highPriority) {
-						local160 += 1024;
-					} else if (!local123.npcType.aBoolean680) {
-						local160 += 256;
-					}
-					local123.worldPriority = local160 + 1;
-				} else {
-					local123.worldPriority = -1;
-				}
-			} else {
-				local123.worldPriority = -1;
-			}
-		}
-		for (local75 = 0; local75 < Class183.aClass38Array1.length; local75++) {
-			@Pc(226) Class38 local226 = Class183.aClass38Array1[local75];
-			if (local226 != null) {
-				if (local226.anInt891 == 1) {
-					@Pc(237) NPCEntity local237 = Class93.aClass16_Sub1_Sub5_Sub2Array1[local226.anInt885];
-					if (local237 != null && local237.worldPriority >= 0) {
-						local237.worldPriority += 2048;
-					}
-				} else if (local226.anInt891 == 10) {
-					@Pc(258) PlayerEntity local258 = Static267.aClass16_Sub1_Sub5_Sub1Array1[local226.anInt885];
-					if (local258 != null && local258 != Static1.aClass16_Sub1_Sub5_Sub1_1 && local258.worldPriority >= 0) {
-						local258.worldPriority += 2048;
-					}
-				}
-			}
-		}
+		EntityPlacement.calculateEntityPriorities();
 	}
 }

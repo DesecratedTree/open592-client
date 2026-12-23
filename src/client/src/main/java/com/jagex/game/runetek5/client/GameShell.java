@@ -1,11 +1,13 @@
 package com.jagex.game.runetek5.client;
 
+import com.jagex.game.runetek5.client.bootstrap.RuntimeCompatibility;
+import com.jagex.game.runetek5.client.cycle.ClientLoop;
+import com.jagex.game.runetek5.client.frame.CanvasLayout;
 import com.jagex.game.runetek5.client.features.ClientFeatures;
 import jagex3.jagmisc.jagmisc;
 import java.applet.Applet;
 import java.applet.AppletContext;
 import java.awt.Color;
-import java.awt.Container;
 import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Insets;
@@ -14,7 +16,6 @@ import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
-import java.lang.reflect.Method;
 import java.net.URL;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -22,15 +23,10 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.GameCanvas;
 import com.jagex.game.runetek5.client.cycle.ClientFrameClock;
 import com.jagex.game.runetek5.client.cycle.FramePacer;
-import com.jagex.game.runetek5.client.cycle.FrameRateStats;
-import com.jagex.game.runetek5.client.cycle.TickBatch;
-import com.jagex.game.runetek5.client.frame.CanvasResizeRedraw;
 import com.jagex.game.runetek5.deob.Static17;
 import com.jagex.game.runetek5.deob.Static173;
-import com.jagex.game.runetek5.deob.Static441;
 import com.jagex.game.runetek5.deob.Static458;
 import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.sign.SignedResource;
@@ -51,7 +47,6 @@ import com.jagex.game.runetek5.deob.Class4_Sub9;
 import com.jagex.game.runetek5.deob.Class120_Sub1;
 import com.jagex.game.runetek5.deob.Class193;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
-import com.jagex.game.runetek5.graphics.texture.water.BillowNoiseGenerator;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
@@ -71,7 +66,6 @@ import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import com.jagex.game.runetek5.deob.Class244;
 import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.deob.Class149;
 import com.jagex.game.runetek5.cache.FileOnDisk;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub37;
@@ -113,11 +107,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	 */
 	private final FramePacer pacer = new FramePacer();
 
-	/** Wall-clock stamp of the last canvas resync, in milliseconds. */
-	private long lastCanvasSyncMillis;
-
-	/** Ticks this run-loop iteration actually executed; see {@link #method892()}. */
-	private int executedTicks;
+	private final CanvasLayout canvasLayout = new CanvasLayout();
 
 
 	@OriginalMember(owner = "client!o", name = "a", descriptor = "(I)Z")
@@ -214,40 +204,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 	@OriginalMember(owner = "client!o", name = "b", descriptor = "(B)V")
 	public final synchronized void method874() {
-		if (Class164.aCanvas5 != null) {
-			Class164.aCanvas5.removeFocusListener(this);
-			Class164.aCanvas5.getParent().remove(Class164.aCanvas5);
-		}
-		@Pc(18) Container local18;
-		if (BillowNoiseGenerator.aFrame3 != null) {
-			local18 = BillowNoiseGenerator.aFrame3;
-		} else if (ModelNormalsGL.aFrame1 == null) {
-			local18 = Class126.aClass66_4.anApplet1;
-		} else {
-			local18 = ModelNormalsGL.aFrame1;
-		}
-		local18.setLayout(null);
-		Class164.aCanvas5 = new GameCanvas(this);
-		// A resized canvas is not repainted by AWT on macOS; the seam asks for
-		// the frame the resize would have drawn. Attached to the canvas, not
-		// the frame, because it is the canvas' surface that is reallocated.
-		CanvasResizeRedraw.attach(Class164.aCanvas5);
-		local18.add(Class164.aCanvas5);
-		Class164.aCanvas5.setSize(GpuPointLight.anInt2881, EffectiveVertex.anInt5346);
-		Class164.aCanvas5.setVisible(true);
-		if (local18 == ModelNormalsGL.aFrame1) {
-			@Pc(60) Insets local60 = ModelNormalsGL.aFrame1.getInsets();
-			Class164.aCanvas5.setLocation(FileOnDisk.anInt4424 + local60.left, local60.top + Class120_Sub1.anInt5363);
-		} else {
-			Class164.aCanvas5.setLocation(FileOnDisk.anInt4424, Class120_Sub1.anInt5363);
-		}
-		Class164.aCanvas5.addFocusListener(this);
-		Class164.aCanvas5.requestFocus();
-		ParticleProducerType.aBoolean359 = true;
-		RequestManager.aBoolean457 = true;
-		TextureOpIrregularBricks.aBoolean189 = true;
-		Js5WorkerRequestMessage.aBoolean383 = false;
-		Class58.aLong59 = Class168.method3962();
+		this.canvasLayout.attach(this);
 	}
 
 	@OriginalMember(owner = "client!o", name = "paint", descriptor = "(Ljava/awt/Graphics;)V")
@@ -438,64 +395,17 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	@Override
 	public final void run() {
 		try {
-			label107: {
-				if (SignLink.aString23 != null) {
-					@Pc(10) String local10 = SignLink.aString23.toLowerCase();
-					if (local10.indexOf("sun") != -1 || local10.indexOf("apple") != -1) {
-						@Pc(40) String local40 = SignLink.aString24;
-						if (local40.equals("1.1") || local40.startsWith("1.1.") || local40.equals("1.2") || local40.startsWith("1.2.")) {
-							this.raiseErrorScreen("wrongjava");
-							break label107;
-						}
-					} else if (local10.indexOf("ibm") != -1 && (SignLink.aString24 == null || SignLink.aString24.equals("1.4.2"))) {
-						this.raiseErrorScreen("wrongjava");
-						break label107;
-					}
-				}
-				@Pc(70) int local70;
-				if (SignLink.aString24 != null && SignLink.aString24.startsWith("1.")) {
-					local70 = 2;
-					@Pc(72) int local72 = 0;
-					while (SignLink.aString24.length() > local70) {
-						@Pc(78) char local78 = SignLink.aString24.charAt(local70);
-						if (local78 < '0' || local78 > '9') {
-							break;
-						}
-						local72 = local72 * 10 + local78 - 48;
-						local70++;
-					}
-					if (local72 >= 5) {
-						Class4_Sub6_Sub25.aBoolean455 = true;
-					}
-				}
-				if (Class126.aClass66_4.anApplet1 != null) {
-					@Pc(114) Method local114 = SignLink.aMethod2;
-					if (local114 != null) {
-						try {
-							local114.invoke(Class126.aClass66_4.anApplet1, Boolean.TRUE);
-						} catch (@Pc(129) Throwable local129) {
-						}
-					}
-				}
+			if (!RuntimeCompatibility.supported(SignLink.aString23, SignLink.aString24)) {
+				this.raiseErrorScreen("wrongjava");
+			} else {
+				RuntimeCompatibility.configureApplet();
 				Class193.method4384();
 				Class4_Sub18.method2036();
 				this.method874();
 				this.maininit();
 				System.out.println("[run] maininit done");
 				this.method877();
-				// The pacer becomes the published frame clock; nothing else may be.
-				ClientFrameClock.install(this.pacer);
-				while (Static173.aLong118 == 0L || Class168.method3962() < Static173.aLong118) {
-					@Pc(20) int dueTicks = this.pacer.ticksDue(Class149.anInt4535);
-					// Never bound this on Static411.anInt6741: the tick path clears
-					// it mid-tick, which used to truncate a multi-tick frame to one.
-					this.executedTicks = TickBatch.run(dueTicks, this::method870);
-					this.method892();
-					if (this.executedTicks > 0) {
-						Static441.method5566(Class126.aClass66_4, Class164.aCanvas5);
-					}
-					this.pacer.sleepToDeadline(Class149.anInt4535, ParticleProducerType.aBoolean359);
-				}
+				ClientLoop.run(this.pacer, this::method870, this.canvasLayout::sync, this::method892);
 				System.out.println("[run] loop ended aLong118=" + Static173.aLong118);
 			}
 		} catch (@Pc(190) Throwable local190) {
@@ -598,27 +508,6 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 	@OriginalMember(owner = "client!o", name = "h", descriptor = "(I)V")
 	private void method892() {
-		@Pc(10) long local10 = Class168.method3962();
-		// Publish what the debug overlay prints: frames and ticks counted over
-		// the last second, so decoupled pacing can be read in game. The old
-		// reciprocal of one frame delta was scaled ~32x and knew nothing about
-		// ticks.
-		FrameRateStats.record(this.executedTicks, local10);
-		// Resync the canvas on a wall-clock interval: frames no longer run at
-		// tick rate, so counting frames here would resize and reposition the
-		// AWT canvas many times per second at high frame rates.
-		if (local10 - this.lastCanvasSyncMillis >= 1000L) {
-			this.lastCanvasSyncMillis = local10;
-			TextureOpIrregularBricks.aBoolean189 = true;
-			Class164.aCanvas5.setSize(GpuPointLight.anInt2881, EffectiveVertex.anInt5346);
-			Class164.aCanvas5.setVisible(true);
-			if (ModelNormalsGL.aFrame1 != null && BillowNoiseGenerator.aFrame3 == null) {
-				@Pc(86) Insets local86 = ModelNormalsGL.aFrame1.getInsets();
-				Class164.aCanvas5.setLocation(FileOnDisk.anInt4424 + local86.left, local86.top - -Class120_Sub1.anInt5363);
-			} else {
-				Class164.aCanvas5.setLocation(FileOnDisk.anInt4424, Class120_Sub1.anInt5363);
-			}
-		}
 		this.method891();
 	}
 
