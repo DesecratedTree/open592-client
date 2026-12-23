@@ -14,10 +14,20 @@ names and annotations intact. Mark added hooks in deobfuscated code with
    `client.init()`. Keep renderer-dependent settings at renderer setup, as
    `RenderCores` does.
 3. `client/features/FeatureCommands.execute()` handles local console input after
-   the existing permission check in `GlVboElementsArrayBuffer.method5186`.
+   the permission check in `client/console/ConsoleCommands.execute()`.
    Return a message for a handled command and null for legacy dispatch.
 4. The cursor application path in `Static368` consults the same setting.
    Other entry points, including scripts, should use the same state owner.
+
+## Integration points
+
+| Area | Where to make changes |
+| --- | --- |
+| Console | `GlVboElementsArrayBuffer.method5186` delegates to `ConsoleCommands`. It checks access, tries feature commands and then checks system, display, graphics, scene and diagnostic handlers in order. |
+| Server commands | An unhandled command goes to the server while logged in. Keep the generated-command flag intact. The legacy `fps ` command can also change tick timing after forwarding. The local `maxfps` command controls frame pacing. |
+| Tick input | `ClientInput.pollDevices()` latches devices and routes the wheel. After the toolkit and environment update, `dispatchEvents()` drains keys, mouse events and console input in order. Keep modifier precedence in `CameraZoomController`. |
+| Overlays | `DebugOverlay.drawCompact` draws upward in the viewport. `drawWidget` draws downward and returns whether the widget needs a redraw. Both use the same FPS, renderer and heap summary. |
+| Lifecycle | `ClientFeatures` loads and saves feature preferences. Start requests a pacer and statistics reset. Focus gain only requests a pacer reset. The loop applies both kinds of request. |
 
 ## Timing and verification
 

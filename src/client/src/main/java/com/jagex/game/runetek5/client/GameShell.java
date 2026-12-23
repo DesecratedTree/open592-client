@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.client;
 
+import com.jagex.game.runetek5.client.features.ClientFeatures;
 import jagex3.jagmisc.jagmisc;
 import java.applet.Applet;
 import java.applet.AppletContext;
@@ -22,9 +23,6 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.GameCanvas;
-import com.jagex.game.runetek5.client.camera.CameraPreferences;
-import com.jagex.game.runetek5.client.animation.Tweening;
-import com.jagex.game.runetek5.client.cursor.CursorSettings;
 import com.jagex.game.runetek5.client.cycle.ClientFrameClock;
 import com.jagex.game.runetek5.client.cycle.FramePacer;
 import com.jagex.game.runetek5.client.cycle.FrameRateStats;
@@ -50,7 +48,6 @@ import com.jagex.game.runetek5.client.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.graphics.FramebufferCompositor;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
-import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.deob.Class120_Sub1;
 import com.jagex.game.runetek5.deob.Class193;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
@@ -170,9 +167,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	public final void focusGained(@OriginalArg(0) FocusEvent event) {
 		ParticleProducerType.aBoolean359 = true;
 		TextureOpIrregularBricks.aBoolean189 = true;
-		// AWT callback: ask the loop to reset rather than touching its clock
-		// state from this thread.
-		this.pacer.requestReset();
+		ClientFeatures.onFocusGained(this.pacer);
 	}
 
 	@OriginalMember(owner = "client!o", name = "a", descriptor = "(ILjava/lang/String;)V")
@@ -200,9 +195,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	public final void start() {
 		if (Class174.anApplet_Sub1_2 == this && !FramebufferCompositor.aBoolean675) {
 			Static173.aLong118 = 0L;
-			// Applet lifecycle callback, off the loop thread: defer both resets.
-			this.pacer.requestReset();
-			FrameRateStats.requestReset();
+			ClientFeatures.onStart(this.pacer);
 		}
 	}
 
@@ -312,13 +305,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	private void method876(@OriginalArg(1) boolean arg0) {
 		System.out.println("[shutdown] clean=" + arg0);
 		new Exception("shutdown-path").printStackTrace(System.out);
-		// Camera zoom and fog distance are stored beside the client rather than in
-		// its own settings file, so save them here too: the wheel already saves on
-		// every change, and this covers any level that reached the state without
-		// going through the wheel.
-		CameraPreferences.save();
-		CursorSettings.save();
-		Tweening.save();
+		ClientFeatures.savePreferences();
 		synchronized (this) {
 			if (FramebufferCompositor.aBoolean675) {
 				return;

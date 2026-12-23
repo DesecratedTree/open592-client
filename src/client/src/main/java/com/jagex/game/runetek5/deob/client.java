@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.input.ClientInput;
 import jagex3.jagmisc.jagmisc;
 import java.awt.Container;
 import java.awt.Frame;
@@ -67,7 +68,6 @@ import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.deob.Class120;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub19;
 import com.jagex.game.runetek5.deob.FluType;
 import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
@@ -268,7 +268,6 @@ import com.jagex.game.runetek5.graphics.model.particle.EmissiveTriangle;
 import com.jagex.game.runetek5.deob.Class16_Sub5;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.client.frame.FramePresentation;
-import com.jagex.game.runetek5.client.camera.CameraZoomController;
 import com.jagex.game.runetek5.client.features.ClientFeatures;
 
 import com.jagex.game.runetek5.client.input.mouse.MiddleMouseCamera;
@@ -775,48 +774,13 @@ public final class client extends GameShell {
 			Class64_Sub1.aClass159_1.method3819();
 		}
 		Class136.method3438();
-		Static384.aClass244_1.method5487();
-		MaterialType.aClass80_1.method2236();
-		if (PlayerEntity.aClass14_1 != null) {
-			// Ctrl (without Shift) + wheel zooms; Alt (without Ctrl) + wheel
-			// changes fog distance; Ctrl+Shift+wheel and plain wheel stay on
-			// the legacy scroll path (see CameraZoomController).
-			@Pc(85) int wheelNotches = PlayerEntity.aClass14_1.consumeWheelRotation();
-			PointLight.pendingWheelDelta = CameraZoomController.routeWheel(wheelNotches);
-		}
+		ClientInput.pollDevices();
 
 		if (MonoStereoData.aClass19_16 != null) {
 			MonoStereoData.aClass19_16.tick((int) Class168.method3962());
 		}
 		EnvironmentContext.method4605();
-		Class4_Sub6_Sub15.anInt3602 = 0;
-		for (@Pc(106) Class30 local106 = Static384.aClass244_1.method5483(); local106 != null && Class4_Sub6_Sub15.anInt3602 < 128; local106 = Static384.aClass244_1.method5483()) {
-			if (local106.method745() != 1) {
-				@Pc(119) char local119 = local106.method749();
-				if (!TextureOpMonochromeEdgeDetector.method5406() || local119 != '`' && local119 != '§') {
-					Class16_Sub2.aClass30Array4[Class4_Sub6_Sub15.anInt3602] = local106;
-					Class4_Sub6_Sub15.anInt3602++;
-				} else if (LocalRequester.method5440()) {
-					Static433.method5500();
-				} else {
-					Class4_Sub6_Sub25.method3806();
-				}
-			}
-		}
-		for (@Pc(168) Class4_Sub5 local168 = MaterialType.aClass80_1.method2232(); local168 != null; local168 = MaterialType.aClass80_1.method2232()) {
-			@Pc(174) int local174 = local168.method515();
-			if (local174 == -1) {
-				Class4_Sub6_Sub31.aClass183_42.method4137(local168);
-			} else if (Static105.method1981(local174)) {
-				Component.aClass183_47.method4137(local168);
-			}
-			if (Component.aClass183_47.method4148() > 10) {
-				Component.aClass183_47.method4136();
-			}
-		}
-		if (LocalRequester.method5440()) {
-			Class4_Sub6_Sub19.tickClientInput();
-		}
+		ClientInput.dispatchEvents();
 		if (VertexDeclarationComponent.anInt6667 == 0) {
 			this.method910();
 			GlVboArrayBuffer.method3660();

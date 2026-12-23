@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.features.DebugOverlay;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -13,7 +14,6 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.config.sequence.SeqType;
-import com.jagex.game.runetek5.client.cycle.FrameRateStats;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.entity.pathingentity.player.PlayerAppearance;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
@@ -25,27 +25,21 @@ import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
-import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapElement;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
-import com.jagex.game.runetek5.deob.Class22;
-import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.deob.Class95_Sub3;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.deob.Class249;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
 import com.jagex.game.runetek5.deob.Class269;
 import com.jagex.game.runetek5.deob.Class16_Sub4;
 import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub19;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpInterpolate;
 import com.jagex.game.runetek5.graphics.texture.sampler.GlRectangleTexture;
-import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.deob.Class180;
@@ -63,18 +57,13 @@ import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.deob.Class3_Sub3;
 import com.jagex.game.runetek5.graphics.gl.GlShadowMap;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
-import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.client.PingWorker;
-import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.graphics.model.Mesh;
-import com.jagex.game.runetek5.graphics.sprite.SpriteGL;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
-import com.jagex.game.runetek5.graphics.texture.water.NativeWaterTexture;
-import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
 import com.jagex.game.runetek5.cache.node.StringNode;
 import com.jagex.game.runetek5.cache.node.lru.GlShadow;
 import com.jagex.game.runetek5.deob.Class28;
@@ -267,57 +256,9 @@ public final class PositionedGfx extends CacheableNode {
 								continue;
 							}
 							if (Static281.anInt5183 == local23.anInt6842) {
-								if (!MusicPatch.aBoolean507 && !Class174.aBoolean477) {
-									continue;
+								if (DebugOverlay.drawWidget(local90 + local23.anInt6833, local95 + 15)) {
+									PingRequest.aBooleanArray21[local46] = true;
 								}
-								local244 = local90 + local23.anInt6833;
-								local249 = local95 + 15;
-								if (MusicPatch.aBoolean507) {										Class6.aClass46_9.method5059(FrameRateStats.getOverlayText(), local249, -256, local244);
-									local249 += 15;
-									String rendererInfo = FrameRateStats.getRendererInfoText();
-									if (rendererInfo != null) {
-										Class6.aClass46_9.method5059(rendererInfo, local249, -256, local244);
-										local249 += 15;
-									}
-									@Pc(495) Runtime local495 = Runtime.getRuntime();
-									local505 = (int) ((local495.totalMemory() - local495.freeMemory()) / 1024L);
-									local507 = -256;
-									if (local505 > 65536) {
-										local507 = -65536;
-									}
-									Class6.aClass46_9.method5059("Mem:" + local505 + "k", local249, local507, local244);
-									local249 += 15;
-									Class6.aClass46_9.method5059("In:" + WorldMapElement.anInt1020 + "B/s Out:" + Static449.anInt7316 + "B/s", local249, -256, local244);
-									local249 += 15;
-									local555 = MonoStereoData.aClass19_16.IA() / 1024;
-									Class6.aClass46_9.method5059("Offheap:" + local555 + "k", local249, local555 <= 65536 ? -256 : -65536, local244);
-									local249 += 15;
-									local581 = 0;
-									local583 = 0;
-									@Pc(585) int local585 = 0;
-									for (@Pc(587) int local587 = 0; local587 < 30; local587++) {
-										local581 += Class16_Sub4_Sub2.aClass143_Sub1Array1[local587].method3517();
-										local583 += Class16_Sub4_Sub2.aClass143_Sub1Array1[local587].method3527();
-										local585 += Class16_Sub4_Sub2.aClass143_Sub1Array1[local587].method3521();
-									}
-									@Pc(625) int local625 = local585 * 100 / local581;
-									@Pc(631) int local631 = local583 * 10000 / local581;
-									@Pc(651) String local651 = "Cache:" + Class30.method748(true, (long) local631, 2, 0) + "% (" + local625 + "%)";
-									Ground.aClass46_12.method5059(local651, local249, -256, local244);
-									local249 += 12;
-								}
-								if (Class259.anInt7099 > 0) {
-									Ground.aClass46_12.method5059("Particles: " + PathingEntitySequence.anInt5137 + " / " + Class259.anInt7099, local249, -256, local244);
-								}
-								local249 += 12;
-								if (Class174.aBoolean477) {
-									Ground.aClass46_12.method5059("Polys: " + MonoStereoData.aClass19_16.ZA() + " Models: " + MonoStereoData.aClass19_16.w(), local249, -256, local244);
-									local249 += 12;
-									Ground.aClass46_12.method5059("Ls: " + NativeWaterTexture.anInt4491 + " La: " + Static308.anInt5410 + " NPC: " + SpriteGL.anInt6770 + " Pl: " + Class22.anInt464, local249, -256, local244);
-									local249 += 12;
-									Static47.method768();
-								}
-								PingRequest.aBooleanArray21[local46] = true;
 								continue;
 							}
 						}

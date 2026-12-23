@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.features.DebugOverlay;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -21,19 +22,15 @@ import com.jagex.game.runetek5.deob.SpotAnimation;
 import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.deob.Class120;
 import com.jagex.game.runetek5.deob.Class50;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub19;
-import com.jagex.game.runetek5.client.cycle.FrameRateStats;
 import com.jagex.game.runetek5.deob.TextureCombinerOp;
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.cache.node.lru.StructType;
 import com.jagex.game.runetek5.toolkit.opengl.EffectManagerGL;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.Toolkit;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.WaterfallEffect;
 import com.jagex.game.runetek5.cache.FileOnDisk;
-import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
@@ -161,26 +158,7 @@ public final class Class4_Sub1_Sub17 extends CacheableNode {
 				Js5TextureSource.anInt2835--;
 			}
 		}
-		if (!MusicPatch.aBoolean507) {
-			return;
-		}
-		@Pc(232) int local232 = arg1 + arg0 - 5;
-		@Pc(238) int local238 = arg4 + arg5 - 8;
-		Class6.aClass46_9.method5059(FrameRateStats.getOverlayText(), local238, 16776960, local232);
-		String rendererInfo = FrameRateStats.getRendererInfoText();
-		if (rendererInfo != null) {
-			local238 -= 15;
-			Class6.aClass46_9.method5059(rendererInfo, local238, 16776960, local232);
-		}
-		@Pc(253) int local253 = local238 - 15;
-		@Pc(255) Runtime local255 = Runtime.getRuntime();
-		@Pc(265) int local265 = (int) ((local255.totalMemory() - local255.freeMemory()) / 1024L);
-		@Pc(267) int local267 = 16776960;
-		if (local265 > 65536) {
-			local267 = 16711680;
-		}
-		Class6.aClass46_9.method5059("Mem:" + local265 + "k", local253, local267, local232);
-		local238 = local253 - 15;
+		DebugOverlay.drawCompact(arg1 + arg0 - 5, arg4 + arg5 - 8);
 	}
 @OriginalMember(owner = "client!pt", name = "a", descriptor = "(ILclient!f;)Z")
 	public static boolean method4210(@OriginalArg(1) GameObject arg0) {
