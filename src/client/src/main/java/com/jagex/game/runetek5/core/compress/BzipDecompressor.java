@@ -6,7 +6,7 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import com.jagex.game.runetek5.buffer.Packet;
-import com.jagex.game.runetek5.deob.Class27_Sub2;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub2;
 import com.jagex.game.runetek5.deob.Class83;
 
 import com.jagex.game.runetek5.core.compress.*;

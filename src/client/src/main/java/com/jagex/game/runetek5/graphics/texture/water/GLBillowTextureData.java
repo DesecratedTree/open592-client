@@ -7,10 +7,9 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.graphics.texture.water.*;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
 import com.jagex.game.runetek5.deob.Class58;
-import com.jagex.game.runetek5.deob.Class27_Sub3;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub3;
 import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
 @OriginalClass("client!qi")
 public final class GLBillowTextureData extends BillowNoiseGenerator {

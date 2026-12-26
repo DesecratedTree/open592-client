@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.window.Static458;
+import com.jagex.game.runetek5.client.script.ScriptStrings;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -16,7 +18,7 @@ import com.jagex.game.runetek5.config.midi.SoundBankCache;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 @OriginalClass("client!ri")
 public abstract class Class30 {
 
@@ -71,49 +73,7 @@ public abstract class Class30 {
 	}
 @OriginalMember(owner = "client!ri", name = "a", descriptor = "(ZJIII)Ljava/lang/String;")
 	public static String method748(@OriginalArg(0) boolean arg0, @OriginalArg(1) long arg1, @OriginalArg(2) int arg2, @OriginalArg(4) int arg3) {
-		@Pc(7) char local7 = ',';
-		@Pc(9) char local9 = '.';
-		if (arg3 == 0) {
-			local7 = '.';
-			local9 = ',';
-		}
-		if (arg3 == 2) {
-			local9 = ' ';
-		}
-		@Pc(33) boolean local33 = false;
-		if (arg1 < 0L) {
-			local33 = true;
-			arg1 = -arg1;
-		}
-		@Pc(49) StringBuffer local49 = new StringBuffer(26);
-		@Pc(53) int local53;
-		@Pc(58) int local58;
-		if (arg2 > 0) {
-			for (local53 = 0; local53 < arg2; local53++) {
-				local58 = (int) arg1;
-				arg1 /= 10L;
-				local49.append((char) (local58 + 48 - (int) arg1 * 10));
-			}
-			local49.append(local7);
-		}
-		local53 = 0;
-		while (true) {
-			local58 = (int) arg1;
-			arg1 /= 10L;
-			local49.append((char) (local58 + 48 - (int) arg1 * 10));
-			if (arg1 == 0L) {
-				if (local33) {
-					local49.append('-');
-				}
-				return local49.reverse().toString();
-			}
-			if (arg0) {
-				local53++;
-				if (local53 % 3 == 0) {
-					local49.append(local9);
-				}
-			}
-		}
+		return ScriptStrings.formatLong(arg0, arg1, arg2, arg3);
 	}
 @OriginalMember(owner = "client!ri", name = "a", descriptor = "(II)V")
 	public static void method750(@OriginalArg(1) int arg0) {

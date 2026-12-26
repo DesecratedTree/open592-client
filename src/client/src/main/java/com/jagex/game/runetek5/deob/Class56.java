@@ -30,8 +30,6 @@ public final class Class56 {
 	public static final int[] anIntArray137 = new int[14];
 @OriginalMember(owner = "client!e", name = "h", descriptor = "Lclient!bg;")
 	public static final Class22 aClass22_80 = new Class22(1, -2);
-@OriginalMember(owner = "client!e", name = "i", descriptor = "Lclient!pp;")
-	public static final GzipDecompressor aClass187_1 = new GzipDecompressor();
 @OriginalMember(owner = "client!e", name = "k", descriptor = "I")
 	public static final int anInt1656 = 1;
 @OriginalMember(owner = "client!e", name = "a", descriptor = "(IIIIIIIIII)V")

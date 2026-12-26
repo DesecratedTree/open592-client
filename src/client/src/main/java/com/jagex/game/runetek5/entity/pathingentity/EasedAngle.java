@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.entity.pathingentity;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -10,16 +11,13 @@ import com.jagex.game.runetek5.deob.Class83;
 
 import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Static231;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static277;
 import com.jagex.game.runetek5.deob.Static298;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 
-import com.jagex.game.runetek5.entity.pathingentity.*;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;

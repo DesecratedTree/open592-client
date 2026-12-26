@@ -1,9 +1,11 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapUnderlays;
+import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapAreaDecoder;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
-
 
 import com.jagex.game.runetek5.LocType;
 import com.jagex.game.runetek5.unpack_Sub1;
@@ -19,12 +21,13 @@ import com.jagex.game.runetek5.config.staticelements.StaticElements;
 import com.jagex.game.runetek5.entity.EntityNodeList;
 import com.jagex.game.runetek5.entity.WorldMapTile;
 import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapElement;
+import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapPalette;
+import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapTiles;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.vardomain.VarDomain;
 
-import com.jagex.game.runetek5.deob.Class9_Sub4;
 import com.jagex.game.runetek5.deob.Class62;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.deob.Class56;
@@ -161,14 +164,8 @@ public final class Static148 {
 
 	@OriginalMember(owner = "client!hj", name = "a", descriptor = "(Lclient!ya;IIII)V")
 	private static void drawTiles(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit arg0, @OriginalArg(1) int arg1, @OriginalArg(2) int arg2) {
-		@Pc(3) int local3 = tileViewEndX - tileViewStartX;
-		@Pc(7) int local7 = tileViewEndY - tileViewStartY;
-		if (tileViewEndX < anInt5729) {
-			local3++;
-		}
-		if (tileViewEndY < anInt5733) {
-			local7++;
-		}
+		@Pc(3) int local3 = WorldMapTiles.span(tileViewStartX, tileViewEndX, anInt5729);
+		@Pc(7) int local7 = WorldMapTiles.span(tileViewStartY, tileViewEndY, anInt5733);
 		@Pc(28) int local28;
 		@Pc(40) int local40;
 		@Pc(44) int local44;
@@ -357,353 +354,32 @@ public final class Static148 {
 		return null;
 	}
 
-	@OriginalMember(owner = "client!hj", name = "a", descriptor = "([B[B[SII)V")
-	private static void decodeUnderlayColors(@OriginalArg(0) byte[] tileUnderlayIds, @OriginalArg(1) byte[] tileRed, @OriginalArg(2) short[] tileGreenBlue, @OriginalArg(3) int hueOffset, @OriginalArg(4) int lightnessOffset) {
-		@Pc(2) int[] local2 = new int[anInt5733];
-		@Pc(5) int[] local5 = new int[anInt5733];
-		@Pc(8) int[] local8 = new int[anInt5733];
-		@Pc(11) int[] local11 = new int[anInt5733];
-		@Pc(14) int[] local14 = new int[anInt5733];
-		for (@Pc(16) int local16 = -5; local16 < anInt5729; local16++) {
-			@Pc(21) int local21 = local16 + 5;
-			@Pc(25) int local25 = local16 - 5;
-			@Pc(41) int local41;
-			for (@Pc(27) int local27 = 0; local27 < anInt5733; local27++) {
-				@Pc(50) FluType local50;
-				@Pc(86) int local86;
-				if (local21 < anInt5729) {
-					local41 = tileUnderlayIds[local21 + local27 * anInt5729] & 0xFF;
-					if (local41 > 0) {
-						local50 = FLUTYPE_LIST.method4340(local41 - 1);
-						local2[local27] += local50.anInt6348;
-						local5[local27] += local50.anInt6341;
-						local8[local27] += local50.anInt6343;
-						local11[local27] += local50.anInt6342;
-						local86 = local14[local27]++;
-					}
-				}
-				if (local25 >= 0) {
-					local41 = tileUnderlayIds[local25 + local27 * anInt5729] & 0xFF;
-					if (local41 > 0) {
-						local50 = FLUTYPE_LIST.method4340(local41 - 1);
-						local2[local27] -= local50.anInt6348;
-						local5[local27] -= local50.anInt6341;
-						local8[local27] -= local50.anInt6343;
-						local11[local27] -= local50.anInt6342;
-						local86 = local14[local27]--;
-					}
-				}
-			}
-			if (local16 >= 0) {
-				local41 = 0;
-				@Pc(159) int local159 = 0;
-				@Pc(161) int local161 = 0;
-				@Pc(163) int local163 = 0;
-				@Pc(165) int local165 = 0;
-				for (@Pc(167) int local167 = -5; local167 < anInt5733; local167++) {
-					@Pc(172) int local172 = local167 + 5;
-					if (local172 < anInt5733) {
-						local41 += local2[local172];
-						local159 += local5[local172];
-						local161 += local8[local172];
-						local163 += local11[local172];
-						local165 += local14[local172];
-					}
-					@Pc(209) int local209 = local167 - 5;
-					if (local209 >= 0) {
-						local41 -= local2[local209];
-						local159 -= local5[local209];
-						local161 -= local8[local209];
-						local163 -= local11[local209];
-						local165 -= local14[local209];
-					}
-					if (local167 >= 0 && local165 > 0) {
-						@Pc(261) int local261;
-						if ((tileUnderlayIds[local16 + local167 * anInt5729] & 0xFF) == 0) {
-							local261 = local16 + local167 * anInt5729;
-							tileRed[local261] = 0;
-							tileGreenBlue[local261] = 0;
-						} else {
-							local261 = local163 == 0 ? 0 : Class9_Sub4.method1599(local159 / local165, local41 * 256 / local163, local161 / local165);
-							@Pc(294) int local294 = (local261 & 0x7F) + lightnessOffset;
-							if (local294 < 0) {
-								local294 = 0;
-							} else if (local294 > 127) {
-								local294 = 127;
-							}
-							@Pc(316) int local316 = (local261 + hueOffset & 0xFC00) + (local261 & 0x380) + local294;
-							@Pc(322) int local322 = local16 + local167 * anInt5729;
-							@Pc(333) int local333 = PathingEntity.anIntArray423[Class56.method1470(Static395.method5162(local316)) & 0xFFFF];
-							tileRed[local322] = (byte) (local333 >> 16 & 0xFF);
-							tileGreenBlue[local322] = (short) (local333 & 0xFFFF);
-						}
-					}
-				}
-			}
-		}
-	}
-
 	@OriginalMember(owner = "client!hj", name = "a", descriptor = "(Lclient!ya;IIIIIII[S[BZ)V")
 	private static void drawTile(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit toolkit, @OriginalArg(1) int x, @OriginalArg(2) int y, @OriginalArg(3) int width, @OriginalArg(4) int arg4, @OriginalArg(5) int underlayColour, @OriginalArg(6) int overlay, @OriginalArg(7) int tileShapeAndRotation, @OriginalArg(8) short[] locIds, @OriginalArg(9) byte[] locShapes, @OriginalArg(10) boolean opaque) {
-		@Pc(20) int local20;
-		@Pc(32) int local32;
-		if (opaque || underlayColour != 0 || overlay > 0) {
-			if (overlay == 0) {
-				toolkit.O(x, y, width, arg4, underlayColour, 0);
-			} else {
-				local20 = tileShapeAndRotation & 0x3F;
-				if (local20 == 0 || width <= 1 || arg4 <= 1) {
-					local32 = overlayFloorColors[overlay];
-					if (opaque || local32 != 0) {
-						toolkit.O(x, y, width, arg4, local32, 0);
-					}
-				} else {
-					local32 = opaque ? 0 : 1;
-					LocTypeList.method5563(tileShapeAndRotation >> 6 & 0x3, tileSize, toolkit, underlayColour, width, arg4, local32, x, y, local20, overlayFloorColors[overlay], tileShapePatterns);
-				}
-			}
-		}
-		if (locIds == null) {
-			return;
-		}
-		if (width == 1) {
-			local20 = x;
-		} else {
-			local20 = x + width - 1;
-		}
-		if (arg4 == 1) {
-			local32 = y;
-		} else {
-			local32 = y + arg4 - 1;
-		}
-		for (@Pc(100) int local100 = 0; local100 < locIds.length; local100++) {
-			@Pc(107) int local107 = locShapes[local100] & 0x3F;
-			if (local107 == 0 || local107 == 2 || local107 == 3 || local107 == 9) {
-				@Pc(127) LocType local127 = LOCTYPE_LIST.method5560(locIds[local100] & 0xFFFF);
-				if (local127.anInt5803 == -1) {
-					@Pc(133) int local133 = -3355444;
-					if (local127.anInt5813 == 1) {
-						local133 = -3407872;
-					}
-					@Pc(147) int local147 = locShapes[local100] >> 6 & 0x3;
-					if (local107 == 0) {
-						if (local147 == 0) {
-							toolkit.TA(x, y, arg4, local133, 0);
-						} else if (local147 == 1) {
-							toolkit.b(x, y, width, local133, 0);
-						} else if (local147 == 2) {
-							toolkit.TA(local20, y, arg4, local133, 0);
-						} else {
-							toolkit.b(x, local32, width, local133, 0);
-						}
-					} else if (local107 == 2) {
-						if (local147 == 0) {
-							toolkit.TA(x, y, arg4, -1, 0);
-							toolkit.b(x, y, width, local133, 0);
-						} else if (local147 == 1) {
-							toolkit.TA(local20, y, arg4, -1, 0);
-							toolkit.b(x, y, width, local133, 0);
-						} else if (local147 == 2) {
-							toolkit.TA(local20, y, arg4, -1, 0);
-							toolkit.b(x, local32, width, local133, 0);
-						} else {
-							toolkit.TA(x, y, arg4, -1, 0);
-							toolkit.b(x, local32, width, local133, 0);
-						}
-					} else if (local107 == 3) {
-						if (local147 == 0) {
-							toolkit.b(x, y, 1, local133, 0);
-						} else if (local147 == 1) {
-							toolkit.b(local20, y, 1, local133, 0);
-						} else if (local147 == 2) {
-							toolkit.b(local20, local32, 1, local133, 0);
-						} else {
-							toolkit.b(x, local32, 1, local133, 0);
-						}
-					} else if (local107 == 9) {
-						@Pc(313) int local313;
-						if (local147 == 0 || local147 == 2) {
-							for (local313 = 0; local313 < arg4; local313++) {
-								toolkit.b(x + local313, local32 - local313, 1, local133, 0);
-							}
-						} else {
-							for (local313 = 0; local313 < arg4; local313++) {
-								toolkit.b(x + local313, y + local313, 1, local133, 0);
-							}
-						}
-					}
-				}
-			}
-		}
+		WorldMapTiles.drawTile(toolkit, x, y, width, arg4, underlayColour, overlay, tileShapeAndRotation, locIds, locShapes, opaque, overlayFloorColors, tileSize, tileShapePatterns, LOCTYPE_LIST);
 	}
 
 	@OriginalMember(owner = "client!hj", name = "a", descriptor = "(Lclient!ya;II)V")
 	public static void renderMap(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit toolkit, @OriginalArg(1) int pixelsPerTileX, @OriginalArg(2) int pixelsPerTileY) {
-		@Pc(9) Packet local9 = new Packet(MAP_AREA_RESOURCE.method2109(area.filenamePrefix, "area"));
-		@Pc(13) int local13 = local9.method2490();
-		@Pc(16) int[] local16 = new int[local13];
-		for (@Pc(18) int local18 = 0; local18 < local13; local18++) {
-			local16[local18] = local9.method2490();
+		Packet packet = new Packet(MAP_AREA_RESOURCE.method2109(area.filenamePrefix, "area"));
+		WorldMapAreaDecoder decoder = new WorldMapAreaDecoder(anInt5729, anInt5732, anInt5724, underlayIds,
+				overlayIds, overlayShapes, tileLocIds, tileLocShapes, aClass102_31, tiles);
+		decoder.decode(toolkit, packet);
+		underlayColoursHigh = new byte[anInt5729 * anInt5733];
+		underlayColoursLow = new short[anInt5729 * anInt5733];
+		WorldMapUnderlays colours = new WorldMapUnderlays(anInt5729, anInt5733, id -> FLUTYPE_LIST.method4340(id), PathingEntity.anIntArray423);
+		for (EntityNodeList[][] layer : tiles) {
+			colours.colourLayer(layer, underlayColoursHigh, underlayColoursLow, pixelsPerTileX, pixelsPerTileY);
 		}
-		@Pc(33) int local33 = local9.method2490();
-		@Pc(36) int[] local36 = new int[local33];
-		for (@Pc(38) int local38 = 0; local38 < local33; local38++) {
-			local36[local38] = local9.method2490();
-		}
-		while (true) {
-			@Pc(58) int local58;
-			@Pc(64) int local64;
-			@Pc(67) int local67;
-			@Pc(76) int local76;
-			@Pc(148) int local148;
-			while (local9.currentPosition < local9.buffer.length) {
-				@Pc(62) int local62;
-				@Pc(84) int local84;
-				if (local9.method2490() == 0) {
-					local58 = local9.method2490();
-					local62 = local9.method2490();
-					for (local64 = 0; local64 < 64; local64++) {
-						for (local67 = 0; local67 < 64; local67++) {
-							local76 = local58 * 64 + local64 - anInt5732;
-							local84 = local62 * 64 + local67 - anInt5724;
-							decodeTile(toolkit, local9, local58, local62, local76, local84, local16, local36);
-						}
-					}
-				} else {
-					local58 = local9.method2490();
-					local62 = local9.method2490();
-					local64 = local9.method2490();
-					local67 = local9.method2490();
-					for (local76 = 0; local76 < 8; local76++) {
-						for (local84 = 0; local84 < 8; local84++) {
-							@Pc(136) int local136 = local58 * 64 + local64 * 8 + local76 - anInt5732;
-							local148 = local62 * 64 + local67 * 8 + local84 - anInt5724;
-							decodeTile(toolkit, local9, local58, local62, local136, local148, local16, local36);
-						}
-					}
-				}
-			}
-			underlayColoursHigh = new byte[anInt5729 * anInt5733];
-			underlayColoursLow = new short[anInt5729 * anInt5733];
-			for (local58 = 0; local58 < 3; local58++) {
-				@Pc(191) byte[] local191 = new byte[anInt5729 * anInt5733];
-				for (local64 = 0; local64 < tiles[local58].length; local64++) {
-					for (local67 = 0; local67 < tiles[local58][0].length; local67++) {
-						@Pc(205) EntityNodeList local205 = tiles[local58][local64][local67];
-						if (local205 != null) {
-							for (@Pc(212) WorldMapTile local212 = (WorldMapTile) local205.method2312(); local212 != null; local212 = (WorldMapTile) local205.method2309()) {
-								local191[local64 * 64 + local212.x + (local67 * 64 + local212.z) * anInt5729] = (byte) local212.underlayIdOrColour;
-							}
-						}
-					}
-				}
-				decodeUnderlayColors(local191, underlayColoursHigh, underlayColoursLow, pixelsPerTileX, pixelsPerTileY);
-				for (local67 = 0; local67 < tiles[local58].length; local67++) {
-					for (local76 = 0; local76 < tiles[local58][0].length; local76++) {
-						@Pc(276) EntityNodeList local276 = tiles[local58][local67][local76];
-						if (local276 != null) {
-							for (@Pc(283) WorldMapTile local283 = (WorldMapTile) local276.method2312(); local283 != null; local283 = (WorldMapTile) local276.method2309()) {
-								local148 = local67 * 64 + local283.x + (local76 * 64 + local283.z) * anInt5729;
-								local283.underlayIdOrColour = (underlayColoursHigh[local148] & 0xFF) << 16 | underlayColoursLow[local148] & 0xFFFF;
-								if (local283.underlayIdOrColour != 0) {
-									local283.underlayIdOrColour |= 0xFF000000;
-								}
-							}
-						}
-					}
-				}
-			}
-			decodeUnderlayColors(underlayIds, underlayColoursHigh, underlayColoursLow, pixelsPerTileX, pixelsPerTileY);
-			underlayIds = null;
-			buildMapCategories();
-			return;
-		}
+		colours.decodeUnderlayColors(underlayIds, underlayColoursHigh, underlayColoursLow, pixelsPerTileX, pixelsPerTileY);
+		underlayIds = null;
+		buildMapCategories();
 	}
 
 	@OriginalMember(owner = "client!hj", name = "a", descriptor = "(Lclient!ya;Lclient!aq;IIII)V")
 	private static void positionElement(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit arg0, @OriginalArg(1) Class4_Sub3 arg1, @OriginalArg(2) int arg2, @OriginalArg(3) int arg3) {
 		arg1.anInt235 = pixelViewStartX + (arg2 * (arg1.anInt233 - tileViewStartX) >> 16);
 		arg1.anInt231 = pixelViewEndY - (arg3 * (arg1.anInt228 - tileViewStartY) >> 16);
-	}
-
-	@OriginalMember(owner = "client!hj", name = "a", descriptor = "(Lclient!ya;Lclient!iv;IIII[I[I)V")
-	private static void decodeTile(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit toolkit, @OriginalArg(1) Packet packet, @OriginalArg(2) int chunkX, @OriginalArg(3) int chunkZ, @OriginalArg(4) int x, @OriginalArg(5) int z, @OriginalArg(6) int[] underlayPalette, @OriginalArg(7) int[] overlayPalette) {
-		@Pc(3) int local3 = packet.method2490();
-		if ((local3 & 0x1) == 0) {
-			@Pc(15) boolean local15 = (local3 & 0x2) == 0;
-			@Pc(21) int local21 = local3 >> 2 & 0x3F;
-			if (local21 != 62) {
-				if (local21 == 63) {
-					local21 = packet.method2490();
-				} else if (local15) {
-					local21 = underlayPalette[local21];
-				} else {
-					local21 = overlayPalette[local21];
-				}
-				if (local15) {
-					underlayIds[x + z * anInt5729] = (byte) local21;
-					overlayIds[x + z * anInt5729] = 0;
-				} else {
-					overlayIds[x + z * anInt5729] = (byte) local21;
-					overlayShapes[x + z * anInt5729] = 0;
-					underlayIds[x + z * anInt5729] = packet.method2542();
-				}
-			}
-			return;
-		}
-		@Pc(100) int local100 = (local3 >> 1 & 0x3) + 1;
-		@Pc(108) boolean local108 = (local3 & 0x8) != 0;
-		@Pc(116) boolean local116 = (local3 & 0x10) != 0;
-		for (@Pc(118) int local118 = 0; local118 < local100; local118++) {
-			@Pc(123) int local123 = packet.method2490();
-			@Pc(125) int local125 = 0;
-			@Pc(127) int local127 = 0;
-			if (local108) {
-				local125 = packet.method2490();
-				local127 = packet.method2490();
-			}
-			@Pc(139) int local139 = 0;
-			if (local116) {
-				local139 = packet.method2490();
-			}
-			@Pc(215) short[] local215;
-			@Pc(218) byte[] local218;
-			@Pc(220) int local220;
-			if (local118 == 0) {
-				underlayIds[x + z * anInt5729] = (byte) local123;
-				overlayIds[x + z * anInt5729] = (byte) local125;
-				overlayShapes[x + z * anInt5729] = (byte) local127;
-				if (local139 == 1) {
-					tileLocIds[x + z * anInt5729] = (short) (packet.method2536() + 1);
-					tileLocShapes[x + z * anInt5729] = packet.method2542();
-				} else if (local139 > 1) {
-					tileLocIds[x + z * anInt5729] = -1;
-					local215 = new short[local139];
-					local218 = new byte[local139];
-					for (local220 = 0; local220 < local139; local220++) {
-						local215[local220] = (short) packet.method2536();
-						local218[local220] = packet.method2542();
-					}
-					aClass102_31.method2703((long) (x << 16 | z), new MultiLocEntry(local215, local218));
-				}
-			} else {
-				local215 = null;
-				local218 = null;
-				if (local139 > 0) {
-					local215 = new short[local139];
-					local218 = new byte[local139];
-					for (local220 = 0; local220 < local139; local220++) {
-						local215[local220] = (short) packet.method2536();
-						local218[local220] = packet.method2542();
-					}
-				}
-				if (tiles[local118 - 1][chunkX - (anInt5732 >> 6)][chunkZ - (anInt5724 >> 6)] == null) {
-					tiles[local118 - 1][chunkX - (anInt5732 >> 6)][chunkZ - (anInt5724 >> 6)] = new EntityNodeList();
-				}
-				@Pc(338) WorldMapTile local338 = new WorldMapTile(x & 0x3F, z & 0x3F, local123, local125, local127, local215, local218);
-				tiles[local118 - 1][chunkX - (anInt5732 >> 6)][chunkZ - (anInt5724 >> 6)].offer(local338);
-			}
-		}
 	}
 
 	@OriginalMember(owner = "client!hj", name = "a", descriptor = "(Lclient!ya;)Lclient!pk;")
@@ -902,13 +578,7 @@ public final class Static148 {
 		@Pc(55) int local55;
 		if (local4.anInt3372 >= 0) {
 			local27 = local4.anInt3372;
-			local33 = (local27 & 0x7F) + lightnessOffset;
-			if (local33 < 0) {
-				local33 = 0;
-			} else if (local33 > 127) {
-				local33 = 127;
-			}
-			local55 = (local27 + hueOffset & 0xFC00) + (local27 & 0x380) + local33;
+			local55 = WorldMapPalette.adjustHsl(local27, hueOffset, lightnessOffset);
 			local68 = PathingEntity.anIntArray423[Class56.method1470(Class4_Sub1_Sub2.method158(local55)) & 0xFFFF] | 0xFF000000;
 		} else if (local11 >= 0) {
 			local68 = PathingEntity.anIntArray423[Class56.method1470(Class4_Sub1_Sub2.method158(textureSource.getMetrics(local11).colorHsl)) & 0xFFFF] | 0xFF000000;
@@ -916,13 +586,7 @@ public final class Static148 {
 			local68 = 0;
 		} else {
 			local27 = local4.anInt3381;
-			local33 = (local27 & 0x7F) + lightnessOffset;
-			if (local33 < 0) {
-				local33 = 0;
-			} else if (local33 > 127) {
-				local33 = 127;
-			}
-			local55 = (local27 + hueOffset & 0xFC00) + (local27 & 0x380) + local33;
+			local55 = WorldMapPalette.adjustHsl(local27, hueOffset, lightnessOffset);
 			local68 = PathingEntity.anIntArray423[Class56.method1470(Class4_Sub1_Sub2.method158(local55)) & 0xFFFF] | 0xFF000000;
 		}
 		return local68;

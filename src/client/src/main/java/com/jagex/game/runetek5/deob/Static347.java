@@ -5,11 +5,11 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.deob.Class4_Sub25;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 public final class Static347 {
 
 	@OriginalMember(owner = "client!rm", name = "a", descriptor = "[J")

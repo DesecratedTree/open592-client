@@ -1,151 +1,40 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
+
+import com.jagex.game.runetek5.buffer.Packet;
+import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
+import com.jagex.game.runetek5.cache.node.lru.Shadow;
+import com.jagex.game.runetek5.config.flu.FloorUnderlay;
+import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
+import com.jagex.game.runetek5.config.sequence.SeqType;
+import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
+import com.jagex.game.runetek5.entity.PathingEntity;
+import com.jagex.game.runetek5.graphics.Toolkit;
+import com.jagex.game.runetek5.js5.Js5MasterIndex;
+import com.jagex.game.runetek5.js5.Js5ResourceProvider;
+import java.awt.Canvas;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
-
-import com.jagex.game.runetek5.buffer.Packet;
-
-import java.awt.Canvas;
-import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
-import com.jagex.game.runetek5.config.sequence.SeqType;
-import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
-import com.jagex.game.runetek5.entity.PathingEntity;
-import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.js5.Js5MasterIndex;
-import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
-import com.jagex.game.runetek5.deob.Class174;
-import com.jagex.game.runetek5.buffer.Packet;
 @OriginalClass("client!sr")
-public final class FluType {
-
-	@OriginalMember(owner = "client!sr", name = "a", descriptor = "I")
-	public int anInt6341;
-
-	@OriginalMember(owner = "client!sr", name = "b", descriptor = "I")
-	public int anInt6342;
-
-	@OriginalMember(owner = "client!sr", name = "c", descriptor = "I")
-	public int anInt6343;
-
-	@OriginalMember(owner = "client!sr", name = "i", descriptor = "I")
-	public int anInt6348;
-
-	@OriginalMember(owner = "client!sr", name = "e", descriptor = "Z")
-	public boolean aBoolean579 = true;
-
-	@OriginalMember(owner = "client!sr", name = "f", descriptor = "I")
-	public int anInt6345 = -1;
-
-	@OriginalMember(owner = "client!sr", name = "h", descriptor = "I")
-	private int rgb = 0;
-
-	@OriginalMember(owner = "client!sr", name = "p", descriptor = "I")
-	public int anInt6353 = 128;
-
-	@OriginalMember(owner = "client!sr", name = "a", descriptor = "(BI)V")
-	private void method4956(@OriginalArg(1) int arg0) {
-		@Pc(14) double local14 = (double) (arg0 >> 16 & 0xFF) / 256.0D;
-		@Pc(23) double local23 = (double) (arg0 >> 8 & 0xFF) / 256.0D;
-		@Pc(30) double local30 = (double) (arg0 & 0xFF) / 256.0D;
-		@Pc(32) double local32 = local14;
-		if (local14 > local23) {
-			local32 = local23;
-		}
-		if (local30 < local32) {
-			local32 = local30;
-		}
-		@Pc(46) double local46 = local14;
-		if (local14 < local23) {
-			local46 = local23;
-		}
-		if (local30 > local46) {
-			local46 = local30;
-		}
-		@Pc(64) double local64 = 0.0D;
-		@Pc(66) double local66 = 0.0D;
-		@Pc(72) double local72 = (local32 + local46) / 2.0D;
-		if (local32 != local46) {
-			if (local72 < 0.5D) {
-				local66 = (local46 - local32) / (local32 + local46);
-			}
-			if (local14 == local46) {
-				local64 = (local23 - local30) / (-local32 + local46);
-			} else if (local46 == local23) {
-				local64 = (local30 - local14) / (local46 - local32) + 2.0D;
-			} else if (local30 == local46) {
-				local64 = (local14 - local23) / (-local32 + local46) + 4.0D;
-			}
-			if (local72 >= 0.5D) {
-				local66 = (local46 - local32) / (2.0D - local46 - local32);
-			}
-		}
-		this.anInt6341 = (int) (local66 * 256.0D);
-		this.anInt6343 = (int) (local72 * 256.0D);
-		local64 /= 6.0D;
-		if (this.anInt6343 < 0) {
-			this.anInt6343 = 0;
-		} else if (this.anInt6343 > 255) {
-			this.anInt6343 = 255;
-		}
-		if (local72 > 0.5D) {
-			this.anInt6342 = (int) (local66 * 512.0D * (1.0D - local72));
-		} else {
-			this.anInt6342 = (int) (local72 * local66 * 512.0D);
-		}
-		if (this.anInt6341 < 0) {
-			this.anInt6341 = 0;
-		} else if (this.anInt6341 > 255) {
-			this.anInt6341 = 255;
-		}
-		if (this.anInt6342 < 1) {
-			this.anInt6342 = 1;
-		}
-		this.anInt6348 = (int) (local64 * (double) this.anInt6342);
-	}
+public final class FluType extends FloorUnderlay {
 
 	@OriginalMember(owner = "client!sr", name = "a", descriptor = "(ILclient!iv;)V")
 	public void method4960(@OriginalArg(1) Packet arg0) {
-		while (true) {
-			@Pc(17) int local17 = arg0.method2490();
-			if (local17 == 0) {
-				return;
-			}
-			this.method4961(arg0, local17);
-		}
+		decode(arg0);
 	}
 
-	@OriginalMember(owner = "client!sr", name = "a", descriptor = "(Lclient!iv;II)V")
-	private void method4961(@OriginalArg(0) Packet arg0, @OriginalArg(1) int arg1) {
-		if (arg1 == 1) {
-			this.rgb = arg0.method2493();
-			this.method4956(this.rgb);
-		} else if (arg1 == 2) {
-			this.anInt6345 = arg0.method2536();
-			if (this.anInt6345 == 65535) {
-				this.anInt6345 = -1;
-			}
-		} else if (arg1 == 3) {
-			this.anInt6353 = arg0.method2536() << 0;
-		} else if (arg1 == 4) {
-			this.aBoolean579 = false;
-		}
-	}
-
-@OriginalMember(owner = "client!sr", name = "o", descriptor = "Lclient!fs;")
+	@OriginalMember(owner = "client!sr", name = "o", descriptor = "Lclient!fs;")
 	public static Js5ResourceProvider aClass76_85;
-@OriginalMember(owner = "client!sr", name = "l", descriptor = "Lclient!gk;")
+
+	@OriginalMember(owner = "client!sr", name = "l", descriptor = "Lclient!gk;")
 	public static final Class83 aClass83_125 = new Class83(" has logged out.", " loggt sich aus.", " s'est déconnecté.", " saiu do jogo.");
-@OriginalMember(owner = "client!sr", name = "b", descriptor = "(I)I")
+
+	@OriginalMember(owner = "client!sr", name = "b", descriptor = "(I)I")
 	public static int method4958() {
 		@Pc(7) com.jagex.game.runetek5.graphics.Toolkit local7 = MonoStereoData.aClass19_16;
 		@Pc(9) boolean local9 = false;
@@ -155,18 +44,19 @@ public final class FluType {
 			local7 = Toolkit.method4241(null, 0, local15, 0, null);
 			local9 = true;
 		}
-		@Pc(32) long local32 = Class168.method3962();
+		@Pc(32) long local32 = Class168.now();
 		for (@Pc(34) int local34 = 0; local34 < 10000; local34++) {
 			local7.method4276();
 		}
-		@Pc(69) int local69 = (int) (Class168.method3962() - local32);
+		@Pc(69) int local69 = (int) (Class168.now() - local32);
 		local7.method4293(0, 100, 0, -16777216, 100);
 		if (local9) {
 			local7.method4267();
 		}
 		return local69;
 	}
-@OriginalMember(owner = "client!sr", name = "a", descriptor = "(Lclient!r;I)V")
+
+	@OriginalMember(owner = "client!sr", name = "a", descriptor = "(Lclient!r;I)V")
 	public static void method4959(@OriginalArg(0) PathingEntity arg0) {
 		arg0.transparent = false;
 		@Pc(19) SeqType local19;
@@ -423,7 +313,8 @@ public final class FluType {
 			}
 		}
 	}
-@OriginalMember(owner = "client!sr", name = "a", descriptor = "(IILjava/lang/String;)I")
+
+	@OriginalMember(owner = "client!sr", name = "a", descriptor = "(IILjava/lang/String;)I")
 	public static int method4962(@OriginalArg(2) String arg0) {
 		return Class174.method4041(16, arg0);
 	}

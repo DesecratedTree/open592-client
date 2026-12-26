@@ -11,7 +11,7 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.config.cursor.CursorTypeList;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.deob.Class36;

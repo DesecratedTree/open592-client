@@ -12,7 +12,7 @@ import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.GameCanvas;
+import com.jagex.game.runetek5.client.window.GameCanvas;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 public final class Static258 {

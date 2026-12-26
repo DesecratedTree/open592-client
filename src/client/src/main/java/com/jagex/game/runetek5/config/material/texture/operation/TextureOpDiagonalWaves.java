@@ -11,7 +11,6 @@ import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.entity.gameobject.GameObject;
 import com.jagex.game.runetek5.sign.SignedResource;
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
 import com.jagex.game.runetek5.deob.Class4_Sub19;

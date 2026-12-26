@@ -22,6 +22,17 @@ import org.junit.jupiter.api.Test;
 class CanvasResizeRedrawTest {
 
 	@Test
+	void oldCanvasStopsRequestingRedrawsAfterDetach() {
+		Sized canvas = new Sized();
+		CanvasResizeRedraw.attach(canvas);
+		CanvasResizeRedraw.detach(canvas);
+		TextureOpIrregularBricks.aBoolean189 = false;
+		canvas.resizeTo(320, 240);
+		assertFalse(TextureOpIrregularBricks.aBoolean189);
+		assertEquals(0, canvas.getComponentListeners().length);
+	}
+
+	@Test
 	@DisplayName("a resize marks the frame for redraw and asks the peer to paint")
 	void componentResized_shouldRequestARedraw() {
 		Sized canvas = new Sized();

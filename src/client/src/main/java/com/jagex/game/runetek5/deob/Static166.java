@@ -7,21 +7,13 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
-import com.jagex.game.runetek5.deob.Resampler;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.Class269;
-import com.jagex.game.runetek5.deob.Class223;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
-import com.jagex.game.runetek5.deob.Class53;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.graphics.model.Model;
-import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
-import com.jagex.game.runetek5.deob.Class208;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 public final class Static166 {
 

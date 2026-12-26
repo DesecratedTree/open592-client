@@ -1,15 +1,14 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.cursor.CursorController;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class4_Sub9;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
-import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.config.enumtype.EnumType;
-import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.config.material.texture.MonochromeImageCache;
@@ -21,20 +20,16 @@ import com.jagex.game.runetek5.entity.ParticleEmitter;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.cache.node.PingRequest;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.graphics.gl.GlShadowMap;
 import com.jagex.game.runetek5.client.PingWorker;
-import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.graphics.light.LightGL;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class145_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub5;
-import com.jagex.game.runetek5.deob.Class14;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub5;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpVoronoiNoise;
 public final class Static298 {
 
@@ -81,7 +76,7 @@ public final class Static298 {
 			Class145_Sub1.method5615();
 		}
 		MonoStereoData.aClass19_16.e();
-		Static368.method4938(Class30.anInt770);
+		CursorController.apply(Class30.anInt770);
 		LightGL.npcCount = 0;
 	}
 

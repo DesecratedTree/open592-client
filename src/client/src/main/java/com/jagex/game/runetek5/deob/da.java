@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Static404;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -18,8 +19,6 @@ import com.jagex.game.runetek5.graphics.model.particle.EmissiveTriangle;
 import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.toolkit.opengl.effect.UnlitEffect;
 
-import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.qa;
 @OriginalClass("client!da")
 public final class da extends Model implements DrawableItem {
 

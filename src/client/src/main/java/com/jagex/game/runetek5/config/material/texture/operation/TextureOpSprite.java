@@ -11,11 +11,10 @@ import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.deob.Class136;
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub6_Sub2;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.graphics.model.particle.EmissiveTriangle;
 @OriginalClass("client!el")
 public class TextureOpSprite extends TextureOperation {

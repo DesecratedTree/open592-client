@@ -1,6 +1,8 @@
 package com.jagex.game.runetek5.client.console;
 
-import com.jagex.game.runetek5.Country;
+import com.jagex.game.runetek5.client.scene.SceneAccess;
+import com.jagex.game.runetek5.client.scene.SceneEntities;
+import com.jagex.game.runetek5.client.menu.MenuState;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.client.render.RenderCores;
@@ -11,25 +13,22 @@ import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.deob.Class111;
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.deob.Class174;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.Class48;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
+import com.jagex.game.runetek5.graphics.texture.Class48;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub14;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
-import com.jagex.game.runetek5.deob.Class50_Sub1;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 import com.jagex.game.runetek5.deob.Static145;
-import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static232;
 import com.jagex.game.runetek5.deob.Static277;
 import com.jagex.game.runetek5.deob.Static441;
 import com.jagex.game.runetek5.deob.Static47;
 import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.scene.ground.GlGround;
-import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
 
 final class SceneCommands {
@@ -39,21 +38,21 @@ final class SceneCommands {
 
 	static boolean execute(String command) {
 		if (command.equalsIgnoreCase("shiftclick")) {
-			if (!Country.aBoolean692) {
+			if (!MenuState.isShiftClickEnabled()) {
 				Static441.method5568("Shift-click ENABLED!");
-				Country.aBoolean692 = true;
+				MenuState.setShiftClickEnabled(true);
 				return true;
 			}
 			Static441.method5568("Shift-click disabled.");
-			Country.aBoolean692 = false;
+			MenuState.setShiftClickEnabled(false);
 			return true;
 		}
 		if (command.equalsIgnoreCase("getcgcoord")) {
-			Static441.method5568("x:" + (Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 >> 7) + " z:" + (Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 >> 7));
+			Static441.method5568("x:" + (SceneEntities.localPlayer().anInt6893 >> 7) + " z:" + (SceneEntities.localPlayer().anInt6892 >> 7));
 			return true;
 		}
 		if (command.equalsIgnoreCase("getheight")) {
-			Static441.method5568("Height: " + Class16_Sub1_Sub6.aClass65Array4[Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82].l(Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 >> 7, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 >> 7));
+			Static441.method5568("Height: " + Class16_Sub1_Sub6.aClass65Array4[SceneEntities.localPlayer().aByte82].l(SceneEntities.localPlayer().anInt6893 >> 7, SceneEntities.localPlayer().anInt6892 >> 7));
 			return true;
 		}
 		if (command.equalsIgnoreCase("resetminimap")) {
@@ -70,8 +69,7 @@ final class SceneCommands {
 				Static441.method5568("Current toolkit doesn't support multiple cores");
 				return true;
 			}
-			// Clamping and persistence live in RenderCores so the message, the
-			// queue's worker count and the saved file cannot disagree.
+			// RenderCores clamps the override for this session only.
 			int cores = RenderCores.set(Integer.parseInt(command.substring(3)));
 			MonoStereoData.aClass19_16.allocateThreads(cores);
 			MonoStereoData.aClass19_16.linkThreads(0);
@@ -85,8 +83,8 @@ final class SceneCommands {
 			return true;
 		}
 		if (command.equalsIgnoreCase("getcamerapos")) {
-			Static441.method5568("Pos: " + Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82 + "," + (Class50_Sub1.anInt3453 + (Class4_Sub23.anInt3197 >> 7) >> 6) + "," + (OpenGLTextureCache.anInt1771 + (Static145.anInt2906 >> 7) >> 6) + "," + (Class50_Sub1.anInt3453 + (Class4_Sub23.anInt3197 >> 7) & 0x3F) + "," + ((Static145.anInt2906 >> 7) + OpenGLTextureCache.anInt1771 & 0x3F) + " Height: " + (BufferedSocket.method135(Class4_Sub23.anInt3197, Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82, Static145.anInt2906) - TextureOpIrregularBricks.anInt2024));
-			Static441.method5568("Look: " + Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82 + "," + (Class50_Sub1.anInt3453 + Class3_Sub3.anInt2379 >> 6) + "," + (StillWaterEffect.anInt6924 + OpenGLTextureCache.anInt1771 >> 6) + "," + (Class3_Sub3.anInt2379 + Class50_Sub1.anInt3453 & 0x3F) + "," + (OpenGLTextureCache.anInt1771 + StillWaterEffect.anInt6924 & 0x3F) + " Height: " + (BufferedSocket.method135(Class3_Sub3.anInt2379, Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82, StillWaterEffect.anInt6924) - CacheableNodeByteArray.anInt4509));
+			Static441.method5568("Pos: " + SceneEntities.localPlayer().aByte82 + "," + (SceneAccess.baseX() + (Class4_Sub23.anInt3197 >> 7) >> 6) + "," + (SceneAccess.baseY() + (Static145.anInt2906 >> 7) >> 6) + "," + (SceneAccess.baseX() + (Class4_Sub23.anInt3197 >> 7) & 0x3F) + "," + ((Static145.anInt2906 >> 7) + SceneAccess.baseY() & 0x3F) + " Height: " + (BufferedSocket.method135(Class4_Sub23.anInt3197, SceneEntities.localPlayer().aByte82, Static145.anInt2906) - TextureOpIrregularBricks.anInt2024));
+			Static441.method5568("Look: " + SceneEntities.localPlayer().aByte82 + "," + (SceneAccess.baseX() + Class3_Sub3.anInt2379 >> 6) + "," + (StillWaterEffect.anInt6924 + SceneAccess.baseY() >> 6) + "," + (Class3_Sub3.anInt2379 + SceneAccess.baseX() & 0x3F) + "," + (SceneAccess.baseY() + StillWaterEffect.anInt6924 & 0x3F) + " Height: " + (BufferedSocket.method135(Class3_Sub3.anInt2379, SceneEntities.localPlayer().aByte82, StillWaterEffect.anInt6924) - CacheableNodeByteArray.anInt4509));
 			return true;
 		}
 		if (command.equals("showocc")) {

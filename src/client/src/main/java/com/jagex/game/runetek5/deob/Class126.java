@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,16 +9,15 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.Packet;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.sign.SignLink;
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.MemoryPool;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.Skybox;
-import com.jagex.game.runetek5.deob.JavaFallbackSurface;
+import com.jagex.game.runetek5.graphics.software.JavaFallbackSurface;
 @OriginalClass("client!ki")
 public final class Class126 {
 

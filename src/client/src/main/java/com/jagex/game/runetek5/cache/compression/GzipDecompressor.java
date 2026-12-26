@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.cache.compression;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import java.util.zip.Inflater;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -15,7 +17,6 @@ import com.jagex.game.runetek5.deob.Class38;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
 import com.jagex.game.runetek5.deob.Static145;
 import com.jagex.game.runetek5.deob.Static148;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static277;
 import com.jagex.game.runetek5.deob.Static283;
 import com.jagex.game.runetek5.deob.Static308;
@@ -23,9 +24,8 @@ import com.jagex.game.runetek5.deob.Static368;
 import com.jagex.game.runetek5.deob.Static380;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.cache.compression.*;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.PositionedGfx;
+import com.jagex.game.runetek5.entity.PositionedGfx;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.JavaMatrix;
@@ -36,36 +36,35 @@ import com.jagex.game.runetek5.client.GameShell;
 import com.jagex.game.runetek5.deob.Class120;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBlend;
 import com.jagex.game.runetek5.deob.Resampler;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
 import com.jagex.game.runetek5.deob.Class133;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.MapRegion;
 import com.jagex.game.runetek5.js5.Js5WorkerThread;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
 import com.jagex.game.runetek5.deob.Class30;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.config.particle.ParticleType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.deob.Class21;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
 import com.jagex.game.runetek5.deob.TileMessage;
 import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.deob.Huffman;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 import com.jagex.game.runetek5.config.idktype.IDKTypeList;
-import com.jagex.game.runetek5.buffer.Packet;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
+import com.jagex.game.runetek5.client.runelite.NpcEventHook;
 @OriginalClass("client!pp")
 public final class GzipDecompressor {
 
@@ -151,10 +150,12 @@ public final class GzipDecompressor {
 						if (local162) {
 							TextureOpBoxBlur.anIntArray412[Class10.anInt163++] = local115;
 						} else {
+							NpcEventHook.postDespawned(Class93.aClass16_Sub1_Sub5_Sub2Array1[local115], local115);
 							Class93.aClass16_Sub1_Sub5_Sub2Array1[local115].method4766(null);
 							Class93.aClass16_Sub1_Sub5_Sub2Array1[local115] = null;
 						}
 					} else {
+						NpcEventHook.postDespawned(Class93.aClass16_Sub1_Sub5_Sub2Array1[local115], local115);
 						Class93.aClass16_Sub1_Sub5_Sub2Array1[local115].method4766(null);
 						Class93.aClass16_Sub1_Sub5_Sub2Array1[local115] = null;
 					}

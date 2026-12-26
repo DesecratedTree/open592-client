@@ -10,7 +10,6 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Class75;
 import com.jagex.game.runetek5.ByteArrayWrapper;
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;

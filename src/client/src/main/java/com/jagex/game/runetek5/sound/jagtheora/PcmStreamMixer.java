@@ -9,7 +9,7 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.deob.Class183;
 
-import com.jagex.game.runetek5.deob.Class16_Sub2_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2_Sub3;
 @OriginalClass("client!jl")
 public final class PcmStreamMixer extends PcmStream {
 

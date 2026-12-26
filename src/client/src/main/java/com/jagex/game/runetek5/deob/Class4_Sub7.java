@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -7,7 +8,6 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import com.jagex.game.runetek5.Country;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -17,25 +17,19 @@ import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.scene.CollisionMap;
 import com.jagex.game.runetek5.config.bas.BasType;
 
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpPerlinNoise;
-import com.jagex.game.runetek5.deob.Class4_Sub19;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
-import com.jagex.game.runetek5.deob.Class50;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub16;
 import com.jagex.game.runetek5.client.input.keyboard.KeyRecordEntry;
 import com.jagex.game.runetek5.cache.node.PingRequest;
 import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.EnvironmentSampler;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.cache.node.MonochromeImageCacheSlot;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
-import com.jagex.game.runetek5.deob.Class222;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.graphics.texture.RectangularTextureGL;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpVoronoiNoise;
 @OriginalClass("client!bm")

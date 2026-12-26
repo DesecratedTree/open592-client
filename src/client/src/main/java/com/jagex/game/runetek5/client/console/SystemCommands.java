@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.client.console;
 
+import com.jagex.game.runetek5.client.cycle.GameState;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
 import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;
@@ -7,14 +8,13 @@ import com.jagex.game.runetek5.client.GameShell;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class30;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
 import com.jagex.game.runetek5.deob.Static167;
 import com.jagex.game.runetek5.deob.Static277;
 import com.jagex.game.runetek5.deob.Static441;
 import com.jagex.game.runetek5.entity.PathingEntity;
-import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import jagex3.jagmisc.jagmisc;
 import org.openrs2.deob.annotation.Pc;
 
@@ -78,11 +78,11 @@ final class SystemCommands {
 		}
 		if (command.equalsIgnoreCase("clientdrop")) {
 			Static441.method5568("Dropped client connection");
-			if (VertexDeclarationComponent.anInt6667 == 30) {
+			if (GameState.current() == GameState.LOGGED_IN) {
 				ParticleEffector.method2731();
 				return true;
 			}
-			if (VertexDeclarationComponent.anInt6667 == 25) {
+			if (GameState.current() == GameState.REGION_LOADING) {
 				Class16_Sub1_Sub1.aBoolean38 = true;
 			}
 			return true;

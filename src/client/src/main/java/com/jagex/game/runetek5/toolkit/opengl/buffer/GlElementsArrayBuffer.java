@@ -9,14 +9,12 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.buffer.ElementsBufferGL;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.deob.QuickChatValueType;
 
-import com.jagex.game.runetek5.toolkit.opengl.buffer.*;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 @OriginalClass("client!om")
 public final class GlElementsArrayBuffer extends GlBuffer implements ElementsBufferGL {

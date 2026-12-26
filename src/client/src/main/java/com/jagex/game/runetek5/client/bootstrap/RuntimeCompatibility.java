@@ -1,7 +1,7 @@
 package com.jagex.game.runetek5.client.bootstrap;
 
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.sign.SignLink;
 import java.lang.reflect.Method;
 import org.openrs2.deob.annotation.Pc;

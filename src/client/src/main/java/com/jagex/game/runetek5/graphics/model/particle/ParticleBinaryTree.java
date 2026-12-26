@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.model.particle;
+import com.jagex.game.runetek5.graphics.shader.Class225;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -12,13 +13,10 @@ import jaggl.OpenGL;
 import com.jagex.game.runetek5.cache.node.CacheableNodeQueue;
 import com.jagex.game.runetek5.config.particle.ParticleType;
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.deob.Class225;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
-import com.jagex.game.runetek5.deob.Class83;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 import com.jagex.game.runetek5.deob.Static47;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import com.jagex.game.runetek5.graphics.model.particle.*;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
 @OriginalClass("client!ts")

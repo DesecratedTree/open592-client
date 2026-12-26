@@ -1,23 +1,19 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.entity.gameobject.GameObject;
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class70;
 import com.jagex.game.runetek5.toolkit.opengl.GlParticleRenderer;
-import com.jagex.game.runetek5.deob.Class4_Sub19;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
-import com.jagex.game.runetek5.deob.Class26;
 @OriginalClass("client!at")
 public final class Class15 {
 

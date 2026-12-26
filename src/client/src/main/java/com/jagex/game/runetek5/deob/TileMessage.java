@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.js5.Js5Container;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
@@ -7,18 +8,14 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.entity.EntityNode;
 
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
-import com.jagex.game.runetek5.deob.Class9;
-import com.jagex.game.runetek5.GpuFaceNormal;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.JavaMatrix;
-import com.jagex.game.runetek5.deob.Class56;
 @OriginalClass("client!wu")
 public final class TileMessage extends EntityNode {
 
@@ -71,27 +68,6 @@ public final class TileMessage extends EntityNode {
 	}
 @OriginalMember(owner = "client!wu", name = "a", descriptor = "([BZ)[B")
 	public static byte[] method5680(@OriginalArg(0) byte[] arg0) {
-		@Pc(8) Packet local8 = new Packet(arg0);
-		@Pc(12) int local12 = local8.method2490();
-		@Pc(21) int local21 = local8.method2529();
-		if (local21 < 0 || GpuFaceNormal.anInt6952 != 0 && GpuFaceNormal.anInt6952 < local21) {
-			throw new RuntimeException();
-		} else if (local12 == 0) {
-			@Pc(88) byte[] local88 = new byte[local21];
-			local8.method2508(local21, local88);
-			return local88;
-		} else {
-			@Pc(42) int local42 = local8.method2529();
-			if (local42 < 0 || GpuFaceNormal.anInt6952 != 0 && GpuFaceNormal.anInt6952 < local42) {
-				throw new RuntimeException();
-			}
-			@Pc(66) byte[] local66 = new byte[local42];
-			if (local12 == 1) {
-				Static139.bunzip(local66, local42, arg0, local21);
-			} else {
-				Class56.aClass187_1.method4171(local66, local8);
-			}
-			return local66;
-		}
+		return Js5Container.decode(arg0);
 	}
 }

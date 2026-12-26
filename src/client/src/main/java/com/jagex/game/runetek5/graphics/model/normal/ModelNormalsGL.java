@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.model.normal;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -9,25 +10,22 @@ import com.jagex.game.runetek5.deob.Class83;
 import java.awt.Frame;
 import java.util.Random;
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.deob.Static32;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import com.jagex.game.runetek5.graphics.model.normal.*;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 @OriginalClass("client!ll")
 public final class ModelNormalsGL {
 

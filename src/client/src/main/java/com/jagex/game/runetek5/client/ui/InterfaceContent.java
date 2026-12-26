@@ -1,7 +1,9 @@
 package com.jagex.game.runetek5.client.ui;
+import com.jagex.game.runetek5.client.scene.SceneEntities;
+import com.jagex.game.runetek5.client.input.keyboard.KeyState;
+import com.jagex.game.runetek5.client.camera.Class3_Sub4;
 
 import com.jagex.game.runetek5.Country;
-import com.jagex.game.runetek5.EnvironmentSampler;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.StackFrame;
@@ -22,40 +24,37 @@ import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.config.sequence.frameset.AnimBase;
 import com.jagex.game.runetek5.deob.Class101;
 import com.jagex.game.runetek5.deob.Class145_Sub1;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub4;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class196;
 import com.jagex.game.runetek5.deob.Class230;
-import com.jagex.game.runetek5.deob.Class243;
+import com.jagex.game.runetek5.scene.Class243;
 import com.jagex.game.runetek5.deob.Class269;
-import com.jagex.game.runetek5.deob.Class28;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.Class3_Sub4;
+import com.jagex.game.runetek5.scene.Class28;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
 import com.jagex.game.runetek5.deob.Class4_Sub25;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.deob.Class4_Sub5;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.deob.Huffman;
-import com.jagex.game.runetek5.deob.SpotAnimation;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.deob.Static102;
 import com.jagex.game.runetek5.deob.Static105;
 import com.jagex.game.runetek5.deob.Static107;
 import com.jagex.game.runetek5.deob.Static148;
 import com.jagex.game.runetek5.deob.Static14;
 import com.jagex.game.runetek5.deob.Static167;
-import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static368;
 import com.jagex.game.runetek5.deob.Static380;
-import com.jagex.game.runetek5.deob.Static384;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
 import com.jagex.game.runetek5.deob.TileMessage;
 import com.jagex.game.runetek5.entity.DynamicWall;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
@@ -149,12 +148,12 @@ final class InterfaceContent {
 			tileX = (Js5WorkerThread.anInt7059 >> 7) + (rotatedX >> 2);
 			tileY = (Class4_Sub45.anInt7360 >> 7) - (rotatedY >> 2);
 		} else {
-			@Pc(792) int offset = (Static1.aClass16_Sub1_Sub5_Sub1_1.getSize() - 1) * 64;
-			tileX = (Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 - offset >> 7) + (rotatedX >> 2);
-			tileY = (Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 - offset >> 7) - (rotatedY >> 2);
+			@Pc(792) int offset = (SceneEntities.localPlayer().getSize() - 1) * 64;
+			tileX = (SceneEntities.localPlayer().anInt6893 - offset >> 7) + (rotatedX >> 2);
+			tileY = (SceneEntities.localPlayer().anInt6892 - offset >> 7) - (rotatedY >> 2);
 		}
 		if (AbstractArbBufferGL.aBoolean599 && (Country.anInt7378 & 0x40) != 0) {
-			@Pc(825) Component selected = EnvironmentSampler.method3230(Class243.anInt6726, StackFrame.anInt350);
+			@Pc(825) Component selected = ComponentAccess.lookup(Class243.anInt6726, StackFrame.anInt350);
 			if (selected == null) {
 				Class16_Sub5.method5139();
 			} else {
@@ -186,7 +185,7 @@ final class InterfaceContent {
 			@Pc(944) int[] coordinates = new int[3];
 			area.method930(mapX, coordinates, mapY);
 			if (coordinates != null) {
-				if (Static384.aClass244_1.method5489(82) && GlToolkit.activeChildCount > 0) {
+				if (KeyState.isHeld(82) && GlToolkit.activeChildCount > 0) {
 					Class4_Sub21_Sub2.method3168(coordinates[0], coordinates[2], coordinates[1]);
 					return;
 				}

@@ -20,10 +20,10 @@ import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.sign.SignedResource;
 import com.jagex.game.runetek5.config.sequence.*;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBlend;
 import com.jagex.game.runetek5.deob.Class92;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
 import com.jagex.game.runetek5.core.io.DummyInputStream;
 @OriginalClass("client!nv")

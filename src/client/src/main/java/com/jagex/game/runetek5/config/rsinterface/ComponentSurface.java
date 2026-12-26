@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.config.rsinterface;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
@@ -10,11 +11,10 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Static459;
 import com.jagex.game.runetek5.config.rsinterface.*;
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.deob.Class149;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.config.item.ItemType;

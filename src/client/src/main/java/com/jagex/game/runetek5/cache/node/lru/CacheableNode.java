@@ -7,15 +7,14 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.Country;
 
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.cache.node.lru.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 import com.jagex.game.runetek5.JavaMatrix;
 import com.jagex.game.runetek5.config.npc.NPCType;

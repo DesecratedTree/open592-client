@@ -10,7 +10,6 @@ import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Static366;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class22;
@@ -19,9 +18,9 @@ import com.jagex.game.runetek5.deob.Static47;
 import com.jagex.game.runetek5.deob.Static57;
 import com.jagex.game.runetek5.deob.TileLighting;
 import com.jagex.game.runetek5.config.material.texture.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub33;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub33;
 import com.jagex.game.runetek5.js5.request.RequestManager;
-import com.jagex.game.runetek5.deob.Class27_Sub3;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub3;
 @OriginalClass("client!ms")
 public final class ColorImageCache {
 

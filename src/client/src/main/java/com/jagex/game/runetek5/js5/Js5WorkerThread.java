@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.js5;
 
+import com.jagex.game.runetek5.core.time.Class168;
 import java.io.IOException;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,7 +10,7 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.core.io.BufferedSocket;
-import com.jagex.game.runetek5.deob.Class229;
+import com.jagex.game.runetek5.js5.request.remote.RemoteRequestQueue;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
 
 import org.openrs2.deob.annotation.OriginalMember;
@@ -20,9 +21,8 @@ import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Static148;
 
 import com.jagex.game.runetek5.js5.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub12;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub12;
 import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectiveRipplingWaterEffect;
-import com.jagex.game.runetek5.deob.Class168;
 @OriginalClass("client!vn")
 public final class Js5WorkerThread {
 
@@ -38,17 +38,8 @@ public final class Js5WorkerThread {
 	@OriginalMember(owner = "client!vn", name = "D", descriptor = "Lclient!je;")
 	private Js5ResourceRequest aClass4_Sub1_Sub6_Sub1_2;
 
-	@OriginalMember(owner = "client!vn", name = "j", descriptor = "Lclient!tn;")
-	private final Class229 pendingUrgentRequests = new Class229();
-
-	@OriginalMember(owner = "client!vn", name = "s", descriptor = "Lclient!tn;")
-	private final Class229 inFlightUrgentRequests = new Class229();
-
-	@OriginalMember(owner = "client!vn", name = "t", descriptor = "Lclient!tn;")
-	private final Class229 prefetchRequests = new Class229();
-
-	@OriginalMember(owner = "client!vn", name = "u", descriptor = "Lclient!tn;")
-	private final Class229 pendingPrefetchRequests = new Class229();
+	private final RemoteRequestQueue requests = new RemoteRequestQueue();
+	private final RemoteRequestQueue.Sender sender = this::sendRequest;
 
 	@OriginalMember(owner = "client!vn", name = "x", descriptor = "Lclient!iv;")
 	private final Packet write = new Packet(4);
@@ -67,7 +58,7 @@ public final class Js5WorkerThread {
 
 	@OriginalMember(owner = "client!vn", name = "a", descriptor = "(B)I")
 	private int getPrefetchRequestCount() {
-		return this.prefetchRequests.method5093() + this.pendingPrefetchRequests.method5093();
+		return requests.prefetchCount();
 	}
 
 	@OriginalMember(owner = "client!vn", name = "a", descriptor = "(I)Z")
@@ -89,38 +80,26 @@ public final class Js5WorkerThread {
 		this.writeLoggedIn(arg1);
 		this.read.currentPosition = 0;
 		this.aClass4_Sub1_Sub6_Sub1_2 = null;
-		while (true) {
-			@Pc(40) Js5ResourceRequest local40 = (Js5ResourceRequest) this.inFlightUrgentRequests.method5091();
-			if (local40 == null) {
-				while (true) {
-					local40 = (Js5ResourceRequest) this.pendingPrefetchRequests.method5091();
-					if (local40 == null) {
-						if (this.xorCode != 0) {
-							try {
-								this.write.currentPosition = 0;
-								this.write.method2551(4);
-								this.write.method2551(this.xorCode);
-								this.write.method2524(0);
-								this.socket.method142(4, this.write.buffer);
-							} catch (@Pc(102) IOException local102) {
-								try {
-									this.socket.method138();
-								} catch (@Pc(108) Exception local108) {
-								}
-								this.response = -2;
-								this.errors++;
-								this.socket = null;
-							}
-						}
-						this.latency = 0;
-						this.lastAttempt = Class168.method3962();
-						return;
-					}
-					this.prefetchRequests.method5088(local40);
+		requests.requeueInFlight();
+		if (this.xorCode != 0) {
+			try {
+				this.write.currentPosition = 0;
+				this.write.method2551(4);
+				this.write.method2551(this.xorCode);
+				this.write.method2524(0);
+				this.socket.method142(4, this.write.buffer);
+			} catch (@Pc(102) IOException local102) {
+				try {
+					this.socket.method138();
+				} catch (@Pc(108) Exception local108) {
 				}
+				this.response = -2;
+				this.errors++;
+				this.socket = null;
 			}
-			this.pendingUrgentRequests.method5088(local40);
 		}
+		this.latency = 0;
+		this.lastAttempt = Class168.now();
 	}
 
 	@OriginalMember(owner = "client!vn", name = "b", descriptor = "(B)V")
@@ -179,22 +158,7 @@ public final class Js5WorkerThread {
 
 	@OriginalMember(owner = "client!vn", name = "a", descriptor = "(IBBZI)Lclient!je;")
 	public Js5ResourceRequest method5465(@OriginalArg(0) int arg0, @OriginalArg(1) byte arg1, @OriginalArg(3) boolean arg2, @OriginalArg(4) int arg3) {
-		@Pc(19) long local19 = (long) ((arg0 << 16) + arg3);
-		@Pc(23) Js5ResourceRequest local23 = new Js5ResourceRequest();
-		local23.indexReference = local19;
-		local23.highPriority = arg2;
-		local23.aByte24 = arg1;
-		if (arg2) {
-			if (this.getUrgentRequestCount() >= 20) {
-				throw new RuntimeException();
-			}
-			this.pendingUrgentRequests.method5088(local23);
-		} else if (this.getPrefetchRequestCount() < 20) {
-			this.prefetchRequests.method5088(local23);
-		} else {
-			throw new RuntimeException();
-		}
-		return local23;
+		return requests.enqueue(arg0, arg1, arg2, arg3);
 	}
 
 	@OriginalMember(owner = "client!vn", name = "d", descriptor = "(B)V")
@@ -229,7 +193,7 @@ public final class Js5WorkerThread {
 	public boolean loop() {
 		@Pc(18) int local18;
 		if (this.socket != null) {
-			@Pc(11) long local11 = Class168.method3962();
+			@Pc(11) long local11 = Class168.now();
 			local18 = (int) (local11 - this.lastAttempt);
 			this.lastAttempt = local11;
 			if (local18 > 200) {
@@ -249,20 +213,7 @@ public final class Js5WorkerThread {
 		}
 		try {
 			this.socket.method141();
-			for (@Pc(76) Js5ResourceRequest local76 = (Js5ResourceRequest) this.pendingUrgentRequests.method5089(); local76 != null; local76 = (Js5ResourceRequest) this.pendingUrgentRequests.method5092()) {
-				this.write.currentPosition = 0;
-				this.write.method2551(1);
-				this.write.method2517((int) local76.indexReference);
-				this.socket.method142(4, this.write.buffer);
-				this.inFlightUrgentRequests.method5088(local76);
-			}
-			for (@Pc(122) Js5ResourceRequest local122 = (Js5ResourceRequest) this.prefetchRequests.method5089(); local122 != null; local122 = (Js5ResourceRequest) this.prefetchRequests.method5092()) {
-				this.write.currentPosition = 0;
-				this.write.method2551(0);
-				this.write.method2517((int) local122.indexReference);
-				this.socket.method142(4, this.write.buffer);
-				this.pendingPrefetchRequests.method5088(local122);
-			}
+			requests.sendPending(sender);
 			for (local18 = 0; local18 < 100; local18++) {
 				@Pc(177) int local177 = this.socket.method133();
 				if (local177 < 0) {
@@ -299,8 +250,7 @@ public final class Js5WorkerThread {
 					this.aClass4_Sub1_Sub6_Sub1_2.aClass4_Sub12_4.currentPosition += local226;
 					this.aClass4_Sub1_Sub6_Sub1_2.anInt3510 += local226;
 					if (this.aClass4_Sub1_Sub6_Sub1_2.aClass4_Sub12_4.currentPosition == local219) {
-						this.aClass4_Sub1_Sub6_Sub1_2.method4662();
-						this.aClass4_Sub1_Sub6_Sub1_2.waiting = false;
+						requests.complete(this.aClass4_Sub1_Sub6_Sub1_2);
 						this.aClass4_Sub1_Sub6_Sub1_2 = null;
 					} else if (this.aClass4_Sub1_Sub6_Sub1_2.anInt3510 == 512) {
 						this.aClass4_Sub1_Sub6_Sub1_2.anInt3510 = 0;
@@ -327,17 +277,7 @@ public final class Js5WorkerThread {
 							@Pc(468) int local468 = local459 & 0x7F;
 							@Pc(479) boolean local479 = (local459 & 0x80) != 0;
 							@Pc(486) long local486 = (long) ((local226 << 16) + local275);
-							@Pc(496) Js5ResourceRequest local496;
-							if (local479) {
-								for (local496 = (Js5ResourceRequest) this.pendingPrefetchRequests.method5089(); local496 != null && local496.indexReference != local486; local496 = (Js5ResourceRequest) this.pendingPrefetchRequests.method5092()) {
-								}
-							} else {
-								for (local496 = (Js5ResourceRequest) this.inFlightUrgentRequests.method5089(); local496 != null && local496.indexReference != local486; local496 = (Js5ResourceRequest) this.inFlightUrgentRequests.method5092()) {
-								}
-							}
-							if (local496 == null) {
-								throw new IOException();
-							}
+							Js5ResourceRequest local496 = requests.findInFlight(local486, local479);
 							@Pc(549) int local549 = local468 == 0 ? 5 : 9;
 							this.aClass4_Sub1_Sub6_Sub1_2 = local496;
 							this.aClass4_Sub1_Sub6_Sub1_2.aClass4_Sub12_4 = new Packet(local549 + local464 + this.aClass4_Sub1_Sub6_Sub1_2.aByte24);
@@ -369,9 +309,16 @@ public final class Js5WorkerThread {
 		}
 	}
 
+	private void sendRequest(boolean urgent, int reference) throws IOException {
+		this.write.currentPosition = 0;
+		this.write.method2551(urgent ? 1 : 0);
+		this.write.method2517(reference);
+		this.socket.method142(4, this.write.buffer);
+	}
+
 	@OriginalMember(owner = "client!vn", name = "c", descriptor = "(I)I")
 	public int getUrgentRequestCount() {
-		return this.pendingUrgentRequests.method5093() + this.inFlightUrgentRequests.method5093();
+		return requests.urgentCount();
 	}
 
 	@OriginalMember(owner = "client!vn", name = "f", descriptor = "(B)Z")

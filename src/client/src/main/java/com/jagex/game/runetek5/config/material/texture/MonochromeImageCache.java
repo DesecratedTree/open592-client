@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.material.texture;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -13,18 +14,16 @@ import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Static231;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static281;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
-import com.jagex.game.runetek5.config.material.texture.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub16;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 @OriginalClass("client!gi")
 public final class MonochromeImageCache {

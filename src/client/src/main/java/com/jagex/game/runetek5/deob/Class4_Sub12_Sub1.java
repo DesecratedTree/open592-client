@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,28 +10,18 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.tools.Isaac;
 
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class204;
-import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.cache.compression.GzipDecompressor;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
-import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.entity.ParticleEmitter;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub3;
 import com.jagex.game.runetek5.cache.node.PingRequest;
-import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.cache.node.lru.ProjectileAnimationNode;
-import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class15;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
-import com.jagex.game.runetek5.deob.Game;
-import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.graphics.model.Model;
 @OriginalClass("client!cw")
 public final class Class4_Sub12_Sub1 extends Packet {

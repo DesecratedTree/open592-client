@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.cache.node;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -15,15 +16,13 @@ import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static211;
 import com.jagex.game.runetek5.deob.Static368;
 import com.jagex.game.runetek5.deob.Static57;
-import com.jagex.game.runetek5.cache.node.*;
 import com.jagex.game.runetek5.graphics.model.Mesh;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
-import com.jagex.game.runetek5.deob.Class79;
+import com.jagex.game.runetek5.graphics.texture.Class79;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub29;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
 import com.jagex.game.runetek5.deob.Class4_Sub5;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.GpuFaceNormal;

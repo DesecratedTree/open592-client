@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.graphics.texture;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+import com.jagex.game.runetek5.graphics.shader.Class210;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -7,28 +10,22 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class210;
-import com.jagex.game.runetek5.deob.Class267;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.HelveticaFont;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static99;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 
-import com.jagex.game.runetek5.graphics.texture.*;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchInfo;
 import com.jagex.game.runetek5.deob.TileLighting;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 @OriginalClass("client!fh")
 public final class RectangularTextureGL extends Class4_Sub10 {
 

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class6_Sub2;
 
 import java.awt.event.ActionEvent;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -9,17 +10,12 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.config.cursor.CursorType;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
-import com.jagex.game.runetek5.deob.Class101;
-import com.jagex.game.runetek5.deob.Class38;
-import com.jagex.game.runetek5.deob.Class6_Sub2;
-import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.graphics.model.Model;
-import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 public final class Static441 {
 

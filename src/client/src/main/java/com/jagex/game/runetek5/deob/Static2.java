@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.scene.tile.Class164;
+
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
@@ -7,7 +9,7 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.ChatFilter;
 
-import com.jagex.game.runetek5.deob.Class85;
+import com.jagex.game.runetek5.graphics.model.billboard.Class85;
 public final class Static2 {
 
 	@OriginalMember(owner = "client!aa", name = "d", descriptor = "[[[Lclient!nt;")

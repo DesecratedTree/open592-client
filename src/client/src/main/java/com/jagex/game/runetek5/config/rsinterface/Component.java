@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5.config.rsinterface;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
+
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -18,7 +22,6 @@ import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.deob.Class217;
 import com.jagex.game.runetek5.deob.Class249;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Static232;
 import com.jagex.game.runetek5.deob.Static384;
@@ -38,21 +41,18 @@ import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Class269;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
 import com.jagex.game.runetek5.deob.Static145;
-import com.jagex.game.runetek5.deob.Static271;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
-import com.jagex.game.runetek5.config.rsinterface.*;
-import com.jagex.game.runetek5.deob.Class16;
+import com.jagex.game.runetek5.scene.tile.Class16;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.deob.Class229;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.deob.Class101;
 import com.jagex.game.runetek5.deob.Class53;
-import com.jagex.game.runetek5.deob.GameCanvas;
+import com.jagex.game.runetek5.client.window.GameCanvas;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
 import com.jagex.game.runetek5.deob.Resampler;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
 import com.jagex.game.runetek5.deob.Class38;
 import com.jagex.game.runetek5.graphics.gl.GlShadowMap;
@@ -62,7 +62,7 @@ import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.client.input.mouse.SimpleMouseLog;
 import com.jagex.game.runetek5.deob.Class189;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub29;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub29;
 import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 @OriginalClass("client!uu")
@@ -1120,7 +1120,7 @@ public final class Component {
 			local18.params = local8.anObjectArray15;
 			local18.aString50 = arg1;
 			local18.anInt5250 = arg0;
-			Static271.executeHookInner(local18);
+			ClientScriptEngine.executeHook(local18);
 		}
 		@Pc(35) boolean local35 = true;
 		if (local8.anInt6842 != 0) {

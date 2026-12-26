@@ -9,18 +9,16 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Static211;
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Static99;
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Class222;
 import com.jagex.game.runetek5.entity.ParticleEmitter;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 @OriginalClass("client!vi")
 public final class TextureOpMonochromeEdgeDetector extends TextureOperation {
 

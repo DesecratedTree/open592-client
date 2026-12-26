@@ -10,7 +10,7 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
 @OriginalClass("client!dj")

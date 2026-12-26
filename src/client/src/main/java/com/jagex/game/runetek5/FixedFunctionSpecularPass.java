@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.graphics.texture.Class6;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -7,8 +9,7 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
@@ -17,12 +18,10 @@ import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.deob.Static57;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.toolkit.opengl.EffectManagerGL;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class7;
 import com.jagex.game.runetek5.config.npc.NPCType;
 @OriginalClass("client!pv")
 public final class FixedFunctionSpecularPass extends Class9 {

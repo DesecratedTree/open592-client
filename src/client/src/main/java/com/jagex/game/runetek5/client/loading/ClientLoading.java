@@ -1,8 +1,8 @@
 package com.jagex.game.runetek5.client.loading;
 
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 import com.jagex.game.runetek5.deob.Static1;
 import java.util.function.Consumer;
 

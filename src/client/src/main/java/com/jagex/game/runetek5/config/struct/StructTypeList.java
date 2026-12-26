@@ -18,6 +18,7 @@ import com.jagex.game.runetek5.graphics.texture.water.NativeWaterTexture;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Class21;
+import com.jagex.game.runetek5.scene.light.Class191;
 import com.jagex.game.runetek5.config.item.ItemType;
 @OriginalClass("client!ff")
 public final class StructTypeList {

@@ -13,6 +13,7 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
+import com.jagex.game.runetek5.scene.light.Class191;
 @OriginalClass("client!rq")
 public final class Class208 {
 

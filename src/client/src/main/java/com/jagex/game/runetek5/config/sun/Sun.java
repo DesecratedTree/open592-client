@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
 import com.jagex.game.runetek5.config.sun.*;
 import com.jagex.game.runetek5.config.sun.Sun;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpInterpolate;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;

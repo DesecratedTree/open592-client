@@ -1,13 +1,13 @@
 package com.jagex.game.runetek5.client.ui;
+import com.jagex.game.runetek5.client.input.keyboard.KeyState;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
 
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
 import com.jagex.game.runetek5.config.rsinterface.Component;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class196;
 import com.jagex.game.runetek5.deob.Class230;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.Static384;
 import com.jagex.game.runetek5.graphics.texture.sampler.GlRectangleTexture;
 import org.openrs2.deob.annotation.Pc;
 
@@ -25,7 +25,7 @@ final class InterfaceKeys {
 			return;
 		}
 		for (int action = 0; action < component.keyTriggeringAction.length; action++) {
-			if (!Static384.aClass244_1.method5489(component.keyTriggeringAction[action])) {
+			if (!KeyState.isHeld(component.keyTriggeringAction[action])) {
 				if (component.cycles != null) {
 					component.cycles[action] = 0;
 				}
@@ -58,10 +58,10 @@ final class InterfaceKeys {
 	}
 
 	private static boolean modifiersMatch(int mask) {
-		return ((mask & 8) == 0 || !Static384.aClass244_1.method5489(86)
-				&& !Static384.aClass244_1.method5489(82) && !Static384.aClass244_1.method5489(81))
-				&& ((mask & 2) == 0 || Static384.aClass244_1.method5489(86))
-				&& ((mask & 1) == 0 || Static384.aClass244_1.method5489(82))
-				&& ((mask & 4) == 0 || Static384.aClass244_1.method5489(81));
+		return ((mask & 8) == 0 || !KeyState.isHeld(86)
+				&& !KeyState.isHeld(82) && !KeyState.isHeld(81))
+				&& ((mask & 2) == 0 || KeyState.isHeld(86))
+				&& ((mask & 1) == 0 || KeyState.isHeld(82))
+				&& ((mask & 4) == 0 || KeyState.isHeld(81));
 	}
 }

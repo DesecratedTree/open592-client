@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.graphics;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -10,19 +12,15 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.cache.node.lru.OpenGlRenderBuffer;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.deob.s;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Class83;
 
-import com.jagex.game.runetek5.graphics.*;
 @OriginalClass("client!wb")
 public final class FramebufferCompositor {
 

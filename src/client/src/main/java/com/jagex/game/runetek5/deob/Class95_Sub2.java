@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalClass;
 
@@ -10,34 +12,24 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.graphics.shadow.ShadowTileGL;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
 import com.jagex.game.runetek5.JavaMatrix;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.Class27_Sub1;
-import com.jagex.game.runetek5.deob.Class53;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub1;
 import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
-import com.jagex.game.runetek5.deob.JavaFallbackSurface;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class196;
-import com.jagex.game.runetek5.deob.Class230;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.graphics.sprite.SpriteGL;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlElementsArrayBuffer;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub5;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.deob.client;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.graphics.model.Model;
+import com.jagex.game.runetek5.graphics.software.JavaFallbackSurface;
 @OriginalClass("client!on")
 public final class Class95_Sub2 extends Class95 {
 

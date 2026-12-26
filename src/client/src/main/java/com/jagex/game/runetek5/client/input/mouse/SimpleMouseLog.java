@@ -10,7 +10,6 @@ import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class83;
 
-import com.jagex.game.runetek5.client.input.mouse.*;
 @OriginalClass("client!bw")
 public final class SimpleMouseLog extends Class30 {
 

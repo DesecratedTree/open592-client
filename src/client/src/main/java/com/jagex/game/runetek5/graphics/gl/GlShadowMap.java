@@ -21,9 +21,9 @@ import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class62;
 
 import com.jagex.game.runetek5.graphics.gl.*;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
 import com.jagex.game.runetek5.PcmPlayerThread;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.EnvironmentSampler;
 @OriginalClass("client!uf")
 public final class GlShadowMap {

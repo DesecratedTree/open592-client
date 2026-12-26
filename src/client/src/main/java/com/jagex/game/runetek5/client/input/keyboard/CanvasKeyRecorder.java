@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.client.input.keyboard;
 
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.sound.PcmResampler;
 import java.awt.Component;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
@@ -19,7 +21,6 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.client.input.keyboard.*;
 import com.jagex.game.runetek5.OpenGLArbTextureCubeMapGenerator;
 import com.jagex.game.runetek5.sign.SignLink;
-import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.client.input.keyboard.KeyRecordEntry;
@@ -57,7 +58,7 @@ public final class CanvasKeyRecorder extends Class244 implements KeyListener, Fo
 		local15.anInt781 = arg2;
 		local15.anInt782 = arg0;
 		local15.aChar1 = arg1;
-		local15.aLong29 = Class168.method3962();
+		local15.aLong29 = Class168.now();
 		if (this.aClass30_Sub1_3 == null) {
 			this.aClass30_Sub1_2 = local15;
 		} else {
@@ -201,16 +202,7 @@ public final class CanvasKeyRecorder extends Class244 implements KeyListener, Fo
 
 @OriginalMember(owner = "client!vr", name = "b", descriptor = "(III)I")
 	public static int method5493(@OriginalArg(0) int arg0, @OriginalArg(1) int arg1) {
-		if (arg1 > 22050) {
-			arg0 = arg1;
-			arg1 = 22050;
-		}
-		while (arg1 != 0) {
-			@Pc(24) int local24 = arg0 % arg1;
-			arg0 = arg1;
-			arg1 = local24;
-		}
-		return arg0;
+		return PcmResampler.rateDivisor(arg0, arg1);
 	}
 @OriginalMember(owner = "client!vr", name = "a", descriptor = "(FFIIF)F")
 	public static float method5497(@OriginalArg(0) float arg0, @OriginalArg(1) float arg1, @OriginalArg(3) int arg2, @OriginalArg(4) float arg3) {

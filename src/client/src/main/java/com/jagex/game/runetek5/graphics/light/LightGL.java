@@ -12,7 +12,7 @@ import com.jagex.game.runetek5.buffer.ElementsBufferGL;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.deob.Class177;
-import com.jagex.game.runetek5.deob.Class4_Sub31;
+import com.jagex.game.runetek5.cache.node.Class4_Sub31;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.scene.ground.GlGround;
@@ -25,7 +25,7 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
 import com.jagex.game.runetek5.graphics.light.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 @OriginalClass("client!iu")

@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.core.datastruct.Static459;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -20,7 +22,7 @@ import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.deob.Class50;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.GameCanvas;
+import com.jagex.game.runetek5.client.window.GameCanvas;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 @OriginalClass("client!to")

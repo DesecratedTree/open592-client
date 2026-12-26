@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.shadow;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,16 +9,13 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.buffer.Packet;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.graphics.gl.GlShadowMap;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.graphics.shadow.*;
 import com.jagex.game.runetek5.js5.request.local.LocalRequester;
 @OriginalClass("client!kh")
 public final class ShadowTileGL {

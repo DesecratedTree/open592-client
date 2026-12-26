@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
+
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
@@ -8,22 +10,20 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.entity.PathingEntity;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 public final class Static179 {
 
-	@OriginalMember(owner = "client!ja", name = "f", descriptor = "I")
-	public static int anInt3427;
 
 	@OriginalMember(owner = "client!ja", name = "c", descriptor = "Lclient!bf;")
 	public static final Class21 aClass21_10 = new Class21(4, -1);

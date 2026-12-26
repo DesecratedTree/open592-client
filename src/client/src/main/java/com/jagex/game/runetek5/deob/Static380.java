@@ -11,18 +11,14 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.staticelements.StaticElements;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.sign.SignLink;
-import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 import com.jagex.game.runetek5.sound.player.PcmPlayer;
 import com.jagex.game.runetek5.sound.player.SignLinkAudioChannel;
 
-import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.config.mec.MECType;
-import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.config.flu.FluTypeList;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.JavaThreadResource;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.client.menu.MenuBuilder;
 public final class Static380 {
 
 	@OriginalMember(owner = "client!te", name = "m", descriptor = "Lclient!bg;")
@@ -86,12 +82,7 @@ public final class Static380 {
 
 	@OriginalMember(owner = "client!te", name = "a", descriptor = "(IBZJILjava/lang/String;ZLjava/lang/String;III)V")
 	public static void method5017(@OriginalArg(0) int arg0, @OriginalArg(2) boolean arg1, @OriginalArg(3) long arg2, @OriginalArg(4) int arg3, @OriginalArg(5) String arg4, @OriginalArg(6) boolean arg5, @OriginalArg(7) String arg6, @OriginalArg(8) int arg7, @OriginalArg(9) int arg8, @OriginalArg(10) int arg9) {
-		if (!Class4_Sub6_Sub22.aBoolean411 && Skybox.anInt6710 < 500) {
-			@Pc(16) int local16 = arg9 == -1 ? HashTable.anInt3147 : arg9;
-			@Pc(30) OggOtherStream local30 = new OggOtherStream(arg6, arg4, local16, arg0, arg8, arg2, arg3, arg7, arg5, arg1);
-			Class126.aClass183_28.method4137(local30);
-			Skybox.anInt6710++;
-		}
+		MenuBuilder.append(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 	}
 
 	@OriginalMember(owner = "client!te", name = "a", descriptor = "(Lclient!fs;ILjava/lang/String;Z)Lclient!qk;")

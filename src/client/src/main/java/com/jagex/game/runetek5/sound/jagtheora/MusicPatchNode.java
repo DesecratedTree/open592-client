@@ -14,20 +14,20 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.Class120;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Static368;
 import com.jagex.game.runetek5.sound.jagtheora.*;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.graphics.font.FontMetrics;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
 @OriginalClass("client!lm")
 public final class MusicPatchNode extends Country {

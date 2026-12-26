@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.client.console;
+import com.jagex.game.runetek5.graphics.shader.Class210;
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.HashTable;
@@ -7,8 +8,7 @@ import com.jagex.game.runetek5.config.material.texture.TextureType;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
-import com.jagex.game.runetek5.deob.Class210;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.deob.Class249;
 import com.jagex.game.runetek5.deob.Class60;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;

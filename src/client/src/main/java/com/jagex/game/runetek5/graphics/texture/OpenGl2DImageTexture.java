@@ -5,11 +5,9 @@ import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.deob.s;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import com.jagex.game.runetek5.graphics.texture.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
 import com.jagex.game.runetek5.Skybox;

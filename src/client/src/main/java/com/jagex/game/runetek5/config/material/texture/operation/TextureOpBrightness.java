@@ -11,19 +11,17 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Static211;
 import com.jagex.game.runetek5.deob.Static277;
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.cache.node.lru.StructType;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 @OriginalClass("client!qf")
 public final class TextureOpBrightness extends TextureOperation {
 

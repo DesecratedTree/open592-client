@@ -12,7 +12,7 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.scene.*;
 import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 @OriginalClass("client!sd")
 public final class CollisionMap {
 

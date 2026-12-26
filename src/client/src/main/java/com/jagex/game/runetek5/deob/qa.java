@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Static404;
 
 import java.awt.Canvas;
 import java.awt.Dimension;
@@ -30,12 +31,8 @@ import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.toolkit.opengl.effect.UnlitEffect;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.qa;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
 @OriginalClass("client!qa")
 public final class qa extends com.jagex.game.runetek5.graphics.Toolkit implements DrawableItem {

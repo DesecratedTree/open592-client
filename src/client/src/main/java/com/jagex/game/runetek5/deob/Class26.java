@@ -1,4 +1,10 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.scene.tile.Class7;
+
+import com.jagex.game.runetek5.scene.tile.Class164;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -13,9 +19,6 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import java.util.Random;
 import com.jagex.game.runetek5.sign.SignedResource;
 
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class130;
-import com.jagex.game.runetek5.deob.Class70;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
@@ -115,7 +118,7 @@ public final class Class26 {
 			local12 = new CacheableNodeByteArray(local25);
 			ParticleBinaryTree.aClass142_3.method3480((long) arg0, local12);
 		}
-		return local12.aByteArray57;
+		return local12.bytes();
 	}
 @OriginalMember(owner = "client!bp", name = "a", descriptor = "(IIILjava/lang/Class;)Lclient!pe;")
 	public static Class16_Sub1 method648(@OriginalArg(0) int arg0, @OriginalArg(1) int arg1, @OriginalArg(2) int arg2, @OriginalArg(3) Class arg3) {

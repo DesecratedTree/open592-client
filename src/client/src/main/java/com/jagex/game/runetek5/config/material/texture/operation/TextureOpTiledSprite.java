@@ -6,12 +6,10 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.LocEntity;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
@@ -41,8 +39,6 @@ public final class TextureOpTiledSprite extends TextureOpSprite {
 
 @OriginalMember(owner = "client!cs", name = "E", descriptor = "I")
 	public static int anInt1088;
-@OriginalMember(owner = "client!cs", name = "Q", descriptor = "I")
-	public static int anInt1090;
 @OriginalMember(owner = "client!cs", name = "R", descriptor = "[Lclient!l;")
 	public static NativeSprite[] aClass57Array3;
 @OriginalMember(owner = "client!cs", name = "a", descriptor = "(IIIIIIIIII)V")

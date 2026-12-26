@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -13,18 +16,13 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
-import com.jagex.game.runetek5.deob.Class36;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class10;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 @OriginalClass("client!sv")
 public final class Class223 {

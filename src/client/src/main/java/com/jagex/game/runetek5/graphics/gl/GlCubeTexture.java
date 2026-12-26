@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.gl;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -7,15 +8,12 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.deob.Class83;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.graphics.gl.*;
 import com.jagex.game.runetek5.deob.Class180;
-import com.jagex.game.runetek5.deob.Class27_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub1;
 @OriginalClass("client!im")
 public final class GlCubeTexture extends Class6 {
 

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -14,7 +15,6 @@ import com.jagex.game.runetek5.LocType;
 import com.jagex.game.runetek5.entity.gameobject.GameObject;
 import com.jagex.game.runetek5.network.packet.ServerProt;
 
-import com.jagex.game.runetek5.deob.*;
 @OriginalClass("client!rl")
 public final class Class204 {
 

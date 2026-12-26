@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.cache.node.lru;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,17 +9,14 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.buffer.Packet;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.cache.node.lru.*;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 @OriginalClass("client!rk")
 public final class StructType extends CacheableNode {

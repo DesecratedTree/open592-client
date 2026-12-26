@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+import com.jagex.game.runetek5.graphics.texture.Class6;
+
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -6,10 +10,8 @@ import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -17,9 +19,6 @@ import com.jagex.game.runetek5.cache.node.CacheableNodeQueue;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
-import com.jagex.game.runetek5.deob.Static271;
-import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class180;
@@ -108,7 +107,7 @@ public final class GlVolumeTexture extends Class6 {
 					local54 = new HookRequest();
 					local54.params = local14.anObjectArray29;
 					local54.source = local14;
-					Static271.executeHookInner(local54);
+					ClientScriptEngine.executeHook(local54);
 				}
 				if (arg0 == 1 && local14.anObjectArray10 != null) {
 					if (local14.anInt6865 >= 0) {
@@ -120,7 +119,7 @@ public final class GlVolumeTexture extends Class6 {
 					local54 = new HookRequest();
 					local54.source = local14;
 					local54.params = local14.anObjectArray10;
-					Static271.executeHookInner(local54);
+					ClientScriptEngine.executeHook(local54);
 				}
 			}
 		}

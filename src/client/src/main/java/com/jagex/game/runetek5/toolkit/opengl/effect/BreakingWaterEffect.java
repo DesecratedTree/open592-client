@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5.toolkit.opengl.effect;
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.graphics.texture.Class6;
+import com.jagex.game.runetek5.graphics.shader.Class210;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -10,16 +14,11 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.graphics.texture.water.NativeWaterTexture;
-import com.jagex.game.runetek5.deob.Class210;
-import com.jagex.game.runetek5.deob.Class267;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class9;
 import com.jagex.game.runetek5.entity.ParticleSystem;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.LocEntity;
 import com.jagex.game.runetek5.deob.TileLighting;
 import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
-import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.graphics.texture.sampler.GlRectangleTexture;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class259;
@@ -147,14 +146,14 @@ public final class BreakingWaterEffect extends Class9 {
 		GlRectangleTexture.anInt5116 = Class259.anInt7099;
 		PathingEntitySequence.anInt5137 = 0;
 		Class259.anInt7099 = 0;
-		@Pc(18) long local18 = Class168.method3962();
+		@Pc(18) long local18 = Class168.now();
 		for (@Pc(23) ParticleSystem local23 = (ParticleSystem) Static384.aClass84_8.method2312(); local23 != null; local23 = (ParticleSystem) Static384.aClass84_8.method2309()) {
 			if (local23.performUpdate(arg1, arg0)) {
 				PathingEntitySequence.anInt5137++;
 			}
 		}
 		if (LocEntity.aBoolean53 && arg0 % 100L == 0L) {
-			System.out.println("Particle system count: " + Static384.aClass84_8.method2307() + ", running: " + PathingEntitySequence.anInt5137 + ". Particles: " + Class259.anInt7099 + ". Time taken: " + (Class168.method3962() - local18) + "ms");
+			System.out.println("Particle system count: " + Static384.aClass84_8.method2307() + ", running: " + PathingEntitySequence.anInt5137 + ". Particles: " + Class259.anInt7099 + ". Time taken: " + (Class168.now() - local18) + "ms");
 		}
 	}
 }

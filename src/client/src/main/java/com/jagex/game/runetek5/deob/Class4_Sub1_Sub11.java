@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.client.camera.CameraTransition;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -8,32 +10,8 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class4_Sub5;
-import com.jagex.game.runetek5.deob.Class4_Sub23;
-import com.jagex.game.runetek5.QuickChatPhrase;
-import com.jagex.game.runetek5.JavaMatrix;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
-import com.jagex.game.runetek5.client.camera.CameraZoom;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
-import com.jagex.game.runetek5.graphics.font.FontMetrics;
 import com.jagex.game.runetek5.entity.ParticleEmitter;
-import com.jagex.game.runetek5.deob.MouseManager;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
-import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
-import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.core.io.BufferedSocket;
-import com.jagex.game.runetek5.toolkit.opengl.buffer.GlBitBuffer;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class27_Sub3;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub33;
-import com.jagex.game.runetek5.deob.Class36;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub33;
 @OriginalClass("client!hp")
 public final class Class4_Sub1_Sub11 extends CacheableNode {
 
@@ -72,7 +50,7 @@ public final class Class4_Sub1_Sub11 extends CacheableNode {
 
 	@OriginalMember(owner = "client!hp", name = "f", descriptor = "(B)V")
 	public void method2608() {
-		super.indexReference = Class168.method3962() + 500L | Long.MIN_VALUE & super.indexReference;
+		super.indexReference = Class168.now() + 500L | Long.MIN_VALUE & super.indexReference;
 		ParticleEmitter.OPNPC6.method5088(this);
 	}
 
@@ -215,33 +193,7 @@ public final class Class4_Sub1_Sub11 extends CacheableNode {
 	}
 @OriginalMember(owner = "client!hp", name = "a", descriptor = "(IB)V")
 	public static void updateCamera(@OriginalArg(0) int buildTrigger) {
-		@Pc(7) int local7 = Shadow.anInt5323 - Class4_Sub5.anInt446;
-		if (local7 >= 100) {
-			Class3_Sub3.anInt2386 = 1;
-			return;
-		}
-		@Pc(16) int local16 = (int) Class16_Sub2.aFloat142;
-		if (GlBitBuffer.anInt3012 >> 8 > local16) {
-			local16 = GlBitBuffer.anInt3012 >> 8;
-		}
-		if (TextureOpBoxBlur.aBooleanArray17[4] && ObjStackEntity.anIntArray46[4] + 128 > local16) {
-			local16 = ObjStackEntity.anIntArray46[4] + 128;
-		}
-		@Pc(53) int local53 = Class164.anInt5119 + (int) Static368.aFloat192 & 0x3FFF;
-		Class4_Sub6_Sub16.setCameraPosition(JavaMatrix.anInt6578, CameraZoom.computeDistance(local16), MusicPatch.anInt5636, local53, BufferedSocket.method135(Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893, Class4_Sub6_Sub25.anInt4963, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892) - 50, buildTrigger, local16);
-		@Pc(98) float local98 = 1.0F - (float) ((100 - local7) * (-local7 + 100) * (100 - local7)) / 1000000.0F;
-		Static145.anInt2906 = (int) (local98 * (float) (Static145.anInt2906 - TextureOpTiledSprite.anInt1090) + (float) TextureOpTiledSprite.anInt1090);
-		TextureOpIrregularBricks.anInt2024 = (int) ((float) Static105.anInt2321 + (float) (TextureOpIrregularBricks.anInt2024 - Static105.anInt2321) * local98);
-		QuickChatPhrase.anInt7074 = (int) ((float) Class27_Sub3.anInt3896 + (float) (QuickChatPhrase.anInt7074 - Class27_Sub3.anInt3896) * local98);
-		Class4_Sub23.anInt3197 = (int) ((float) (Class4_Sub23.anInt3197 - MouseManager.anInt2626) * local98 + (float) MouseManager.anInt2626);
-		@Pc(155) int local155 = FontMetrics.anInt2790 - Static179.anInt3427;
-		if (local155 > 8192) {
-			local155 -= 16384;
-		} else if (local155 < -8192) {
-			local155 += 16384;
-		}
-		FontMetrics.anInt2790 = (int) ((float) Static179.anInt3427 + (float) local155 * local98);
-		FontMetrics.anInt2790 &= 0x3FFF;
+		CameraTransition.update(buildTrigger);
 	}
 
 	static {

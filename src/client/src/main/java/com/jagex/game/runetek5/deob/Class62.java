@@ -1,4 +1,12 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub41;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class25;
+
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -12,48 +20,36 @@ import com.jagex.game.runetek5.config.quickchat.QuickChatCategoryType;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapElement;
-import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.scene.ground.Ground;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.SpotAnimation;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.config.enumtype.EnumType;
 import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.deob.Class95_Sub3;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 import com.jagex.game.runetek5.core.io.DummyInputStream;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
-import com.jagex.game.runetek5.deob.Class145_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
 import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 import com.jagex.game.runetek5.GpuFaceNormal;
-import com.jagex.game.runetek5.deob.Class149;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.cache.FileOnDisk;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub26;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboArrayBuffer;
-import com.jagex.game.runetek5.deob.Class30;
-import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.config.loctype.LocTypeList;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
 import com.jagex.game.runetek5.EnvironmentContext;
-import com.jagex.game.runetek5.deob.TileMessage;
-import com.jagex.game.runetek5.deob.Class16_Sub2_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2_Sub1;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpConstant;
 @OriginalClass("client!ek")
 public final class Class62 {

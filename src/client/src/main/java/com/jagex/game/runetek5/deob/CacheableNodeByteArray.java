@@ -1,53 +1,51 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
+
+import com.jagex.game.runetek5.cache.node.ByteArrayNode;
+import com.jagex.game.runetek5.cache.node.PingRequest;
+import com.jagex.game.runetek5.client.PingWorker;
+import com.jagex.game.runetek5.config.param.ParamTypeList;
+import com.jagex.game.runetek5.entity.PathingEntity;
+import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
+import com.jagex.game.runetek5.graphics.Toolkit;
+import com.jagex.game.runetek5.graphics.model.Mesh;
+import com.jagex.game.runetek5.graphics.model.Model;
+import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
+import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
+import com.jagex.game.runetek5.scene.CollisionMap;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
-
-
-import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
-
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
-
-import com.jagex.game.runetek5.config.param.ParamTypeList;
-import com.jagex.game.runetek5.graphics.model.Mesh;
-import com.jagex.game.runetek5.graphics.model.Model;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.cache.node.PingRequest;
-import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
-import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
-import com.jagex.game.runetek5.client.PingWorker;
-import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
-import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
-import com.jagex.game.runetek5.scene.CollisionMap;
-import com.jagex.game.runetek5.entity.PathingEntity;
 @OriginalClass("client!mb")
-public final class CacheableNodeByteArray extends CacheableNode {
-
-	@OriginalMember(owner = "client!mb", name = "F", descriptor = "[B")
-	public final byte[] aByteArray57;
-
+public final class CacheableNodeByteArray extends ByteArrayNode {
 	@OriginalMember(owner = "client!mb", name = "<init>", descriptor = "([B)V")
 	public CacheableNodeByteArray(@OriginalArg(0) byte[] arg0) {
-		this.aByteArray57 = arg0;
+		super(arg0);
 	}
 
-@OriginalMember(owner = "client!mb", name = "C", descriptor = "I")
+	@OriginalMember(owner = "client!mb", name = "C", descriptor = "I")
 	public static int anInt4508;
-@OriginalMember(owner = "client!mb", name = "D", descriptor = "I")
+
+	@OriginalMember(owner = "client!mb", name = "D", descriptor = "I")
 	public static int anInt4509;
-@OriginalMember(owner = "client!mb", name = "H", descriptor = "Lclient!tf;")
+
+	@OriginalMember(owner = "client!mb", name = "H", descriptor = "Lclient!tf;")
 	public static ParamTypeList aClass226_1;
-@OriginalMember(owner = "client!mb", name = "y", descriptor = "Lclient!sl;")
+
+	@OriginalMember(owner = "client!mb", name = "y", descriptor = "Lclient!sl;")
 	public static final Class215 aClass215_48 = new Class215(3, -1);
-@OriginalMember(owner = "client!mb", name = "A", descriptor = "I")
+
+	@OriginalMember(owner = "client!mb", name = "A", descriptor = "I")
 	public static int anInt4506 = 0;
-@OriginalMember(owner = "client!mb", name = "G", descriptor = "I")
+
+	@OriginalMember(owner = "client!mb", name = "G", descriptor = "I")
 	public static int anInt4511 = 0;
-@OriginalMember(owner = "client!mb", name = "e", descriptor = "(B)V")
+
+	@OriginalMember(owner = "client!mb", name = "e", descriptor = "(B)V")
 	public static void method3543() {
 		if (PathingEntity.anIntArray423 != null) {
 			return;
@@ -106,14 +104,16 @@ public final class CacheableNodeByteArray extends CacheableNode {
 			}
 		}
 	}
-@OriginalMember(owner = "client!mb", name = "a", descriptor = "(Ljava/lang/String;II)V")
+
+	@OriginalMember(owner = "client!mb", name = "a", descriptor = "(Ljava/lang/String;II)V")
 	public static void method3544(@OriginalArg(0) String arg0, @OriginalArg(1) int arg1) {
 		PingWorker.method5476(PingRequest.aClass215_92);
 		ParticleNode.aClass4_Sub12_Sub1_5.method2551(JavaBillboardAttributes.method3856(arg0) + 1);
 		ParticleNode.aClass4_Sub12_Sub1_5.method2521(arg1);
 		ParticleNode.aClass4_Sub12_Sub1_5.method2518(arg0);
 	}
-@OriginalMember(owner = "client!mb", name = "a", descriptor = "(IILclient!ya;IIII)Lclient!t;")
+
+	@OriginalMember(owner = "client!mb", name = "a", descriptor = "(IILclient!ya;IIII)Lclient!t;")
 	public static Model method3545(@OriginalArg(0) int arg0, @OriginalArg(1) int arg1, @OriginalArg(2) com.jagex.game.runetek5.graphics.Toolkit arg2, @OriginalArg(4) int arg3, @OriginalArg(5) int arg4, @OriginalArg(6) int arg5) {
 		@Pc(6) long local6 = (long) arg0;
 		@Pc(12) Model local12 = (Model) SceneLocEntity.aClass68_19.method1787(local6);

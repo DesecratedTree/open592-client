@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.config.material.texture.operation;
+import com.jagex.game.runetek5.core.datastruct.Static459;
+import com.jagex.game.runetek5.client.camera.CameraTransition;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import java.util.Random;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -9,45 +12,25 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
-import com.jagex.game.runetek5.deob.Static459;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.deob.Class7;
-import com.jagex.game.runetek5.deob.Static105;
-import com.jagex.game.runetek5.deob.Static145;
-import com.jagex.game.runetek5.deob.Static179;
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.deob.RemoteFileWorker;
-import com.jagex.game.runetek5.deob.Class4_Sub5;
-import com.jagex.game.runetek5.deob.Class4_Sub23;
-import com.jagex.game.runetek5.QuickChatPhrase;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
-import com.jagex.game.runetek5.graphics.font.FontMetrics;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
-import com.jagex.game.runetek5.Js5TextureSource;
-import com.jagex.game.runetek5.deob.MouseManager;
-import com.jagex.game.runetek5.config.param.ParamTypeList;
-import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class133;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Game;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.render.Class70;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
-import com.jagex.game.runetek5.deob.Class27_Sub3;
-import com.jagex.game.runetek5.deob.Class27_Sub2;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 @OriginalClass("client!ev")
 public final class TextureOpIrregularBricks extends TextureOperation {
 
@@ -388,20 +371,7 @@ public final class TextureOpIrregularBricks extends TextureOperation {
 	}
 @OriginalMember(owner = "client!ev", name = "b", descriptor = "(Z)V")
 	public static void method1773() {
-		for (@Pc(3) int local3 = 0; local3 < 5; local3++) {
-			TextureOpBoxBlur.aBooleanArray17[local3] = false;
-		}
-		Static105.anInt2321 = anInt2024;
-		MouseManager.anInt2626 = Class4_Sub23.anInt3197;
-		TextureOpTiledSprite.anInt1090 = Static145.anInt2906;
-		Class133.anInt4125 = 0;
-		Js5TextureSource.anInt2836 = -1;
-		Class4_Sub5.anInt446 = Shadow.anInt5323;
-		Class3_Sub3.anInt2386 = 5;
-		ParamTypeList.anInt6417 = 0;
-		Class27_Sub2.anInt2797 = -1;
-		Class27_Sub3.anInt3896 = QuickChatPhrase.anInt7074;
-		Static179.anInt3427 = FontMetrics.anInt2790;
+		CameraTransition.begin();
 	}
 @OriginalMember(owner = "client!ev", name = "a", descriptor = "(Lclient!ya;Lclient!fi;IIIII)V")
 	public static void method1774(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit arg0, @OriginalArg(1) Class16 arg1, @OriginalArg(2) int arg2, @OriginalArg(3) int arg3, @OriginalArg(4) int arg4, @OriginalArg(5) int arg5, @OriginalArg(6) int arg6) {

@@ -9,11 +9,12 @@ import java.util.Properties;
 
 
 import com.jagex.game.runetek5.client.config.LaunchConfig;
+import com.jagex.game.runetek5.client.runelite.DeobGameClient;
+import com.jagex.game.runetek5.client.runelite.RuneLiteBootstrap;
 import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.sign.SignLink;
 
-import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class99_Sub1;
+import com.jagex.game.runetek5.client.bootstrap.ShellBootstrap;
 public class  ClientLoader extends Applet {
 
     public static String world;
@@ -24,31 +25,81 @@ public class  ClientLoader extends Applet {
 
     public static Properties aProperties1 = new Properties();
     public static void main(final String[] strings) {
+        RuneLiteBootstrap.setEnabled(shellRequested(strings));
         new ClientLoader("1");
+    }
+
+    /**
+     * Whether this launch should bring up the RuneLite shell.
+     *
+     * <p>The shell is the client's shell: it owns the window and the sidebar,
+     * so it is what a plain launch gets. {@code --vanilla} opts out and keeps
+     * the old frame for comparison; {@code --runelite} is still accepted so an
+     * existing launch configuration keeps working.
+     */
+    static boolean shellRequested(final String[] args) {
+        return !hasFlag(args, "--vanilla");
+    }
+
+    /**
+     * Whether a boolean launch flag is present.
+     *
+     * <p>Only flags this launcher understands are read here; everything else is
+     * left alone, because the loader is also started by the desktop launcher
+     * with its own argument list.
+     */
+    private static boolean hasFlag(final String[] args, final String flag) {
+        if (args == null) {
+            return false;
+        }
+        for (final String arg : args) {
+            if (flag.equals(arg)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public ClientLoader(final String string) {
         try {
             world = string;
-            frame = new JFrame("open592 client - version: " + version);
-            frame.setLayout(new BorderLayout());
-            frame.setResizable(true);
-            jp.setLayout(new BorderLayout());
-            jp.add(this);
-            jp.setPreferredSize(new Dimension(765, 503));
-            frame.getContentPane().add(jp, "Center");
-            frame.pack();
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setVisible(true);
             setParams();
-            final SignLink signlink = new SignLink(this, 32, "runescape", 31);
-            Class99_Sub1.aClass66_5 = Class126.aClass66_4 = signlink;
+            // With the shell on, it owns the window: the game is hosted in its
+            // game panel, so the vanilla frame is never created. The game applet
+            // it hosts has to exist first, because the launcher hands it to
+            // SignLink and the game builds its canvas inside it.
+            final DeobGameClient shell = RuneLiteBootstrap.createFacadeIfEnabled();
+            if (shell == null) {
+                openFrame();
+            }
+            final Applet host = shell == null ? this : shell;
+            final SignLink signlink = new SignLink(host, 32, "runescape", 31);
+            ShellBootstrap.install(signlink);
             final client var_client = new client();
-            var_client.init();
-            //Class246_Sub34.aBool5145 = true;// fps debug
+            if (shell == null) {
+                var_client.init();
+            } else {
+                // The shell's game panel calls init()/start() on the facade once
+                // its frame exists, the same way RuneLite starts its own client.
+                RuneLiteBootstrap.startShell(var_client, this);
+            }
         } catch (final Exception exception) {
             exception.printStackTrace();
         }
+    }
+
+    /** The vanilla window, used whenever the RuneLite shell is not hosting. */
+    private void openFrame() {
+        frame = new JFrame("open592 client - version: " + version);
+        frame.setLayout(new BorderLayout());
+        frame.setResizable(true);
+        jp.setLayout(new BorderLayout());
+        jp.add(this);
+        jp.setPreferredSize(new Dimension(765, 503));
+        frame.getContentPane().add(jp, "Center");
+        frame.pack();
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
     }
 
     private void setParams() {

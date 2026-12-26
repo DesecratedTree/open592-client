@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub4;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -9,7 +10,6 @@ import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 
 import java.awt.Canvas;
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -18,18 +18,14 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
 import com.jagex.game.runetek5.graphics.model.Model;
-import com.jagex.game.runetek5.deob.Class36;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
-import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 @OriginalClass("client!tm")
 public abstract class Class99_Sub1 extends EnvironmentSampler {
 

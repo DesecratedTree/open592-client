@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.graphics.model.normal;
 
+import com.jagex.game.runetek5.network.packet.NpcUpdates;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -9,20 +10,10 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.entity.EntityNodeList;
 
-import com.jagex.game.runetek5.entity.NPCEntity;
 
 import com.jagex.game.runetek5.graphics.model.normal.*;
-import com.jagex.game.runetek5.config.loctype.LocTypeList;
-import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.config.material.texture.MonochromeImageCache;
-import com.jagex.game.runetek5.deob.Class196;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.deob.Class14;
-import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub37;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
 @OriginalClass("client!me")
 public final class MeshBillboard {
 
@@ -63,131 +54,7 @@ public final class MeshBillboard {
 
 @OriginalMember(owner = "client!me", name = "a", descriptor = "(B)V")
 	public static void method3552() {
-		for (@Pc(7) int local7 = 0; local7 < ObjStackEntity.anInt759; local7++) {
-			@Pc(13) int local13 = LocTypeList.mapElementLocIds[local7];
-			@Pc(17) NPCEntity local17 = Class93.aClass16_Sub1_Sub5_Sub2Array1[local13];
-			@Pc(21) int local21 = Class14.aClass4_Sub12_Sub1_3.method2490();
-			if ((local21 & 0x40) != 0) {
-				local21 += Class14.aClass4_Sub12_Sub1_3.method2490() << 8;
-			}
-			// Custom pet flag. Must be read before the other blocks because the server writes it first.
-			if ((local21 & 0x4000) != 0) {
-				local17.isPet = Class14.aClass4_Sub12_Sub1_3.method2490() != 0;
-			}
-			@Pc(44) int local44;
-			if ((local21 & 0x1000) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2523();
-				@Pc(47) int[] local47 = new int[local44];
-				@Pc(50) int[] local50 = new int[local44];
-				@Pc(53) int[] local53 = new int[local44];
-				for (@Pc(55) int local55 = 0; local55 < local44; local55++) {
-					@Pc(61) int local61 = Class14.aClass4_Sub12_Sub1_3.method2536();
-					if (local61 == 65535) {
-						local61 = -1;
-					}
-					local47[local55] = local61;
-					local50[local55] = Class14.aClass4_Sub12_Sub1_3.method2520();
-					local53[local55] = Class14.aClass4_Sub12_Sub1_3.method2536();
-				}
-				Class48_Sub1_Sub1.method3758(local50, local17, local47, local53);
-			}
-			if ((local21 & 0x10) != 0) {
-				if (local17.npcType.method5578()) {
-					Class4_Sub6_Sub37.method5429(local17);
-				}
-				local17.method4766(Class196.aClass240_1.method5229(Class14.aClass4_Sub12_Sub1_3.method2536()));
-				local17.setSize(local17.npcType.anInt7201);
-				local17.anInt6080 = local17.npcType.anInt7221 << 3;
-				if (local17.npcType.method5578()) {
-					MonochromeImageCache.method2264(local17.movementBaseX[0], local17, null, local17.movementBaseY[0], 0, local17.aByte82, null);
-				}
-			}
-			@Pc(162) int local162;
-			if ((local21 & 0x2) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2506();
-				local162 = Class14.aClass4_Sub12_Sub1_3.method2520();
-				local17.method4746(local44, Shadow.anInt5323, local162);
-			}
-			if ((local21 & 0x400) != 0) {
-				local17.anInt6089 = Class14.aClass4_Sub12_Sub1_3.method2548();
-				local17.anInt6095 = Class14.aClass4_Sub12_Sub1_3.method2538();
-			}
-			if ((local21 & 0x100) != 0) {
-				local17.anInt6043 = Class14.aClass4_Sub12_Sub1_3.method2534();
-				local17.anInt6052 = Class14.aClass4_Sub12_Sub1_3.method2534();
-				local17.anInt6044 = Class14.aClass4_Sub12_Sub1_3.method2507();
-				local17.anInt6074 = Class14.aClass4_Sub12_Sub1_3.method2534();
-				local17.anInt6018 = Class14.aClass4_Sub12_Sub1_3.method2536() + Shadow.anInt5323;
-				local17.anInt6023 = Class14.aClass4_Sub12_Sub1_3.method2548() + Shadow.anInt5323;
-				local17.lb = Class14.aClass4_Sub12_Sub1_3.method2489();
-				local17.anInt6052 += local17.movementBaseY[0];
-				local17.anInt6074 += local17.movementBaseY[0];
-				local17.anInt6043 += local17.movementBaseX[0];
-				local17.anInt6044 += local17.movementBaseX[0];
-				local17.pathPointer = 1;
-				local17.anInt6087 = 0;
-			}
-			@Pc(294) int local294;
-			if ((local21 & 0x800) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2536();
-				local162 = Class14.aClass4_Sub12_Sub1_3.method2491();
-				if (local44 == 65535) {
-					local44 = -1;
-				}
-				local294 = Class14.aClass4_Sub12_Sub1_3.method2489();
-				local17.method4748(local294, local162, true, local44);
-			}
-			if ((local21 & 0x4) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2538();
-				if (local44 == 65535) {
-					local44 = -1;
-				}
-				local162 = Class14.aClass4_Sub12_Sub1_3.method2489();
-				Class4_Sub7.method632(local44, local162, local17);
-			}
-			if ((local21 & 0x2000) != 0) {
-				local17.aByte71 = Class14.aClass4_Sub12_Sub1_3.method2549();
-				local17.aByte69 = Class14.aClass4_Sub12_Sub1_3.method2549();
-				local17.aByte70 = Class14.aClass4_Sub12_Sub1_3.method2549();
-				local17.aByte68 = (byte) Class14.aClass4_Sub12_Sub1_3.method2523();
-				local17.anInt6020 = Shadow.anInt5323 + Class14.aClass4_Sub12_Sub1_3.method2515();
-				local17.anInt6068 = Shadow.anInt5323 + Class14.aClass4_Sub12_Sub1_3.method2536();
-			}
-			if ((local21 & 0x1) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2548();
-				if (local44 == 65535) {
-					local44 = -1;
-				}
-				local162 = Class14.aClass4_Sub12_Sub1_3.method2510();
-				local294 = Class14.aClass4_Sub12_Sub1_3.method2489();
-				local17.method4748(local294, local162, false, local44);
-			}
-			if ((local21 & 0x200) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2515();
-				local17.anInt6051 = Class14.aClass4_Sub12_Sub1_3.method2520();
-				local17.anInt6054 = Class14.aClass4_Sub12_Sub1_3.method2490();
-				local17.anInt6041 = local44 & 0x7FFF;
-				local17.aBoolean559 = (local44 & 0x8000) != 0;
-				local17.anInt6035 = local17.anInt6051 + Shadow.anInt5323 + local17.anInt6041;
-			}
-			if ((local21 & 0x8) != 0) {
-				local17.anInt6034 = Class14.aClass4_Sub12_Sub1_3.method2548();
-				if (local17.anInt6034 == 65535) {
-					local17.anInt6034 = -1;
-				}
-			}
-			if ((local21 & 0x80) != 0) {
-				local17.aString60 = Class14.aClass4_Sub12_Sub1_3.method2537();
-				local17.anInt6077 = 100;
-			}
-			if ((local21 & 0x20) != 0) {
-				local44 = Class14.aClass4_Sub12_Sub1_3.method2506();
-				local162 = Class14.aClass4_Sub12_Sub1_3.method2520();
-				local17.method4746(local44, Shadow.anInt5323, local162);
-				local17.anInt6072 = Shadow.anInt5323 + 300;
-				local17.anInt6026 = Class14.aClass4_Sub12_Sub1_3.method2520();
-			}
-		}
+		NpcUpdates.readBlocks(Class14.aClass4_Sub12_Sub1_3);
 	}
 @OriginalMember(owner = "client!me", name = "b", descriptor = "(B)V")
 	public static void method3555() {

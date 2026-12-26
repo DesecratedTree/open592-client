@@ -70,7 +70,7 @@ class LaunchConfigTest {
 		LaunchConfig.resetForTest();
 
 		assertAll(
-			() -> assertEquals("15.204.91.129", LaunchConfig.serverHost()),
+			() -> assertEquals("127.0.0.1", LaunchConfig.serverHost()),
 			() -> assertEquals(43594, LaunchConfig.gamePort()),
 			() -> assertEquals(Class186.aBigInteger2, LaunchConfig.rsaModulus()),
 			() -> assertEquals(TextureOpColorGradient.aBigInteger1, LaunchConfig.rsaExponent()),
@@ -165,7 +165,7 @@ class LaunchConfigTest {
 		LaunchConfig.resetForTest();
 
 		assertAll(
-			() -> assertEquals("15.204.91.129", LaunchConfig.serverHost()),
+			() -> assertEquals("127.0.0.1", LaunchConfig.serverHost()),
 			() -> assertEquals(43594, LaunchConfig.gamePort())
 		);
 	}
@@ -208,7 +208,7 @@ class LaunchConfigTest {
 				+ "hd.preset=\n");
 
 		assertAll(
-			() -> assertEquals("15.204.91.129", LaunchConfig.serverHost()),
+			() -> assertEquals("127.0.0.1", LaunchConfig.serverHost()),
 			() -> assertEquals(43594, LaunchConfig.gamePort()),
 			() -> assertEquals(Class186.aBigInteger2, LaunchConfig.rsaModulus()),
 			() -> assertEquals(TextureOpColorGradient.aBigInteger1, LaunchConfig.rsaExponent())
@@ -224,7 +224,7 @@ class LaunchConfigTest {
 		System.setProperty("open592.config", file.toString());
 		LaunchConfig.resetForTest();
 
-		assertEquals("15.204.91.129", LaunchConfig.serverHost());
+		assertEquals("127.0.0.1", LaunchConfig.serverHost());
 	}
 
 }

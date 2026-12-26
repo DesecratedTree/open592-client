@@ -9,13 +9,11 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Static331;
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
 @OriginalClass("client!jt")

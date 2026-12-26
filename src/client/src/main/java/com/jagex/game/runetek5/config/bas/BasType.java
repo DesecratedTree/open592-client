@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.config.bas;
+import com.jagex.game.runetek5.client.window.Static458;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Static242;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,20 +12,16 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.deob.Static242;
-import com.jagex.game.runetek5.deob.Static267;
-import com.jagex.game.runetek5.deob.Static458;
 
-import com.jagex.game.runetek5.config.bas.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.toolkit.opengl.GlParticleRenderer;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
@@ -34,13 +33,13 @@ import com.jagex.game.runetek5.MapRegion;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.deob.Class230;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.config.loctype.LocTypeList;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.JavaThreadResource;
 import com.jagex.game.runetek5.deob.TileMessage;
 import com.jagex.game.runetek5.config.idktype.IDKTypeList;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
 @OriginalClass("client!mp")
 public final class BasType {
 

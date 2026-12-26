@@ -1,14 +1,14 @@
 package com.jagex.game.runetek5.client.features;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.client.cycle.FrameRateStats;
 import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.deob.Class30;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.deob.Static308;
 import com.jagex.game.runetek5.deob.Static449;
 import com.jagex.game.runetek5.deob.Static47;
@@ -24,8 +24,16 @@ public final class DebugOverlay {
 	private DebugOverlay() {
 	}
 
+	public static boolean isFpsVisible() {
+		return MusicPatch.aBoolean507;
+	}
+
+	public static void setFpsVisible(boolean visible) {
+		MusicPatch.aBoolean507 = visible;
+	}
+
 	public static void drawCompact(int x, int y) {
-		if (MusicPatch.aBoolean507) {
+		if (isFpsVisible()) {
 			drawSummary(x, y, -15, 0);
 		}
 	}
@@ -51,10 +59,10 @@ public final class DebugOverlay {
 
 	/** Returns whether the caller should mark the widget dirty. */
 	public static boolean drawWidget(int x, int y) {
-		if (!MusicPatch.aBoolean507 && !Class174.aBoolean477) {
+		if (!isFpsVisible() && !Class174.aBoolean477) {
 			return false;
 		}
-		if (MusicPatch.aBoolean507) {
+		if (isFpsVisible()) {
 			y = drawSummary(x, y, 15, 0xFF000000);
 			Class6.aClass46_9.method5059("In:" + WorldMapElement.anInt1020 + "B/s Out:" + Static449.anInt7316 + "B/s", y, -256, x);
 			y += 15;
@@ -65,9 +73,9 @@ public final class DebugOverlay {
 			int loaded = 0;
 			int ready = 0;
 			for (int i = 0; i < 30; i++) {
-				total += Class16_Sub4_Sub2.aClass143_Sub1Array1[i].method3517();
-				loaded += Class16_Sub4_Sub2.aClass143_Sub1Array1[i].method3527();
-				ready += Class16_Sub4_Sub2.aClass143_Sub1Array1[i].method3521();
+				total += Class16_Sub4_Sub2.aClass143_Sub1Array1[i].groupCount();
+				loaded += Class16_Sub4_Sub2.aClass143_Sub1Array1[i].cachedGroupCount();
+				ready += Class16_Sub4_Sub2.aClass143_Sub1Array1[i].verificationProgress();
 			}
 			int percent = ready * 100 / total;
 			int hundredths = loaded * 10000 / total;

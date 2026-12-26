@@ -1,10 +1,8 @@
 package com.jagex.game.runetek5.client.features;
 
 import com.jagex.game.runetek5.client.animation.Tweening;
-import com.jagex.game.runetek5.client.cursor.CursorSettings;
 import com.jagex.game.runetek5.client.cycle.FrameRateLimit;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
-import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 
 /** Local feature commands called after the client checks console access. */
 public final class FeatureCommands {
@@ -14,6 +12,10 @@ public final class FeatureCommands {
 
 	/** Returns a console message, or null to continue through the original dispatcher. */
 	public static String execute(String command) {
+		return ClientFeatures.executeCommand(command);
+	}
+
+	static String overlay(String command) {
 		if (command.equalsIgnoreCase("fpson")) {
 			return setFpsVisible(true);
 		}
@@ -21,22 +23,21 @@ public final class FeatureCommands {
 			return setFpsVisible(false);
 		}
 		if (command.equalsIgnoreCase("displayfps")) {
-			return setFpsVisible(!MusicPatch.aBoolean507);
+			return setFpsVisible(!DebugOverlay.isFpsVisible());
 		}
-		if (command.equalsIgnoreCase("cursor")) {
-			return setCursor(!CursorSettings.isEnabled());
-		}
-		if (command.equalsIgnoreCase("cursoron")) {
-			return setCursor(true);
-		}
-		if (command.equalsIgnoreCase("cursoroff")) {
-			return setCursor(false);
-		}
+		return null;
+	}
+
+	static String tween(String command) {
 		if (command.equalsIgnoreCase("tween")) {
 			boolean enabled = Tweening.toggle();
 			Tweening.save();
 			return enabled ? "Forced tweening ENABLED!" : "Forced tweening disabled.";
 		}
+		return null;
+	}
+
+	static String frameLimit(String command) {
 		if (command.startsWith("maxfps")) {
 			if (command.length() > 6) {
 				FrameRateLimit.setConfiguredFps(ParticleProducerType.method3113(command.substring(6).trim()));
@@ -47,13 +48,7 @@ public final class FeatureCommands {
 	}
 
 	private static String setFpsVisible(boolean visible) {
-		MusicPatch.aBoolean507 = visible;
+		DebugOverlay.setFpsVisible(visible);
 		return visible ? "fps debug enabled" : "fps debug disabled";
-	}
-
-	private static String setCursor(boolean enabled) {
-		CursorSettings.setEnabled(enabled);
-		CursorSettings.save();
-		return enabled ? "custom cursors enabled" : "custom cursors disabled";
 	}
 }

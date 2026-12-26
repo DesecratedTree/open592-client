@@ -9,7 +9,7 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
 import com.jagex.game.runetek5.deob.Class145_Sub2;
 
-import com.jagex.game.runetek5.SpriteSM;
+import com.jagex.game.runetek5.graphics.sprite.SpriteSM;
 @OriginalClass("client!nn")
 public final class TransparentSpriteSM extends SpriteSM {
 

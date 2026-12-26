@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.js5.request.local;
+import com.jagex.game.runetek5.graphics.shader.Class210;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -14,9 +15,8 @@ import com.jagex.game.runetek5.sign.SignedResource;
 
 import com.jagex.game.runetek5.deob.Class208;
 import com.jagex.game.runetek5.deob.Static340;
-import com.jagex.game.runetek5.js5.request.local.*;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.deob.Class50;
 import com.jagex.game.runetek5.cache.node.StringNode;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
@@ -28,7 +28,6 @@ import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
-import com.jagex.game.runetek5.deob.Class210;
 @OriginalClass("client!vl")
 public final class LocalRequester implements Runnable {
 

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.js5.request;
+import com.jagex.game.runetek5.client.scene.SceneTileEntities;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,24 +10,18 @@ import com.jagex.game.runetek5.js5.Js5MasterIndex;
 
 import java.io.IOException;
 import java.net.Socket;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.core.io.BufferedSocket;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
 import com.jagex.game.runetek5.deob.Class65;
-import com.jagex.game.runetek5.deob.Class7;
 import com.jagex.game.runetek5.deob.Static133;
 import com.jagex.game.runetek5.entity.PathingEntity;
-import com.jagex.game.runetek5.js5.request.*;
 import com.jagex.game.runetek5.client.GameShell;
 import com.jagex.game.runetek5.deob.Class145_Sub1;
 import com.jagex.game.runetek5.deob.Class196;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.deob.Class189;
-import com.jagex.game.runetek5.deob.Class70;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.cache.node.StringNode;
@@ -146,30 +141,6 @@ public abstract class FileWorker {
 	}
 @OriginalMember(owner = "client!oi", name = "a", descriptor = "(IIBI)Lclient!r;")
 	public static PathingEntity method3513(@OriginalArg(0) int arg0, @OriginalArg(1) int arg1, @OriginalArg(3) int arg2) {
-		@Pc(11) Class164 local11 = Class70.aClass164ArrayArrayArray5[arg2][arg1][arg0];
-		if (local11 == null) {
-			return null;
-		}
-		@Pc(17) PathingEntity local17 = null;
-		@Pc(24) int local24 = -1;
-		for (@Pc(27) Class7 local27 = local11.aClass7_3; local27 != null; local27 = local27.aClass7_1) {
-			@Pc(31) Class16_Sub1 local31 = local27.aClass16_Sub1_1;
-			if (local31 instanceof PathingEntity) {
-				@Pc(37) PathingEntity local37 = (PathingEntity) local31;
-				@Pc(47) int local47 = (local37.getSize() - 1) * 64 + 60;
-				@Pc(54) int local54 = local37.anInt6893 - local47 >> 7;
-				@Pc(62) int local62 = local37.anInt6892 - local47 >> 7;
-				@Pc(69) int local69 = local47 + local37.anInt6893 >> 7;
-				@Pc(76) int local76 = local37.anInt6892 + local47 >> 7;
-				if (local54 <= arg1 && local62 <= arg0 && arg1 <= local69 && arg0 <= local76) {
-					@Pc(110) int local110 = (local76 + 1 - arg0) * (-arg1 + 1 + local69);
-					if (local110 > local24) {
-						local17 = local37;
-						local24 = local110;
-					}
-				}
-			}
-		}
-		return local17;
+		return SceneTileEntities.overheadOwner(arg1, arg0, arg2);
 	}
 }

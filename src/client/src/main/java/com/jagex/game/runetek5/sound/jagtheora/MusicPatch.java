@@ -1,4 +1,10 @@
 package com.jagex.game.runetek5.sound.jagtheora;
+import com.jagex.game.runetek5.client.menu.MenuBuilder;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
+import com.jagex.game.runetek5.graphics.texture.Class6;
+import com.jagex.game.runetek5.graphics.shader.Class210;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -15,7 +21,6 @@ import java.util.Random;
 import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Class133;
-import com.jagex.game.runetek5.deob.Class267;
 import com.jagex.game.runetek5.deob.Class38;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static380;
@@ -25,33 +30,27 @@ import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import com.jagex.game.runetek5.sound.jagtheora.*;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.config.material.MaterialType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.graphics.texture.water.BillowNoiseGenerator;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 import com.jagex.game.runetek5.graphics.texture.sampler.GlRectangleTexture;
-import com.jagex.game.runetek5.deob.MouseManager;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
-import com.jagex.game.runetek5.deob.Class210;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.entity.DynamicWall;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTexture;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageType;
 import com.jagex.game.runetek5.config.quickchat.QuickChatCategoryType;
 @OriginalClass("client!qh")
@@ -550,7 +549,7 @@ public final class MusicPatch extends Country {
 			if (!arg0) {
 				@Pc(84) String[] local84 = local16.actions;
 				if (MaterialType.aBoolean646) {
-					local84 = MouseManager.method2247(local84);
+					local84 = MenuBuilder.numberedActions(local84);
 				}
 				@Pc(94) int local94;
 				if (local84 != null) {

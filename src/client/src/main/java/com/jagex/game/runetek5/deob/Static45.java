@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.cursor.CursorController;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.client.camera.Class3_Sub4;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -6,27 +9,20 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.config.enumtype.EnumType;
-import com.jagex.game.runetek5.graphics.texture.water.BillowNoiseGenerator;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
-import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.entity.ParticleEmitter;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.cache.node.PingRequest;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.graphics.gl.GlShadowMap;
-import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.graphics.light.LightGL;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class145_Sub1;
-import com.jagex.game.runetek5.deob.Class15;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.graphics.model.Mesh;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.Class14;
-import com.jagex.game.runetek5.deob.Class3_Sub4;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.client.runelite.OverlayCompositor;
 public final class Static45 {
 
 	@OriginalMember(owner = "client!cb", name = "b", descriptor = "Lclient!bg;")
@@ -59,17 +55,13 @@ public final class Static45 {
 		if (EnumType.anInt5766 != -1) {
 			SeqType.p12FullIndex = 0;
 			Class145_Sub1.method5615();
+			// AFTER_INTERFACE: this interface is complete, so the overlays pinned to
+			// it belong on top of it and under the rest of the frame.
+			OverlayCompositor.composeInterface(MonoStereoData.aClass19_16, EnumType.anInt5766);
 		}
 		MonoStereoData.aClass19_16.e();
 		Class4_Sub6_Sub31.method4696(MonoStereoData.aClass19_16);
-		@Pc(94) int local94 = BillowNoiseGenerator.method4409();
-		if (local94 == -1) {
-			local94 = HashTable.anInt3147;
-		}
-		if (local94 == -1) {
-			local94 = Class30.anInt770;
-		}
-		Static368.method4938(local94);
+		CursorController.update();
 		Static258.method3728(Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892, LightGL.npcCount, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893, Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82);
 		LightGL.npcCount = 0;
 	}

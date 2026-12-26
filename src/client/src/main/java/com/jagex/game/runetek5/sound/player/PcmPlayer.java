@@ -1,5 +1,8 @@
 package com.jagex.game.runetek5.sound.player;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.vardomain.PersistedVariables;
 import java.awt.Component;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,7 +11,6 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.cache.node.impl.AudioNode;
-import com.jagex.game.runetek5.deob.Static459;
 import com.jagex.game.runetek5.sound.jagtheora.PcmStream;
 
 import java.io.IOException;
@@ -24,9 +26,7 @@ import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.JavaThreadResource;
-import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.GameCanvas;
 @OriginalClass("client!ln")
 public class PcmPlayer {
 
@@ -52,7 +52,7 @@ public class PcmPlayer {
 	private boolean aBoolean226 = false;
 
 	@OriginalMember(owner = "client!ln", name = "h", descriptor = "J")
-	private long aLong78 = Class168.method3962();
+	private long aLong78 = Class168.now();
 
 	@OriginalMember(owner = "client!ln", name = "w", descriptor = "I")
 	private int anInt2442 = 0;
@@ -99,7 +99,7 @@ public class PcmPlayer {
 			this.open();
 		} catch (@Pc(10) Exception local10) {
 			this.close();
-			this.aLong80 = Class168.method3962() + 2000L;
+			this.aLong80 = Class168.now() + 2000L;
 		}
 	}
 
@@ -121,7 +121,7 @@ public class PcmPlayer {
 		if (this.aBoolean226) {
 			return;
 		}
-		@Pc(14) long local14 = Class168.method3962();
+		@Pc(14) long local14 = Class168.now();
 		try {
 			if (local14 > this.aLong78 + 500000L) {
 				this.aLong78 = local14 - 500000L;
@@ -342,7 +342,7 @@ public class PcmPlayer {
 		if (this.currentPcmStream != null) {
 			this.currentPcmStream.fill(samples, 0, 256);
 		}
-		this.aLong78 = Class168.method3962();
+		this.aLong78 = Class168.now();
 	}
 
 	@OriginalMember(owner = "client!ln", name = "c", descriptor = "(B)V")
@@ -374,7 +374,7 @@ public class PcmPlayer {
 						throw new IOException("EOF");
 					}
 				}
-				GameCanvas.method4864(new Packet(local38));
+				PersistedVariables.read(new Packet(local38));
 			}
 		} catch (@Pc(82) Exception local82) {
 		}

@@ -1,18 +1,19 @@
 package com.jagex.game.runetek5.client.console;
 
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
+
 import com.jagex.game.runetek5.cache.compression.GzipDecompressor;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.deob.Class190;
 import com.jagex.game.runetek5.deob.Class244;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.deob.FluType;
-import com.jagex.game.runetek5.deob.GameCanvas;
-import com.jagex.game.runetek5.deob.Static271;
+import com.jagex.game.runetek5.client.window.GameCanvas;
 import com.jagex.game.runetek5.deob.Static277;
 import com.jagex.game.runetek5.deob.Static441;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
@@ -97,15 +98,15 @@ final class DiagnosticCommands {
 			return true;
 		}
 		if (command.startsWith("csprofileclear")) {
-			Static271.profileClear();
+			ClientScriptEngine.profileClear();
 			return true;
 		}
 		if (command.startsWith("csprofileoutputc")) {
-			Static271.profileOutput();
+			ClientScriptEngine.profileOutput();
 			return true;
 		}
 		if (command.startsWith("csprofileoutputt")) {
-			Static271.profileOutput();
+			ClientScriptEngine.profileOutput();
 			return true;
 		}
 		if (command.startsWith("texsize")) {

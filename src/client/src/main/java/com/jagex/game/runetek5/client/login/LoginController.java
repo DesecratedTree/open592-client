@@ -1,15 +1,15 @@
 package com.jagex.game.runetek5.client.login;
 
+import com.jagex.game.runetek5.core.time.Class168;
 import com.jagex.game.runetek5.cache.node.StringNode;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.config.material.texture.TextureOpKaleidoscope;
-import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.deob.Class190;
 import com.jagex.game.runetek5.deob.Class223;
 import com.jagex.game.runetek5.deob.Class229;
 import com.jagex.game.runetek5.deob.Class30;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub37;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub37;
 import com.jagex.game.runetek5.deob.FloType;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static281;
@@ -32,7 +32,7 @@ public final class LoginController {
 			Class30.method744();
 		}
 		Class223.method4999();
-		if (TextureOpKaleidoscope.aBoolean256 && Class168.method3962() - 60000L > FloType.aLong119) {
+		if (TextureOpKaleidoscope.aBoolean256 && Class168.now() - 60000L > FloType.aLong119) {
 			Class190.method4216();
 		}
 		Class229.method5090();

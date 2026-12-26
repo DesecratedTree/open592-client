@@ -15,7 +15,7 @@ import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
 
-import com.jagex.game.runetek5.deob.Class28;
+import com.jagex.game.runetek5.scene.Class28;
 @OriginalClass("client!fm")
 public final class GlFont extends AbstractFontRenderer {
 

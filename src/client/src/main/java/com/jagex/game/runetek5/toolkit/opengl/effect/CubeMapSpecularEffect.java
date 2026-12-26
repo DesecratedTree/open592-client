@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.toolkit.opengl.effect;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -11,13 +13,10 @@ import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
 import com.jagex.game.runetek5.deob.Class83;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static411;
 import com.jagex.game.runetek5.deob.Static441;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.toolkit.opengl.effect.*;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.deob.Class183;
@@ -25,7 +24,7 @@ import com.jagex.game.runetek5.deob.Class244;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMandelbrot;
 import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 @OriginalClass("client!ib")
 public final class CubeMapSpecularEffect {
 

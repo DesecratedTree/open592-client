@@ -1,5 +1,19 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5_Sub1;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub1;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
+
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;

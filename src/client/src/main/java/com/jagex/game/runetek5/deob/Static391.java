@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -9,17 +11,12 @@ import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class189;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
-import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.StackFrame;
 import com.jagex.game.runetek5.config.enumtype.EnumType;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.cache.node.impl.SpriteRenderNode;
-import com.jagex.game.runetek5.deob.Class50_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 public final class Static391 {
 
 	@OriginalMember(owner = "client!tr", name = "f", descriptor = "Lclient!fs;")

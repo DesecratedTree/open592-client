@@ -17,8 +17,8 @@ import com.jagex.game.runetek5.sign.SignedResource;
 
 import com.jagex.game.runetek5.deob.Static283;
 import com.jagex.game.runetek5.core.io.*;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
 import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapElement;
@@ -26,7 +26,7 @@ import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
 import com.jagex.game.runetek5.deob.Class149;
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 @OriginalClass("client!al")

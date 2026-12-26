@@ -17,7 +17,6 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
 import com.jagex.game.runetek5.config.quickchat.*;
-import com.jagex.game.runetek5.deob.Class10;
 import com.jagex.game.runetek5.config.cursor.CursorType;
 @OriginalClass("client!au")
 public final class QuickchatMessageType extends CacheableNode {
@@ -53,7 +52,7 @@ public final class QuickchatMessageType extends CacheableNode {
 
 	@OriginalMember(owner = "client!au", name = "b", descriptor = "(II)Lclient!ho;")
 	public QuickChatValueType method226(@OriginalArg(0) int arg0) {
-		return this.valueTypes == null || arg0 < 0 || this.valueTypes.length < arg0 ? null : Class10.method128(this.valueTypes[arg0]);
+		return this.valueTypes == null || arg0 < 0 || this.valueTypes.length < arg0 ? null : QuickChatValues.find(this.valueTypes[arg0]);
 	}
 
 	@OriginalMember(owner = "client!au", name = "a", descriptor = "(IZI)I")
@@ -128,7 +127,7 @@ public final class QuickchatMessageType extends CacheableNode {
 		if (this.valueTypes != null) {
 			for (@Pc(22) int local22 = 0; local22 < this.valueTypes.length; local22++) {
 				local17.append(this.message[local22]);
-				local17.append(this.quickchatMessageTypelist.method2255(this.method226(local22), this.configs[local22], arg0.method2492(Class10.method128(this.valueTypes[local22]).anInt3058)));
+				local17.append(this.quickchatMessageTypelist.method2255(this.method226(local22), this.configs[local22], arg0.method2492(QuickChatValues.find(this.valueTypes[local22]).anInt3058)));
 			}
 		}
 		local17.append(this.message[this.message.length - 1]);
@@ -157,7 +156,7 @@ public final class QuickchatMessageType extends CacheableNode {
 			this.valueTypes = new int[local22];
 			for (local28 = 0; local28 < local22; local28++) {
 				@Pc(67) int local67 = arg0.method2536();
-				@Pc(71) QuickChatValueType local71 = Class10.method128(local67);
+				@Pc(71) QuickChatValueType local71 = QuickChatValues.find(local67);
 				if (local71 != null) {
 					this.valueTypes[local28] = local67;
 					this.configs[local28] = new int[local71.anInt3057];

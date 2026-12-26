@@ -5,7 +5,6 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -18,8 +17,8 @@ import com.jagex.game.runetek5.graphics.model.particle.Particle;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.deob.Class27_Sub1;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub1;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;

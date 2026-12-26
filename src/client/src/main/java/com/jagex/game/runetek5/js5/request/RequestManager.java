@@ -19,8 +19,8 @@ import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static47;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.js5.request.*;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.deob.Class60;
 import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
@@ -83,12 +83,12 @@ public final class RequestManager {
 		}
 		for (@Pc(15) int local15 = 0; local15 < this.aClass143_Sub1Array2.length; local15++) {
 			if (this.aClass143_Sub1Array2[local15] != null) {
-				this.aClass143_Sub1Array2[local15].method3522();
+				this.aClass143_Sub1Array2[local15].processPrefetchEntries();
 			}
 		}
 		for (@Pc(40) int local40 = 0; local40 < this.aClass143_Sub1Array2.length; local40++) {
 			if (this.aClass143_Sub1Array2[local40] != null) {
-				this.aClass143_Sub1Array2[local40].method3520();
+				this.aClass143_Sub1Array2[local40].processBackgroundRequests();
 			}
 		}
 	}
@@ -171,7 +171,7 @@ public final class RequestManager {
 		}
 		Class16_Sub4_Sub2.aClass143_Sub1Array1[arg1] = Class64_Sub1.aClass159_1.method3817(Class136.aClass222_2, local5, arg1);
 		if (arg2) {
-			Class16_Sub4_Sub2.aClass143_Sub1Array1[arg1].method3526();
+			Class16_Sub4_Sub2.aClass143_Sub1Array1[arg1].prefetchAll();
 		}
 		return new Js5ResourceProvider(Class16_Sub4_Sub2.aClass143_Sub1Array1[arg1], arg0, 1);
 	}

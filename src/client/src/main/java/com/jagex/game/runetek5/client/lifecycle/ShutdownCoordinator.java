@@ -1,10 +1,11 @@
 package com.jagex.game.runetek5.client.lifecycle;
 
+import com.jagex.game.runetek5.client.frame.CanvasLayout;
+import com.jagex.game.runetek5.client.input.CanvasInput;
+import com.jagex.game.runetek5.core.time.Class168;
 import com.jagex.game.runetek5.client.GameShell;
 import com.jagex.game.runetek5.client.features.ClientFeatures;
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
@@ -29,13 +30,13 @@ public final class ShutdownCoordinator {
 
 	public static void stop(GameShell shell) {
 		if (active(shell)) {
-			Static173.aLong118 = Class168.method3962() + STOP_DELAY_MS;
+			Static173.aLong118 = Class168.now() + STOP_DELAY_MS;
 		}
 	}
 
 	public static void destroy(GameShell shell, Runnable shutdown) {
 		if (active(shell)) {
-			Static173.aLong118 = Class168.method3962();
+			Static173.aLong118 = Class168.now();
 			Class259.method5503(DESTROY_WAIT_MS);
 			Class99_Sub1.aClass66_5 = null;
 			shutdown.run();
@@ -54,10 +55,10 @@ public final class ShutdownCoordinator {
 	}
 
 	public static void shutdown(GameShell shell, boolean clean, Runnable releaseGame, Runnable quitNative, Runnable finish) {
-		ClientFeatures.savePreferences();
 		if (!begin(shell)) {
 			return;
 		}
+		ClientFeatures.savePreferences();
 		if (Class126.aClass66_4.anApplet1 != null) {
 			Class126.aClass66_4.anApplet1.destroy();
 		}
@@ -65,6 +66,8 @@ public final class ShutdownCoordinator {
 			releaseGame.run();
 		} catch (Exception ignored) {
 			// Continue releasing native and AWT resources.
+		} finally {
+			CanvasInput.shutdown();
 		}
 		quitNative.run();
 		awaitUnload();
@@ -89,12 +92,10 @@ public final class ShutdownCoordinator {
 	}
 
 	private static void detachCanvas(GameShell shell) {
-		if (Class164.aCanvas5 != null) {
-			try {
-				Class164.aCanvas5.removeFocusListener(shell);
-				Class164.aCanvas5.getParent().remove(Class164.aCanvas5);
-			} catch (@Pc(75) Exception ignored) {
-			}
+		try {
+			CanvasLayout.detach(shell);
+		} catch (@Pc(75) Exception ignored) {
+			// Finish releasing SignLink even when the host already removed the canvas.
 		}
 	}
 

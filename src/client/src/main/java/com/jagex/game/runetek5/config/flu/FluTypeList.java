@@ -13,12 +13,12 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.deob.Static231;
 
 import com.jagex.game.runetek5.config.flu.*;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 @OriginalClass("client!qd")
 public final class FluTypeList {
 
@@ -59,7 +59,7 @@ public final class FluTypeList {
 		@Pc(33) byte[] local33 = this.underlayResource.method2104(arg0, 1);
 		local16 = new FluType();
 		if (local33 != null) {
-			local16.method4960(new Packet(local33));
+			local16.decode(new Packet(local33));
 		}
 		@Pc(55) LRUCache local55 = this.aClass68_35;
 		synchronized (this.aClass68_35) {

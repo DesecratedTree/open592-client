@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.config.midi;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
+
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -15,14 +18,11 @@ import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Static211;
-import com.jagex.game.runetek5.deob.Static271;
-import com.jagex.game.runetek5.config.midi.*;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.deob.TileLighting;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.ChatFilter;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class243;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.Class243;
 import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.StackFrame;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
@@ -30,8 +30,7 @@ import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
 import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
-import com.jagex.game.runetek5.config.midi.SoundEffect;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 @OriginalClass("client!oj")
 public final class SoundBankCache {
 
@@ -174,7 +173,7 @@ public final class SoundBankCache {
 			@Pc(13) HookRequest local13 = new HookRequest();
 			local13.source = arg2;
 			local13.params = arg2.anObjectArray21;
-			Static271.executeHookInner(local13);
+			ClientScriptEngine.executeHook(local13);
 		}
 		Class243.anInt6726 = arg2.anInt6809;
 		OpenGl2DTexture.anInt5460 = arg0;

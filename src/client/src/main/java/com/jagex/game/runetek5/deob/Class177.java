@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,23 +9,18 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.buffer.ElementsBufferGL;
 
 import java.io.IOException;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.toolkit.opengl.EffectManagerGL;
 import com.jagex.game.runetek5.js5.NamedFileReference;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
-import com.jagex.game.runetek5.deob.DequeIterator;
-import com.jagex.game.runetek5.deob.Class105;
 @OriginalClass("client!pc")
 public final class Class177 {
 

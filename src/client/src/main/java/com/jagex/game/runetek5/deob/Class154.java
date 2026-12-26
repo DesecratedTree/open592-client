@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.network.packet.NpcUpdates;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,31 +10,18 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.entity.ComparableGraphNode;
 import com.jagex.game.runetek5.preference.Preference;
 
-import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.compression.GzipDecompressor;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.config.material.texture.MonochromeImageCache;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
-import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class196;
 import com.jagex.game.runetek5.OpenGLArbTextureCubeMapGenerator;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
-import com.jagex.game.runetek5.deob.Class9;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub37;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
-import com.jagex.game.runetek5.deob.Class10;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.config.loctype.LocTypeList;
-import com.jagex.game.runetek5.deob.TileMessage;
-import com.jagex.game.runetek5.deob.Class14;
-import com.jagex.game.runetek5.deob.Class215;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.config.idktype.IDKTypeList;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.buffer.Packet;
 @OriginalClass("client!mt")
 public final class Class154 implements ComparableGraphNode {
@@ -129,71 +117,7 @@ public final class Class154 implements ComparableGraphNode {
 	}
 @OriginalMember(owner = "client!mt", name = "a", descriptor = "(ZB)V")
 	public static void method3689(@OriginalArg(0) boolean arg0) {
-		while (true) {
-			if (Class14.aClass4_Sub12_Sub1_3.method1137(PointEntity.anInt4075) >= 15) {
-				@Pc(22) int local22 = Class14.aClass4_Sub12_Sub1_3.method1143(15);
-				if (local22 != 32767) {
-					@Pc(27) boolean local27 = false;
-					if (Class93.aClass16_Sub1_Sub5_Sub2Array1[local22] == null) {
-						Class93.aClass16_Sub1_Sub5_Sub2Array1[local22] = new NPCEntity();
-						Class93.aClass16_Sub1_Sub5_Sub2Array1[local22].anInt6037 = local22;
-						local27 = true;
-					}
-					@Pc(48) NPCEntity local48 = Class93.aClass16_Sub1_Sub5_Sub2Array1[local22];
-					TextureOpBoxBlur.anIntArray412[Class10.anInt163++] = local22;
-					local48.anInt6015 = Shadow.anInt5323;
-					if (local48.npcType != null && local48.npcType.method5578()) {
-						Class4_Sub6_Sub37.method5429(local48);
-					}
-					@Pc(75) int local75 = Class14.aClass4_Sub12_Sub1_3.method1143(1);
-					@Pc(80) int local80 = Class14.aClass4_Sub12_Sub1_3.method1143(2);
-					@Pc(85) int local85 = Class14.aClass4_Sub12_Sub1_3.method1143(1);
-					if (local85 == 1) {
-						LocTypeList.mapElementLocIds[ObjStackEntity.anInt759++] = local22;
-					}
-					@Pc(105) int local105;
-					if (arg0) {
-						local105 = Class14.aClass4_Sub12_Sub1_3.method1143(8);
-						if (local105 > 127) {
-							local105 -= 256;
-						}
-					} else {
-						local105 = Class14.aClass4_Sub12_Sub1_3.method1143(5);
-						if (local105 > 15) {
-							local105 -= 32;
-						}
-					}
-					@Pc(131) int local131;
-					if (arg0) {
-						local131 = Class14.aClass4_Sub12_Sub1_3.method1143(8);
-						if (local131 > 127) {
-							local131 -= 256;
-						}
-					} else {
-						local131 = Class14.aClass4_Sub12_Sub1_3.method1143(5);
-						if (local131 > 15) {
-							local131 -= 32;
-						}
-					}
-					@Pc(161) int local161 = Class14.aClass4_Sub12_Sub1_3.method1143(3) + 4 << 11 & 0x391E;
-					local48.method4766(Class196.aClass240_1.method5229(Class14.aClass4_Sub12_Sub1_3.method1143(14)));
-					local48.setSize(local48.npcType.anInt7201);
-					local48.anInt6080 = local48.npcType.anInt7221 << 3;
-					if (local48.anInt6080 == 0) {
-						local48.method4745(0);
-					} else if (local27) {
-						local48.method4745(local161);
-					}
-					local48.clearPath(local80, local131 + Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseX[0], local48.getSize(), local75 == 1, local105 + Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseY[0]);
-					if (local48.npcType.method5578()) {
-						MonochromeImageCache.method2264(local48.movementBaseX[0], local48, null, local48.movementBaseY[0], 0, local48.aByte82, null);
-					}
-					continue;
-				}
-			}
-			Class14.aClass4_Sub12_Sub1_3.method1135();
-			return;
-		}
+		NpcUpdates.readAdditions(Class14.aClass4_Sub12_Sub1_3, PointEntity.anInt4075, arg0);
 	}
 @OriginalMember(owner = "client!mt", name = "a", descriptor = "(BLjava/lang/String;C)I")
 	public static int method3690(@OriginalArg(1) String arg0, @OriginalArg(2) char arg1) {

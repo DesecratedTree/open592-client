@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.client.camera.Class3_Sub4;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -14,15 +15,12 @@ import com.jagex.game.runetek5.deob.s;
 import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.toolkit.opengl.effect.UnlitEffect;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.cache.FileOnDisk;
-import com.jagex.game.runetek5.deob.Class3_Sub4;
 import com.jagex.game.runetek5.deob.Static148;
-import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 import com.jagex.game.runetek5.deob.Class186;

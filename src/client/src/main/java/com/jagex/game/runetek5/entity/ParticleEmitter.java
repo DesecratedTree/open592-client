@@ -17,7 +17,7 @@ import com.jagex.game.runetek5.entity.*;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.graphics.texture.sampler.GlRectangleTexture;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.config.particle.ParticleType;

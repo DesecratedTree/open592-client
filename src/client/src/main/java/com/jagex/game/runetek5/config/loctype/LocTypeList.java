@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.loctype;
+import com.jagex.game.runetek5.graphics.shader.Class210;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -22,7 +23,6 @@ import com.jagex.game.runetek5.deob.p;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import com.jagex.game.runetek5.config.loctype.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.scene.ground.GlGround;
@@ -31,24 +31,23 @@ import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.deob.Resampler;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
-import com.jagex.game.runetek5.deob.Class210;
 import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.graphics.Toolkit;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.deob.Class21;
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.EnvironmentContext;
 import com.jagex.game.runetek5.JavaThreadResource;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 @OriginalClass("client!wf")
 public final class LocTypeList {
 
@@ -227,8 +226,6 @@ public final class LocTypeList {
 	public static boolean[][] aBooleanArrayArray6;
 @OriginalMember(owner = "client!wf", name = "p", descriptor = "Lclient!ib;")
 	public static CubeMapSpecularEffect aClass102_40 = new CubeMapSpecularEffect(64);
-@OriginalMember(owner = "client!wf", name = "q", descriptor = "[I")
-	public static final int[] mapElementLocIds = new int[250];
 @OriginalMember(owner = "client!wf", name = "t", descriptor = "[[I")
 	public static final int[][] anIntArrayArray61 = new int[][] { { 0, 2, 4, 6 }, { 6, 0, 2, 4 }, { 6, 0, 2 }, { 2, 6, 0 }, { 0, 2, 6 }, { 6, 0, 2 }, { 5, 6, 0, 1, 2, 4 }, { 7, 2, 4, 4 }, { 2, 4, 4, 7 }, { 6, 6, 4, 0, 2, 2 }, { 0, 2, 2, 6, 6, 4 }, { 0, 2, 2, 4, 6, 6 }, { 0, 2, 4, 6 } };
 @OriginalMember(owner = "client!wf", name = "a", descriptor = "(IZI)V")
@@ -280,11 +277,9 @@ public final class LocTypeList {
 		} else if (MonoStereoData.aClass19_16 instanceof JavaToolkit) {
 			// The software rasteriser is built to split tiles and planes across
 			// the threaded queue in Class62, but stock leaves the worker count
-			// at one, so the CPU renderer always paints on a single thread.
-			// RenderCores raises that to a machine-sized default and honours a
-			// saved or console-picked count. The image is identical either way:
-			// workers only decide who draws a given tile.
-			RenderCores.load();
+			// at one. More workers share the colour/depth buffers and can race
+			// overlapping triangles, which shows as flicker/z-fighting, so
+			// RenderCores defaults to one and treats mc2..mc4 as a session opt-in.
 			TextureType.anInt4043 = RenderCores.get();
 		}
 		MonoStereoData.aClass19_16.allocateThreads(TextureType.anInt4043);

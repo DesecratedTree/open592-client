@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.client.cycle;
 
+import com.jagex.game.runetek5.core.time.Class168;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -8,7 +9,6 @@ import com.jagex.game.runetek5.deob.Class36;
 
 
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class168;
 @OriginalClass("client!ef")
 public final class DefaultTickScheduler extends Class36 {
 
@@ -38,7 +38,7 @@ public final class DefaultTickScheduler extends Class36 {
 
 	@OriginalMember(owner = "client!ef", name = "d", descriptor = "(B)J")
 	private long method1557() {
-		@Pc(4) long local4 = Class168.method3962() * 1000000L;
+		@Pc(4) long local4 = Class168.now() * 1000000L;
 		@Pc(10) long local10 = local4 - this.aLong64;
 		this.aLong64 = local4;
 		if (local10 > -5000000000L && local10 < 5000000000L) {

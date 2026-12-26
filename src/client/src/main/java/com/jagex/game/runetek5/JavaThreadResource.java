@@ -1,39 +1,19 @@
 package com.jagex.game.runetek5;
 
+import com.jagex.game.runetek5.config.quickchat.QuickChatValues;
+import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.scene.ground.Class31_Sub2;
+import com.jagex.game.runetek5.deob.Class4_Sub19;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
+import com.jagex.game.runetek5.deob.QuickChatValueType;
+import com.jagex.game.runetek5.deob.Static441;
+import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
-
-import com.jagex.game.runetek5.deob.Class31_Sub2;
-import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
-
-import org.openrs2.deob.annotation.OriginalMember;
-
-
-import com.jagex.game.runetek5.deob.QuickChatValueType;
-import com.jagex.game.runetek5.deob.Static340;
-import com.jagex.game.runetek5.deob.Static441;
-import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.JavaModel;
-import com.jagex.game.runetek5.deob.Class267;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
-import com.jagex.game.runetek5.deob.Class223;
-import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
-import com.jagex.game.runetek5.toolkit.opengl.buffer.GlElementsArrayBuffer;
-import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
-import com.jagex.game.runetek5.deob.GlVboElementsArrayBuffer;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
-import com.jagex.game.runetek5.tools.Isaac;
-import com.jagex.game.runetek5.deob.Class4_Sub19;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
-import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
-import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpConstant;
 @OriginalClass("client!cv")
 public final class JavaThreadResource {
 
@@ -234,7 +214,7 @@ public final class JavaThreadResource {
 	public static int mapBuildLevel = -1;
 @OriginalMember(owner = "client!cv", name = "a", descriptor = "(I)[Lclient!ho;")
 	public static QuickChatValueType[] method995() {
-		return new QuickChatValueType[] { GlElementsArrayBuffer.aClass98_13, Class267.aClass98_18, BreakingWaterEffect.aClass98_4, PlayerVarDomain.aClass98_7, TextureCombinerOp.aClass98_11, SpriteDrawQueue.OPPLAYER8, Isaac.aClass98_5, Class4_Sub6_Sub15.aClass98_8, Static340.aClass98_15, ObjStackEntity.aClass98_3, Class223.aClass98_17, Class4_Sub6_Sub26.aClass98_12, Js5GroupLoader.aClass98_14, TextureOpConstant.aClass98_10 };
+		return QuickChatValues.all();
 	}
 @OriginalMember(owner = "client!cv", name = "b", descriptor = "(I)V")
 	public static void method997() {

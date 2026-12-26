@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.config.particle;
+import com.jagex.game.runetek5.client.scene.SceneLighting;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,50 +10,36 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.Packet;
 
-import com.jagex.game.runetek5.cache.node.PointLight;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
-import com.jagex.game.runetek5.deob.Class191;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static105;
-import com.jagex.game.runetek5.deob.Static231;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static271;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
-import com.jagex.game.runetek5.config.particle.*;
 import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.deob.Class4_Sub14;
-import com.jagex.game.runetek5.deob.Class26;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.scene.ground.Ground;
-import com.jagex.game.runetek5.config.struct.StructTypeList;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
-import com.jagex.game.runetek5.deob.MouseManager;
 import com.jagex.game.runetek5.deob.Class180;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 import com.jagex.game.runetek5.client.input.keyboard.KeyRecordEntry;
 import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.deob.Class196;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
-import com.jagex.game.runetek5.GpuFaceNormal;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub26;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.js5.request.local.LocalRequester;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
-import com.jagex.game.runetek5.graphics.model.GlModel;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.cache.node.StringNode;
 import com.jagex.game.runetek5.ByteArrayWrapper;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 @OriginalClass("client!jv")
 public final class ParticleProducerType {
 
@@ -456,96 +444,6 @@ public final class ParticleProducerType {
 	}
 @OriginalMember(owner = "client!jv", name = "a", descriptor = "()V")
 	public static void method3118() {
-		for (@Pc(1) int local1 = 0; local1 < Ground.anInt7322; local1++) {
-			if (!MouseManager.aBooleanArray12[local1]) {
-				@Pc(10) Class191 local10 = StructTypeList.aClass191Array1[local1];
-				@Pc(13) PointLight local13 = local10.aClass4_Sub21_2;
-				@Pc(16) int local16 = local10.anInt5570;
-				@Pc(22) int local22 = local13.method3165() - ReflectingTextureEffect.anInt5747;
-				@Pc(30) int local30 = (local22 * 2 >> Static231.anInt4434) + 1;
-				@Pc(32) int local32 = 0;
-				@Pc(37) int[] local37 = new int[local30 * local30];
-				@Pc(45) int local45 = local13.method3160() - local22 >> Static231.anInt4434;
-				@Pc(53) int local53 = local13.method3164() - local22 >> Static231.anInt4434;
-				@Pc(61) int local61 = local13.method3164() + local22 >> Static231.anInt4434;
-				if (local53 < 0) {
-					local32 = -local53;
-					local53 = 0;
-				}
-				if (local61 >= GlModel.anInt3361) {
-					local61 = GlModel.anInt3361 - 1;
-				}
-				for (@Pc(78) int local78 = local53; local78 <= local61; local78++) {
-					@Pc(84) short local84 = local10.aShortArray189[local32];
-					@Pc(88) int local88 = local84 >>> 8;
-					@Pc(94) int local94 = local32 * local30 + local88;
-					@Pc(100) int local100 = local45 + (local84 >>> 8);
-					@Pc(108) int local108 = local100 + (local84 & 0xFF) - 1;
-					if (local100 < 0) {
-						local94 -= local100;
-						local100 = 0;
-					}
-					if (local108 >= GpuFaceNormal.menuOpenWidth) {
-						local108 = GpuFaceNormal.menuOpenWidth - 1;
-					}
-					for (@Pc(125) int local125 = local100; local125 <= local108; local125++) {
-						@Pc(128) byte local128 = 1;
-						@Pc(141) Class16_Sub1 local141 = Class26.method648(local16, local125, local78, Class16_Sub1.class);
-						if (local141 != null && local141.aByte83 != 0) {
-							@Pc(159) boolean local159;
-							@Pc(168) boolean local168;
-							@Pc(182) short local182;
-							@Pc(188) int local188;
-							@Pc(194) int local194;
-							if (local141.aByte83 == 1) {
-								local159 = local125 - 1 >= local100;
-								local168 = local125 + 1 <= local108;
-								if (!local159 && local78 + 1 <= local61) {
-									local182 = local10.aShortArray189[local32 + 1];
-									local188 = local45 + (local182 >>> 8);
-									local194 = local188 + (local182 & 0xFF);
-									local159 = local125 > local188 && local125 < local194;
-								}
-								if (!local168 && local78 - 1 >= local53) {
-									local182 = local10.aShortArray189[local32 - 1];
-									local188 = local45 + (local182 >>> 8);
-									local194 = local188 + (local182 & 0xFF);
-									local168 = local125 > local188 && local125 < local194;
-								}
-								if (local159 && !local168) {
-									local128 = 4;
-								} else if (local168 && !local159) {
-									local128 = 2;
-								}
-							} else {
-								local159 = local125 - 1 >= local100;
-								local168 = local125 + 1 <= local108;
-								if (!local159 && local78 - 1 >= local53) {
-									local182 = local10.aShortArray189[local32 - 1];
-									local188 = local45 + (local182 >>> 8);
-									local194 = local188 + (local182 & 0xFF);
-									local159 = local125 > local188 && local125 < local194;
-								}
-								if (!local168 && local78 + 1 <= local61) {
-									local182 = local10.aShortArray189[local32 + 1];
-									local188 = local45 + (local182 >>> 8);
-									local194 = local188 + (local182 & 0xFF);
-									local168 = local125 > local188 && local125 < local194;
-								}
-								if (local159 && !local168) {
-									local128 = 3;
-								} else if (local168 && !local159) {
-									local128 = 5;
-								}
-							}
-						}
-						local37[local94++] = local128;
-					}
-					local32++;
-				}
-				MouseManager.aBooleanArray12[local1] = true;
-				Class16_Sub1_Sub6.aClass65Array4[local16].method4024(local13, local37);
-			}
-		}
+		SceneLighting.applyPending();
 	}
 }

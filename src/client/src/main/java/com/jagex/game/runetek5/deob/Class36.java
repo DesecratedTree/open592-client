@@ -1,11 +1,12 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -14,13 +15,9 @@ import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.sign.SignLink;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.Class186;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 @OriginalClass("client!kk")
 public abstract class Class36 {
 

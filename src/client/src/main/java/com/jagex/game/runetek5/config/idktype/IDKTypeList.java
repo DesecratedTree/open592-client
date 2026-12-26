@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.config.idktype.*;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 @OriginalClass("client!in")
 public final class IDKTypeList {
 

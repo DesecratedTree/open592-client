@@ -10,15 +10,15 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.deob.Static312;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.deob.Class10;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class83;
 
 import com.jagex.game.runetek5.graphics.font.*;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 @OriginalClass("client!gt")
 public final class FontMetrics {

@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.menu.MenuState;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -10,34 +14,24 @@ import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
-import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.ChatFilter;
 import com.jagex.game.runetek5.preference.Preference;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class27_Sub4;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub4;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.deob.Class95_Sub2;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
-import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationTypeList;
 import com.jagex.game.runetek5.entity.DynamicWall;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
-import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.ParticleList;
-import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTexture;
-import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
 import com.jagex.game.runetek5.graphics.model.particle.EffectiveVertex;
 import com.jagex.game.runetek5.config.rsinterface.Component;
 public final class Static17 {
@@ -59,7 +53,7 @@ public final class Static17 {
 		@Pc(38) String local38;
 		if (AbstractArbBufferGL.aBoolean599 && Skybox.anInt6710 < 2) {
 			local38 = Class230.aString62 + Class14.aClass83_10.method2267(NativeBillboardFace.anInt3423) + Class4_Sub10.aString28 + " ->";
-		} else if (Country.aBoolean692 && Static384.aClass244_1.method5489(81) && Skybox.anInt6710 > 2) {
+		} else if (!MenuState.hasForcedDefault() && MenuState.isShiftClickEnabled() && Static384.aClass244_1.method5489(81) && Skybox.anInt6710 > 2) {
 			local38 = Class4_Sub21_Sub2.method3166((OggOtherStream) Class126.aClass183_28.aClass4_207.aClass4_261.aClass4_261);
 		} else {
 			@Pc(55) OggOtherStream local55 = (OggOtherStream) Class126.aClass183_28.aClass4_207.aClass4_261;

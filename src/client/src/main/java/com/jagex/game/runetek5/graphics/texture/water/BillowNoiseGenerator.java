@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.graphics.texture.water;
+import com.jagex.game.runetek5.client.menu.MenuSelection;
+import com.jagex.game.runetek5.core.datastruct.Static459;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -6,27 +8,12 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class48;
+import com.jagex.game.runetek5.graphics.texture.Class48;
 
 import java.awt.Frame;
 import com.jagex.game.runetek5.deob.Class22;
-import com.jagex.game.runetek5.deob.DequeIterator;
 import com.jagex.game.runetek5.deob.Class83;
-import com.jagex.game.runetek5.deob.Static173;
-import com.jagex.game.runetek5.deob.Static281;
-import com.jagex.game.runetek5.deob.Static384;
-import com.jagex.game.runetek5.deob.Static459;
-import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
-import com.jagex.game.runetek5.graphics.texture.water.*;
-import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.Skybox;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
-import com.jagex.game.runetek5.config.material.MaterialType;
-import com.jagex.game.runetek5.deob.Class177;
-import com.jagex.game.runetek5.Country;
-import com.jagex.game.runetek5.deob.Class111;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
 @OriginalClass("client!qb")
 public class BillowNoiseGenerator extends Class48 {
 
@@ -89,46 +76,7 @@ public class BillowNoiseGenerator extends Class48 {
 	public static int anInt5660 = -1;
 @OriginalMember(owner = "client!qb", name = "e", descriptor = "(I)I")
 	public static int method4409() {
-		if (Static281.aClass247_12 == null) {
-			if (!Class4_Sub6_Sub22.aBoolean411 && Skybox.anInt6710 > 0) {
-				if (Country.aBoolean692 && Static384.aClass244_1.method5489(81) && Skybox.anInt6710 > 2) {
-					return ((OggOtherStream) Class126.aClass183_28.aClass4_207.aClass4_261.aClass4_261).anInt5698;
-				}
-				return ((OggOtherStream) Class126.aClass183_28.aClass4_207.aClass4_261).anInt5698;
-			}
-			@Pc(20) int local20 = MaterialType.aClass80_1.method2234();
-			@Pc(24) int local24 = MaterialType.aClass80_1.getDefaultValue();
-			@Pc(26) int local26 = Class4_Sub37.anInt5424;
-			@Pc(28) int local28 = Class111.anInt3367;
-			@Pc(30) int local30 = Static173.anInt3370;
-			if (local20 > local26 && local30 + local26 > local20) {
-				@Pc(44) int local44 = -1;
-				@Pc(64) int local64;
-				for (@Pc(46) int local46 = 0; local46 < Skybox.anInt6710; local46++) {
-					if (Class177.aBoolean481) {
-						local64 = local28 + (-local46 + (Skybox.anInt6710 - 1)) * 16 + 33;
-						if (local64 - 13 < local24 && local64 + 3 >= local24) {
-							local44 = local46;
-						}
-					} else {
-						local64 = (Skybox.anInt6710 - local46 - 1) * 16 + local28 + 31;
-						if (local24 > local64 - 13 && local24 <= local64 + 3) {
-							local44 = local46;
-						}
-					}
-				}
-				if (local44 != -1) {
-					local64 = 0;
-					@Pc(133) DequeIterator local133 = new DequeIterator(Class126.aClass183_28);
-					for (@Pc(138) OggOtherStream local138 = (OggOtherStream) local133.method1611(); local138 != null; local138 = (OggOtherStream) local133.method1612()) {
-						if (local64++ == local44) {
-							return local138.anInt5698;
-						}
-					}
-				}
-			}
-		}
-		return -1;
+		return MenuSelection.cursorId();
 	}
 @OriginalMember(owner = "client!qb", name = "a", descriptor = "(I[FI)[F")
 	public static float[] method4410(@OriginalArg(0) int arg0, @OriginalArg(1) float[] arg1) {

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -10,21 +11,17 @@ import com.jagex.game.runetek5.config.enumtype.EnumType;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.config.quickchat.QuickchatFillerList;
 import com.jagex.game.runetek5.HelveticaFont;
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.client.GameShell;
-import com.jagex.game.runetek5.deob.Class267;
 import com.jagex.game.runetek5.cache.node.PingRequest;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlElementsArrayBuffer;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
-import com.jagex.game.runetek5.deob.Class4_Sub19;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.cache.node.MonochromeImageCacheSlot;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
-import com.jagex.game.runetek5.deob.Class222;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 import com.jagex.game.runetek5.graphics.texture.RectangularTextureGL;
 @OriginalClass("client!ko")

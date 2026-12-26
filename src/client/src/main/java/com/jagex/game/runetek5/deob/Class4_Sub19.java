@@ -1,5 +1,9 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.scene.tile.Class164;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4;
+
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -14,7 +18,7 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.HelveticaFont;
 
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 @OriginalClass("client!fr")
 public final class Class4_Sub19 extends Country {
 

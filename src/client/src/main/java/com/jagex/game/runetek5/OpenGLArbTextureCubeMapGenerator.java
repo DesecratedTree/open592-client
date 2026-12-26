@@ -13,17 +13,17 @@ import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.graphics.model.billboard.BillboardType;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 @OriginalClass("client!kr")
 public final class OpenGLArbTextureCubeMapGenerator extends Class99_Sub1 {
 

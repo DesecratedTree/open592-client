@@ -1,9 +1,5 @@
 package com.jagex.game.runetek5.client.render;
-
-import java.io.File;
-import java.util.Properties;
-
-import com.jagex.game.runetek5.client.config.PreferenceFile;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 
 import com.jagex.game.runetek5.config.material.texture.TextureType;
 
@@ -17,18 +13,16 @@ import com.jagex.game.runetek5.config.material.texture.TextureType;
  * thread even though it is built for more; only the {@code mc2}..{@code mc4}
  * console commands ever raised it, and they forget it on exit.
  *
- * <p>This class owns the value: it derives a default from the machine, keeps
- * the console command and the queue's thread count in step, and remembers the
- * choice across restarts. The rendered image is identical at any setting —
- * workers only decide who paints a given tile — so the only cost of the
- * default is memory: each worker holds its own {@code JavaThreadResource}
- * scratch buffers.
+ * <p>The default stays at one worker because the workers share the rasteriser's
+ * colour and depth buffers: two threads can draw overlapping triangles between
+ * each other's depth tests, which shows up as flickering, z-fighting geometry.
+ * The queue is correct for non-overlapping work, but the scene cannot guarantee
+ * that, so more than one worker is an explicit, session-level experiment.
+ *
+ * <p>One worker uses the toolkit's existing buffers; each extra worker costs
+ * its own {@code JavaThreadResource} scratch buffers.
  */
 public final class RenderCores {
-
-	private static final String FILE_NAME = "render.properties";
-
-	private static final String KEY_CORES = "renderCores";
 
 	/**
 	 * One worker is the floor: the toolkit needs at least the main thread's
@@ -44,19 +38,13 @@ public final class RenderCores {
 	 */
 	public static final int MAX = 4;
 
-	/** Cores held back from the rasteriser for the client thread's own work. */
-	private static final int RESERVED_FOR_CLIENT = 1;
-
-	/** Test hook: redirects the properties file (null restores the default). */
-	private static File directoryOverride;
-
-	/** -1 until the saved choice or the machine default has been resolved. */
+	/** -1 until the first use resolves stock's one-worker default. */
 	private static int cores = -1;
 
 	private RenderCores() {
 	}
 
-	/** The count now in effect, resolving the machine default on first use. */
+	/** The count now in effect, resolving stock's default on first use. */
 	public static int get() {
 		if (cores < 0) {
 			cores = defaultFor(Runtime.getRuntime().availableProcessors());
@@ -66,15 +54,15 @@ public final class RenderCores {
 	}
 
 	/**
-	 * Sets, clamps and persists the count, and pushes it to the field the
-	 * scene renderer reads.
+	 * Sets and clamps the count for this session, and pushes it to the field the
+	 * scene renderer reads. Nothing is remembered across restarts, matching how
+	 * the stock console commands behaved.
 	 *
 	 * @return the count now in effect
 	 */
 	public static int set(int value) {
 		cores = clamp(value);
 		TextureType.anInt4043 = cores;
-		save();
 		return cores;
 	}
 
@@ -89,71 +77,17 @@ public final class RenderCores {
 	}
 
 	/**
-	 * Default for a machine with the given processor count: everything but the
-	 * core the client thread runs on, capped at what the queue can use. A
-	 * single-core machine still gets one worker rather than none.
+	 * Stock's default: one worker, whatever the machine has. More workers paint
+	 * the same scene concurrently and can race the shared depth buffer, which is
+	 * the safe-mode flicker; {@code mc2}..{@code mc4} can still call {@link #set}
+	 * to opt in for the session.
 	 */
 	public static int defaultFor(int processors) {
-		return clamp(processors - RESERVED_FOR_CLIENT);
-	}
-
-	/**
-	 * Resolves a remembered value against the machine. {@code saved <= 0}
-	 * means nothing usable was recorded, so the machine default applies; any
-	 * other value is clamped, which is what keeps a hand-edited file or a save
-	 * from a bigger machine inside the queue's range.
-	 */
-	public static int resolve(int saved, int processors) {
-		if (saved <= 0) {
-			return defaultFor(processors);
-		}
-		return clamp(saved);
-	}
-
-	/**
-	 * Loads the remembered count and pushes it to the renderer. A missing file
-	 * keeps the machine default; an unparsable or out-of-range value is
-	 * resolved through {@link #resolve}, so it can never widen the range.
-	 */
-	public static void load() {
-		Properties properties = preferences().read();
-		int saved = parseCores(properties);
-		cores = resolve(saved, Runtime.getRuntime().availableProcessors());
-		TextureType.anInt4043 = cores;
-	}
-
-	/** Persists the count. Safe to call on every change. */
-	public static void save() {
-		Properties properties = new Properties();
-		properties.setProperty(KEY_CORES, Integer.toString(get()));
-		preferences().write(properties);
-	}
-
-	/** Test hook: redirects the properties file under the given directory. */
-	static void setDirectoryForTest(File directory) {
-		directoryOverride = directory;
+		return MIN;
 	}
 
 	/** Test hook: forgets the resolved count, as a fresh process would. */
 	static void resetForTest() {
 		cores = -1;
-		directoryOverride = null;
-	}
-
-	/** Saved value, or 0 when the file is absent or unreadable as a number. */
-	private static int parseCores(Properties properties) {
-		String value = properties.getProperty(KEY_CORES);
-		if (value == null) {
-			return 0;
-		}
-		try {
-			return Integer.parseInt(value.trim());
-		} catch (NumberFormatException ex) {
-			return 0;
-		}
-	}
-
-	private static PreferenceFile preferences() {
-		return new PreferenceFile(FILE_NAME, "open592 software renderer cores", directoryOverride);
 	}
 }

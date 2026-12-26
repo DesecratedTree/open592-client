@@ -69,9 +69,9 @@ public final class FloTypeList {
 		local16.aClass124_4 = this;
 		local16.anInt3385 = arg0;
 		if (local33 != null) {
-			local16.method2822(new Packet(local33));
+			local16.decode(new Packet(local33));
 		}
-		local16.method2818();
+		local16.finish();
 		@Pc(60) LRUCache local60 = this.overlayCache;
 		synchronized (this.overlayCache) {
 			this.overlayCache.method1779((long) arg0, local16);

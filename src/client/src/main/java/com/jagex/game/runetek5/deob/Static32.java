@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class6_Sub2;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -7,16 +8,12 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
 import com.jagex.game.runetek5.graphics.texture.water.NativeWaterTexture;
-import com.jagex.game.runetek5.deob.Class21;
-import com.jagex.game.runetek5.deob.Class6_Sub2;
 import com.jagex.game.runetek5.graphics.model.Model;
-import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 public final class Static32 {
 

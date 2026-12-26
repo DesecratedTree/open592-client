@@ -17,7 +17,7 @@ import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class56;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
 public final class Static395 {

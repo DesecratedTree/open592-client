@@ -39,7 +39,7 @@ public final class StaticElements {
 @OriginalMember(owner = "client!qk", name = "a", descriptor = "(Z)Lclient!hh;")
 	public static Class14 method4424() {
 		try {
-			return (Class14) Class.forName("com.jagex.game.runetek5.deob.Class14_Sub1").getDeclaredConstructor().newInstance();
+			return (Class14) Class.forName("com.jagex.game.runetek5.client.input.mouse.Class14_Sub1").getDeclaredConstructor().newInstance();
 		} catch (@Pc(14) Throwable local14) {
 			return null;
 		}

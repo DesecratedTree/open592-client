@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;

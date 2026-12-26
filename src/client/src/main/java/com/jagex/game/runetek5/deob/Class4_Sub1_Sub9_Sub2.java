@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -7,14 +8,10 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import com.jagex.game.runetek5.entity.ComparableGraphNode;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub6_Sub2;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
 @OriginalClass("client!hl")
 public final class Class4_Sub1_Sub9_Sub2 extends Class4_Sub1_Sub9 {

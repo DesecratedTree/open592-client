@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -7,8 +8,7 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.entity.PlayerEntity;
 
-import com.jagex.game.runetek5.deob.Class230;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
 public final class Static173 {
 
 	@OriginalMember(owner = "client!ir", name = "d", descriptor = "I")

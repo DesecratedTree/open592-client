@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.config.identitykit;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -16,12 +19,9 @@ import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.deob.Static214;
-import com.jagex.game.runetek5.deob.Static271;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
-import com.jagex.game.runetek5.config.identitykit.*;
 import com.jagex.game.runetek5.js5.request.local.LocalRequester;
 import com.jagex.game.runetek5.deob.Class4_Sub14;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.config.enumtype.EnumType;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
@@ -236,7 +236,7 @@ public final class IdkType {
 			Class95_Sub3_Sub1.method4998(local26, !arg2);
 		}
 		if (!arg2) {
-			Static271.runInterfaceOnLoadScripts(arg0);
+			ClientScriptEngine.runInterfaceOnLoad(arg0);
 		}
 		if (!arg2 && EnumType.anInt5766 != -1) {
 			Class4_Sub37.method4165(EnumType.anInt5766, 1);

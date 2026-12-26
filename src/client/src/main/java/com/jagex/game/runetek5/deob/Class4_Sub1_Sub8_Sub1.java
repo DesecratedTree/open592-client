@@ -17,7 +17,7 @@ import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.GlVboElementsArrayBuffer;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
 import com.jagex.game.runetek5.entity.DynamicWall;
 import com.jagex.game.runetek5.deob.Class58;

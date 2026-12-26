@@ -11,11 +11,11 @@ import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.ModeWhere;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageType;
-import com.jagex.game.runetek5.deob.Class85;
+import com.jagex.game.runetek5.graphics.model.billboard.Class85;
 @OriginalClass("client!mk")
 public final class Class4_Sub29 extends Country {
 

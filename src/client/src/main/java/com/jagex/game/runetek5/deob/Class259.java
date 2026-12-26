@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
 import com.jagex.game.runetek5.js5.request.local.LocalRequester;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpVoronoiNoise;

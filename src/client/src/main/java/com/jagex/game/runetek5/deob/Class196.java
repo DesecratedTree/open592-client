@@ -23,20 +23,20 @@ import com.jagex.game.runetek5.config.midi.SoundBankCache;
 import com.jagex.game.runetek5.deob.Class249;
 import com.jagex.game.runetek5.deob.Class120;
 import com.jagex.game.runetek5.graphics.font.FontMetrics;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.config.param.ParamTypeList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
 import com.jagex.game.runetek5.deob.Class133;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMandelbrot;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.client;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 @OriginalClass("client!ql")
 public final class Class196 {
 

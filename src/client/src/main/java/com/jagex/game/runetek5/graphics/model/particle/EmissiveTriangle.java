@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.model.particle;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -7,7 +8,6 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
 import com.jagex.game.runetek5.deob.Class83;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -15,13 +15,11 @@ import com.jagex.game.runetek5.deob.Static145;
 import com.jagex.game.runetek5.deob.Static283;
 import com.jagex.game.runetek5.deob.Static331;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-import com.jagex.game.runetek5.graphics.model.particle.*;
 import com.jagex.game.runetek5.deob.Class229;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class48_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationTypeList;
 import com.jagex.game.runetek5.ParticleList;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.JavaThreadResource;
 import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.scene.ground.Ground;

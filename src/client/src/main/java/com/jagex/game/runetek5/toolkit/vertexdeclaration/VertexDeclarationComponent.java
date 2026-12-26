@@ -9,14 +9,14 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import java.awt.Rectangle;
 import com.jagex.game.runetek5.config.mec.MECType;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub23;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub23;
 import com.jagex.game.runetek5.deob.Static148;
 import com.jagex.game.runetek5.deob.Static308;
 
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.*;
 import com.jagex.game.runetek5.config.sequence.SeqType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.deob.Huffman;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
 @OriginalClass("client!uh")

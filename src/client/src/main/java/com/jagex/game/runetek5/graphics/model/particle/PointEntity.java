@@ -13,7 +13,7 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Static283;
 import com.jagex.game.runetek5.graphics.model.particle.*;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 @OriginalClass("client!wv")
 public class PointEntity extends ParticleNode {

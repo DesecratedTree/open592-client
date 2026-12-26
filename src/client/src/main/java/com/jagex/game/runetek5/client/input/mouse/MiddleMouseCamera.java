@@ -1,6 +1,6 @@
 package com.jagex.game.runetek5.client.input.mouse;
 
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.deob.Static368;
 
 public final class MiddleMouseCamera {

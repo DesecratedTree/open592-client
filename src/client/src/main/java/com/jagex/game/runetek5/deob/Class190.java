@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.core.time.Class168;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -17,8 +18,7 @@ import com.jagex.game.runetek5.sign.SignedResource;
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
-import com.jagex.game.runetek5.deob.Class168;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.deob.FloType;
 import com.jagex.game.runetek5.config.material.texture.TextureOpKaleidoscope;
@@ -105,7 +105,7 @@ public final class Class190 {
 			}
 		} catch (@Pc(93) Exception local93) {
 		}
-		FloType.aLong119 = Class168.method3962();
+		FloType.aLong119 = Class168.now();
 		TextureOpKaleidoscope.aBoolean256 = false;
 	}
 @OriginalMember(owner = "client!pu", name = "a", descriptor = "(Z)V")

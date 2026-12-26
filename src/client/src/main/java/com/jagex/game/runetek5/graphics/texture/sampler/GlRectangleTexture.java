@@ -6,7 +6,6 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.Country;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -14,18 +13,17 @@ import com.jagex.game.runetek5.HelveticaFont;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.Class4_Sub14;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
-import com.jagex.game.runetek5.deob.Static144;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
+import com.jagex.game.runetek5.graphics.software.Static144;
 import com.jagex.game.runetek5.deob.Static148;
 import com.jagex.game.runetek5.deob.Static410;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.graphics.texture.sampler.*;
 import com.jagex.game.runetek5.deob.Class130;
 import com.jagex.game.runetek5.deob.Class229;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.EnvironmentSampler;
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;

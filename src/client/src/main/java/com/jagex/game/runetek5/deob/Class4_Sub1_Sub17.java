@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import com.jagex.game.runetek5.client.features.DebugOverlay;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -15,26 +16,21 @@ import com.jagex.game.runetek5.unpack_Sub1;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;
 import com.jagex.game.runetek5.entity.gameobject.GameObject;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
-import com.jagex.game.runetek5.deob.Class4_Sub14;
-import com.jagex.game.runetek5.deob.SpotAnimation;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
-import com.jagex.game.runetek5.deob.Class120;
-import com.jagex.game.runetek5.deob.Class50;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
+import com.jagex.game.runetek5.entity.SpotAnimation;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.cache.node.lru.StructType;
 import com.jagex.game.runetek5.toolkit.opengl.EffectManagerGL;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.cache.FileOnDisk;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub33;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub33;
 import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectiveRipplingWaterEffect;
 @OriginalClass("client!pt")
 public final class Class4_Sub1_Sub17 extends CacheableNode {

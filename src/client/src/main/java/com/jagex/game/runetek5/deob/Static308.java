@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -7,17 +9,15 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMonochromeEdgeDetector;
 import com.jagex.game.runetek5.JavaMatrix;
 import com.jagex.game.runetek5.EnvironmentSampler;
 import com.jagex.game.runetek5.Js5TextureSource;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
-import com.jagex.game.runetek5.deob.DequeIterator;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
 public final class Static308 {
 
@@ -113,14 +113,14 @@ public final class Static308 {
 				}
 				if (!local177.aClass4_Sub3_1.aBoolean27) {
 					local177.aClass4_Sub3_1.aBoolean27 = true;
-					Static271.method3899(Static312.aClass186_13, local177.aClass4_Sub3_1.anInt234, local186.anInt4919);
+					ClientScriptEngine.runTrigger(Static312.aClass186_13, local177.aClass4_Sub3_1.anInt234, local186.anInt4919);
 				}
 				if (local177.aClass4_Sub3_1.aBoolean27) {
-					Static271.method3899(DequeIterator.aClass186_7, local177.aClass4_Sub3_1.anInt234, local186.anInt4919);
+					ClientScriptEngine.runTrigger(DequeIterator.aClass186_7, local177.aClass4_Sub3_1.anInt234, local186.anInt4919);
 				}
 			} else if (local177.aClass4_Sub3_1.aBoolean27) {
 				local177.aClass4_Sub3_1.aBoolean27 = false;
-				Static271.method3899(AbstractFontRenderer.aClass186_16, local177.aClass4_Sub3_1.anInt234, local186.anInt4919);
+				ClientScriptEngine.runTrigger(AbstractFontRenderer.aClass186_16, local177.aClass4_Sub3_1.anInt234, local186.anInt4919);
 			}
 		}
 	}

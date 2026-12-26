@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.toolkit.opengl.effect;
+import com.jagex.game.runetek5.graphics.shader.Class225;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -6,24 +8,19 @@ import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.deob.Class225;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class9;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.deob.Static384;
 import com.jagex.game.runetek5.deob.TileLighting;
-import com.jagex.game.runetek5.toolkit.opengl.effect.*;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.deob.Class60;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 import com.jagex.game.runetek5.deob.Class53;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.client.PingWorker;

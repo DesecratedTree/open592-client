@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import com.jagex.game.runetek5.cache.node.*;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.deob.Class4_Sub18;

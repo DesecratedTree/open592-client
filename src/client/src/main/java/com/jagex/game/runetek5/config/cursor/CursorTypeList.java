@@ -12,10 +12,10 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.deob.Class103;
+import com.jagex.game.runetek5.scene.Class103;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.config.cursor.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 @OriginalClass("client!ok")
 public final class CursorTypeList {
 

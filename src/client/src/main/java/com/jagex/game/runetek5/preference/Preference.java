@@ -14,7 +14,7 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.preference.*;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
 import com.jagex.game.runetek5.config.npc.NPCType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 @OriginalClass("client!jn")
 public abstract class Preference {
 

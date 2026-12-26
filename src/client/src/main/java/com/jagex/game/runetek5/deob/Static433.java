@@ -1,23 +1,21 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.config.cursor.CursorType;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
-import com.jagex.game.runetek5.deob.Class50;
 import com.jagex.game.runetek5.network.packet.ServerProt;
-import com.jagex.game.runetek5.deob.Class4_Sub19;
 import com.jagex.game.runetek5.ModeWhere;
-import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 public final class Static433 {
 

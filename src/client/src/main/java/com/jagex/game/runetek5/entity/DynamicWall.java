@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.entity;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub1;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -12,17 +13,16 @@ import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.entity.gameobject.GameObject;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.scene.ground.Ground;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import org.openrs2.deob.annotation.OriginalMember;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 
 
 import com.jagex.game.runetek5.buffer.Packet;
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
-import com.jagex.game.runetek5.deob.Class28;
+import com.jagex.game.runetek5.scene.Class28;
 @OriginalClass("client!tt")
 public final class DynamicWall extends Class16_Sub5 implements GameObject {
 
@@ -153,8 +153,6 @@ public final class DynamicWall extends Class16_Sub5 implements GameObject {
 		return false;
 	}
 
-@OriginalMember(owner = "client!tt", name = "J", descriptor = "[I")
-	public static int[] anIntArray501;
 @OriginalMember(owner = "client!tt", name = "v", descriptor = "Lclient!jk;")
 	public static Game aClass121_3 = null;
 @OriginalMember(owner = "client!tt", name = "A", descriptor = "[I")

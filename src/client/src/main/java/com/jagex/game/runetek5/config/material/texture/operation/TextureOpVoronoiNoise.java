@@ -12,7 +12,6 @@ import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Static102;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Class230;

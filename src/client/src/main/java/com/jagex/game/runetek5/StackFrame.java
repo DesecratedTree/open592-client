@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -10,8 +11,6 @@ import java.awt.Canvas;
 import org.openrs2.deob.annotation.OriginalArg;
 import com.jagex.game.runetek5.deob.Static283;
 
-import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.deob.Class7;
 @OriginalClass("client!b")
 public final class StackFrame {
 

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.toolkit.opengl;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,24 +10,21 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.LegacyMouseManager;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class9;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
-import com.jagex.game.runetek5.deob.Class9_Sub4;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub4;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectiveRipplingWaterEffect;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.graphics.texture.water.NativeWaterTexture;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.toolkit.opengl.*;
 @OriginalClass("client!uv")
 public final class EffectManagerGL {
 

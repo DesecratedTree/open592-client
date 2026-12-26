@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -13,21 +14,19 @@ import org.openrs2.deob.annotation.OriginalArg;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.deob.Static433;
 import com.jagex.game.runetek5.deob.Static57;
-import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.graphics.model.Mesh;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub9;
-import com.jagex.game.runetek5.deob.Class79;
+import com.jagex.game.runetek5.graphics.texture.Class79;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub26;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
-import com.jagex.game.runetek5.deob.Class85;
+import com.jagex.game.runetek5.graphics.model.billboard.Class85;
 @OriginalClass("client!tj")
 public final class PcmPlayerThread implements Runnable {
 

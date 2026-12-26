@@ -15,15 +15,15 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.config.material.texture.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub29;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub29;
 import com.jagex.game.runetek5.config.enumtype.EnumTypeList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 @OriginalClass("client!gs")
 public final class TextureOpKaleidoscope extends TextureOperation {
 

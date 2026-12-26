@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.shader.Class225;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -7,7 +8,6 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -15,8 +15,6 @@ import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.config.bas.BasType;
 
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class225;
 @OriginalClass("client!wm")
 public final class Class145_Sub2 extends ComponentSurface {
 

@@ -18,15 +18,15 @@ import com.jagex.game.runetek5.config.midi.SoundEffect;
 import com.jagex.game.runetek5.sound.jagtheora.AreaSoundStream;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.graphics.model.particle.EffectiveVertex;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
 import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.deob.Class186;
-import com.jagex.game.runetek5.deob.GameCanvas;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.client.window.GameCanvas;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 @OriginalClass("client!fj")
 public final class Class4_Sub17 extends Country {

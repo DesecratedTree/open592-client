@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -10,7 +11,6 @@ import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.deob.Class149;
 import com.jagex.game.runetek5.deob.Class65;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.entity.ParticleSystem;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.graphics.model.particle.EffectiveVertex;
@@ -21,16 +21,15 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.sign.SignedResource;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 
-import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.deob.Class38;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.buffer.Packet;
 @OriginalClass("client!bi")
 public final class LocEntity {

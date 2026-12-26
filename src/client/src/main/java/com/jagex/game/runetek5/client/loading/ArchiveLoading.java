@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5.client.loading;
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.Class6_Sub2;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import com.jagex.game.runetek5.ByteArrayWrapper;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
@@ -7,34 +11,30 @@ import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTextur
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.config.param.ParamTypeList;
 import com.jagex.game.runetek5.config.staticelements.StaticElements;
-import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class170;
-import com.jagex.game.runetek5.deob.Class191;
+import com.jagex.game.runetek5.scene.light.Class191;
 import com.jagex.game.runetek5.deob.Class193;
 import com.jagex.game.runetek5.deob.Class208;
 import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.deob.Class244;
-import com.jagex.game.runetek5.deob.Class267;
 import com.jagex.game.runetek5.deob.Class36;
-import com.jagex.game.runetek5.deob.Class48;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.Class48;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub6_Sub2;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub12;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub12;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class60;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
-import com.jagex.game.runetek5.deob.Class6_Sub2;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
-import com.jagex.game.runetek5.deob.SpotAnimation;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.deob.Static107;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static209;
@@ -43,8 +43,8 @@ import com.jagex.game.runetek5.deob.Static312;
 import com.jagex.game.runetek5.deob.Static366;
 import com.jagex.game.runetek5.deob.Static391;
 import com.jagex.game.runetek5.deob.Static395;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBlend;
 import com.jagex.game.runetek5.deob.TileLighting;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
@@ -69,7 +69,7 @@ final class ArchiveLoading {
 	static void prepareMemory() {
 		@Pc(47) Runtime runtime = Runtime.getRuntime();
 		int usedKb = (int) ((runtime.totalMemory() - runtime.freeMemory()) / 1024L);
-		@Pc(60) long now = Class168.method3962();
+		@Pc(60) long now = Class168.now();
 		if (Class16_Sub1_Sub1.aLong17 == 0L) {
 			Class16_Sub1_Sub1.aLong17 = now;
 		}
@@ -162,7 +162,7 @@ final class ArchiveLoading {
 	static void checkUpdates() {
 		int percent = 0;
 		for (int archive = 0; archive < 31; archive++) {
-			percent += Class16_Sub4_Sub2.aClass143_Sub1Array1[archive].method3525() * BasType.anIntArray307[archive] / 100;
+			percent += Class16_Sub4_Sub2.aClass143_Sub1Array1[archive].indexLoadPercentage() * BasType.anIntArray307[archive] / 100;
 		}
 		if (percent == 100) {
 			Shadow.aString53 = Class16_Sub5.aClass83_135.method2267(NativeBillboardFace.anInt3423);

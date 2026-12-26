@@ -1,20 +1,20 @@
 package com.jagex.game.runetek5.client.login;
 
+import com.jagex.game.runetek5.client.scene.SceneEntities;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.deob.CacheableNodeByteArray;
 import com.jagex.game.runetek5.deob.Class145_Sub2;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.deob.Class196;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub5;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class56;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
-import com.jagex.game.runetek5.deob.Class93;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.deob.FluType;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.deob.Static145;
@@ -42,7 +42,7 @@ final class LoginScene {
 		Class16_Sub2.method3582();
 		MusicPatch.anInt5640++;
 		for (int i = 0; i < 32768; i++) {
-			NPCEntity npc = Class93.aClass16_Sub1_Sub5_Sub2Array1[i];
+			NPCEntity npc = SceneEntities.npc(i);
 			if (npc == null || (npc.npcType.aByte99 & 1) == 0) {
 				continue;
 			}

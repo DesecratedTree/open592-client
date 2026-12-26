@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.config.rsinterface;
+import com.jagex.game.runetek5.graphics.shader.Class210;
+import com.jagex.game.runetek5.graphics.shader.Class267;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -9,7 +12,6 @@ import com.jagex.game.runetek5.Country;
 import java.awt.Container;
 import java.awt.Insets;
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -18,7 +20,6 @@ import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static17;
 import com.jagex.game.runetek5.sign.SignedResource;
-import com.jagex.game.runetek5.config.rsinterface.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.deob.Class120_Sub1;
@@ -30,18 +31,15 @@ import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
 import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class7;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
-import com.jagex.game.runetek5.deob.Class210;
 import com.jagex.game.runetek5.cache.node.PingRequest;
-import com.jagex.game.runetek5.deob.Class267;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationTypeList;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import com.jagex.game.runetek5.cache.FileOnDisk;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub37;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub37;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
 import com.jagex.game.runetek5.deob.Class222;
 import com.jagex.game.runetek5.buffer.Packet;

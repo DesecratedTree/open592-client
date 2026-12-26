@@ -1,33 +1,27 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub41;
+import com.jagex.game.runetek5.graphics.texture.Class6_Sub2;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageType;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub16;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;
 import com.jagex.game.runetek5.graphics.texture.water.NativeWaterTexture;
 import com.jagex.game.runetek5.preference.Preference;
-import com.jagex.game.runetek5.deob.Class21;
 import com.jagex.game.runetek5.sound.jagtheora.MusicTrack;
-import com.jagex.game.runetek5.deob.FluType;
-import com.jagex.game.runetek5.deob.Class6_Sub2;
-import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.Class4_Sub41;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
 import com.jagex.game.runetek5.cache.node.lru.StructType;
-import com.jagex.game.runetek5.deob.Class145_Sub1;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 @OriginalClass("client!pg")
 public final class Class120_Sub1 extends Class120 implements Runnable {

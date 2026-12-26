@@ -21,7 +21,7 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.HelveticaFont;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 @OriginalClass("client!sb")
 public final class HelveticaFont {
 

@@ -8,14 +8,11 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class4_Sub41;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.graphics.map.worldmap.*;
 @OriginalClass("client!cn")
 public final class WorldMapElement extends CacheableNode {
 

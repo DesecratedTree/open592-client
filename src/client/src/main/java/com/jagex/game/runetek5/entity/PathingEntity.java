@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.entity;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -10,11 +11,10 @@ import com.jagex.game.runetek5.config.sequence.PathingEntitySequence;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Static1;
-import com.jagex.game.runetek5.deob.Static459;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.graphics.model.particle.EffectiveVertex;
@@ -28,7 +28,7 @@ import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Huffman;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.js5.Js5WorkerThread;

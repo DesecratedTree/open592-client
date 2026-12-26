@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.camera.Class3_Sub4;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -11,16 +12,11 @@ import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 
 import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.config.sequence.SeqType;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class16;
+import com.jagex.game.runetek5.scene.tile.Class16;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
-import com.jagex.game.runetek5.deob.Class222;
-import com.jagex.game.runetek5.deob.Huffman;
-import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
-import com.jagex.game.runetek5.deob.Class3_Sub4;
 @OriginalClass("client!an")
 public final class Class4_Sub1_Sub2 extends CacheableNode {
 

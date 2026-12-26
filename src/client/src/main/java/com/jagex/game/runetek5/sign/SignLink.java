@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.sign;
 
+import com.jagex.game.runetek5.core.time.Class168;
 import java.applet.Applet;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -30,7 +31,6 @@ import java.io.RandomAccessFile;
 import java.util.Hashtable;
 import com.jagex.game.runetek5.sign.*;
 import com.jagex.game.runetek5.sign.SignLink;
-import com.jagex.game.runetek5.deob.Class168;
 @OriginalClass("client!et")
 public final class SignLink implements Runnable {
 
@@ -370,7 +370,7 @@ public final class SignLink implements Runnable {
 
 	@OriginalMember(owner = "client!et", name = "d", descriptor = "(B)V")
 	public void method1753() {
-		SignLink.aLong70 = Class168.method3962() + 5000L;
+		SignLink.aLong70 = Class168.now() + 5000L;
 	}
 
 	@OriginalMember(owner = "client!et", name = "run", descriptor = "()V")
@@ -400,7 +400,7 @@ public final class SignLink implements Runnable {
 			try {
 				@Pc(41) int local41 = local15.anInt5759;
 				if (local41 == 1) {
-					if (SignLink.aLong70 > Class168.method3962()) {
+					if (SignLink.aLong70 > Class168.now()) {
 						throw new IOException();
 					}
 					local15.anObject29 = new Socket(InetAddress.getByName((String) local15.anObject28), local15.anInt5758);
@@ -411,7 +411,7 @@ public final class SignLink implements Runnable {
 					local181.setPriority(local15.anInt5758);
 					local15.anObject29 = local181;
 				} else if (local41 == 4) {
-					if (SignLink.aLong70 > Class168.method3962()) {
+					if (SignLink.aLong70 > Class168.now()) {
 						throw new IOException();
 					}
 					local15.anObject29 = new DataInputStream(((URL) local15.anObject28).openStream());

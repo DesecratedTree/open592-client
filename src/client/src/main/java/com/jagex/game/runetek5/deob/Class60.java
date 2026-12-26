@@ -9,13 +9,13 @@ import com.jagex.game.runetek5.cache.FileOnDisk;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.entity.pathingentity.player.PlayerAppearance;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class10;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 @OriginalClass("client!eh")
 public final class Class60 {
@@ -40,8 +40,6 @@ public final class Class60 {
 	public static FileOnDisk aClass139_1;
 @OriginalMember(owner = "client!eh", name = "c", descriptor = "Lclient!sl;")
 	public static final Class215 aClass215_20 = new Class215(59, 18);
-@OriginalMember(owner = "client!eh", name = "g", descriptor = "I")
-	public static int anInt1816 = 0;
 @OriginalMember(owner = "client!eh", name = "a", descriptor = "(BIIIII)V")
 	public static void method1588(@OriginalArg(1) int arg0, @OriginalArg(2) int arg1, @OriginalArg(3) int arg2, @OriginalArg(4) int arg3, @OriginalArg(5) int arg4) {
 		if (arg4 == arg1) {

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.item;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -11,7 +12,6 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.config.sequence.SeqType;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Static166;
@@ -25,12 +25,11 @@ import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.deob.Class215;
-import com.jagex.game.runetek5.config.item.*;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.Class28;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.scene.Class28;
 import com.jagex.game.runetek5.deob.Huffman;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;

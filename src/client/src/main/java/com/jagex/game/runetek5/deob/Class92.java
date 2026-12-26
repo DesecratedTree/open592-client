@@ -1,12 +1,13 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.input.CanvasInput;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import java.awt.Color;
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -16,20 +17,14 @@ import com.jagex.game.runetek5.sign.SignedResource;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
 import com.jagex.game.runetek5.client.GameShell;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.Skybox;
-import com.jagex.game.runetek5.deob.Class164;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.graphics.font.FontMetrics;
-import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.Js5TextureSource;
-import com.jagex.game.runetek5.config.material.MaterialType;
-import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.cache.node.MemoryPool;
-import com.jagex.game.runetek5.deob.JavaFallbackSurface;
 import com.jagex.game.runetek5.config.quickchat.QuickChatCategoryType;
+import com.jagex.game.runetek5.graphics.software.JavaFallbackSurface;
 @OriginalClass("client!hd")
 public final class Class92 {
 
@@ -77,19 +72,7 @@ public final class Class92 {
 	}
 @OriginalMember(owner = "client!hd", name = "a", descriptor = "(B)V")
 	public static void method2426() {
-		Static384.aClass244_1.method5486();
-		MaterialType.aClass80_1.validate();
-		if (PlayerEntity.aClass14_1 != null) {
-			PlayerEntity.aClass14_1.detachFrom(Class164.aCanvas5);
-		}
-		ClientScript.aClient1.method874();
-		Class164.aCanvas5.setBackground(Color.black);
-		ClientScript.cameraPitch = -1;
-		Static384.aClass244_1 = Js5TextureSource.method2398(Class164.aCanvas5);
-		MaterialType.aClass80_1 = Model.method4882(Class164.aCanvas5);
-		if (PlayerEntity.aClass14_1 != null) {
-			PlayerEntity.aClass14_1.attachTo(Class164.aCanvas5);
-		}
+		CanvasInput.replaceCanvas(ClientScript.aClient1::method874);
 	}
 @OriginalMember(owner = "client!hd", name = "a", descriptor = "(BIC)I")
 	public static int method2428(@OriginalArg(1) int arg0, @OriginalArg(2) char arg1) {

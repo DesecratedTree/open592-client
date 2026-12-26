@@ -12,7 +12,7 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.deob.QuickChatValueType;
 import com.jagex.game.runetek5.client.loading.loader.*;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 @OriginalClass("client!qq")
 public final class Js5GroupLoader {
 

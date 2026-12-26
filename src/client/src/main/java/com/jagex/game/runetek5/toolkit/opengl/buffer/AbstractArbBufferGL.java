@@ -10,20 +10,18 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
-import com.jagex.game.runetek5.toolkit.opengl.buffer.*;
 import com.jagex.game.runetek5.deob.RemoteFileWorker;
 import com.jagex.game.runetek5.deob.Class111;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub6_Sub2;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 @OriginalClass("client!rg")
 public abstract class AbstractArbBufferGL {
 

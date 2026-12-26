@@ -14,11 +14,11 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class101;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
 import com.jagex.game.runetek5.deob.Class38;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 @OriginalClass("client!lg")
 public final class Class133 {
 

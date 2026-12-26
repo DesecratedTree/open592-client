@@ -20,14 +20,15 @@ import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpPerlinNoise;
 import com.jagex.game.runetek5.LocEntity;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub23;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
+import com.jagex.game.runetek5.client.runelite.WidgetEventHook;
 import com.jagex.game.runetek5.deob.TileMessage;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBlend;
 import com.jagex.game.runetek5.deob.Class92;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.LegacyMouseManager;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.config.param.ParamTypeList;
@@ -61,6 +62,7 @@ public abstract class EnvironmentContext extends Country {
 @OriginalMember(owner = "client!kd", name = "a", descriptor = "(II)V")
 	public static void method4602(@OriginalArg(1) int arg0) {
 		if (-1 != arg0 && TileMessage.aBooleanArray25[arg0]) {
+			WidgetEventHook.postClosed(arg0, true);
 			LegacyMouseManager.aClass76_81.method2115(arg0);
 			Class4_Sub36.aClass247ArrayArray2[arg0] = null;
 			LocEntity.aClass247ArrayArray1[arg0] = null;

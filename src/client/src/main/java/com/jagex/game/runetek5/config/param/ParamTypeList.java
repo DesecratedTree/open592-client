@@ -13,10 +13,10 @@ import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import java.awt.Font;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.config.param.*;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 @OriginalClass("client!tf")
 public final class ParamTypeList {
 

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -7,27 +8,19 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
-import com.jagex.game.runetek5.deob.Class204;
 import com.jagex.game.runetek5.cache.compression.GzipDecompressor;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBlend;
 import com.jagex.game.runetek5.GlVolumeTexture;
 import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub3;
 import com.jagex.game.runetek5.MapRegion;
 import com.jagex.game.runetek5.cache.node.lru.ProjectileAnimationNode;
-import com.jagex.game.runetek5.deob.Class136;
-import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
-import com.jagex.game.runetek5.deob.Game;
-import com.jagex.game.runetek5.deob.Class189;
-import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
-import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.graphics.model.Model;
 public final class Static211 {
 

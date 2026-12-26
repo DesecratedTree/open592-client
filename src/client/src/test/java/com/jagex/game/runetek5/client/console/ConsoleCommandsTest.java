@@ -1,5 +1,9 @@
 package com.jagex.game.runetek5.client.console;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,6 +27,19 @@ class ConsoleCommandsTest {
 		for (String command : new String[] { "tk", "tk00", "tk ", "tk1 ", "tk-1", "wm1" }) {
 			assertEquals(-1, DisplayCommands.displayMode(command, "tk", 0), command);
 		}
+	}
+
+	@Test
+	void localResponseStopsDispatchAndFallbackPreservesGeneratedFlag() {
+		List<String> messages = new ArrayList<>();
+		List<String> forwarded = new ArrayList<>();
+		for (String command : new String[] {"maxfps", "fps 50", "unknown Command"}) {
+			ConsoleCommands.dispatch(command, command.startsWith("unknown"), messages::add,
+					(text, generated) -> forwarded.add(text + ":" + generated));
+		}
+		assertEquals(1, messages.size());
+		assertTrue(messages.get(0).startsWith("maxfps="));
+		assertEquals(Arrays.asList("fps 50:false", "unknown Command:true"), forwarded);
 	}
 
 	@Test

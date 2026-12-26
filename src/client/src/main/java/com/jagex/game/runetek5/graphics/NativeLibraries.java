@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.jagex.game.runetek5.config.mec.MECType;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.deob.Static366;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.sign.SignLink;

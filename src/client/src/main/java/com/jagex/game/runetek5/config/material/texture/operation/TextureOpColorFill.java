@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.material.texture.operation;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -10,10 +11,8 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static99;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.deob.Class189;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
@@ -22,7 +21,7 @@ import com.jagex.game.runetek5.config.enumtype.EnumType;
 import com.jagex.game.runetek5.deob.Class62;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.cache.node.impl.SpriteRenderNode;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.config.rsinterface.Component;
 @OriginalClass("client!bj")
 public final class TextureOpColorFill extends TextureOperation {
@@ -83,8 +82,6 @@ public final class TextureOpColorFill extends TextureOperation {
 		this.anInt586 = (arg0 & 0xFF) << 4;
 	}
 
-@OriginalMember(owner = "client!bj", name = "H", descriptor = "[I")
-	public static final int[] anIntArray35 = new int[1000];
 @OriginalMember(owner = "client!bj", name = "a", descriptor = "(Lclient!cw;I)V")
 	public static void method617(@OriginalArg(0) Class4_Sub12_Sub1 arg0) {
 		@Pc(7) int local7 = 0;

@@ -27,14 +27,20 @@ import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregu
  */
 public final class CanvasResizeRedraw extends ComponentAdapter {
 
+	private static final CanvasResizeRedraw LISTENER = new CanvasResizeRedraw();
+
 	private CanvasResizeRedraw() {
 	}
 
 	/** Listens for this canvas' resizes; one listener per canvas. */
 	public static void attach(Component canvas) {
 		if (canvas != null) {
-			canvas.addComponentListener(new CanvasResizeRedraw());
+			canvas.addComponentListener(LISTENER);
 		}
+	}
+
+	static void detach(Component canvas) {
+		canvas.removeComponentListener(LISTENER);
 	}
 
 	/**

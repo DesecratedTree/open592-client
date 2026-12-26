@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import jagex3.jagmisc.jagmisc;
 import java.io.IOException;
@@ -13,14 +15,9 @@ import com.jagex.game.runetek5.cache.JFS32;
 import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.sign.SignedResource;
 
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
 import com.jagex.game.runetek5.cache.node.HashTable;
-import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
-import com.jagex.game.runetek5.deob.Class10;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 @OriginalClass("client!jb")
 public final class Class50_Sub1 extends Class50 {

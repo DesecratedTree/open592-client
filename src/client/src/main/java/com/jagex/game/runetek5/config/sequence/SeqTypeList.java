@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.sequence;
+import com.jagex.game.runetek5.graphics.shader.Class225;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -18,27 +19,25 @@ import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static148;
 import com.jagex.game.runetek5.deob.Static209;
-import com.jagex.game.runetek5.config.sequence.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 import com.jagex.game.runetek5.JavaMatrix;
-import com.jagex.game.runetek5.deob.TextureCombinerOp;
+import com.jagex.game.runetek5.graphics.texture.TextureCombinerOp;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.scene.ground.Ground;
 import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.graphics.Toolkit;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.ParticleList;
-import com.jagex.game.runetek5.deob.Class85;
-import com.jagex.game.runetek5.deob.Class225;
+import com.jagex.game.runetek5.graphics.model.billboard.Class85;
 @OriginalClass("client!du")
 public final class SeqTypeList {
 

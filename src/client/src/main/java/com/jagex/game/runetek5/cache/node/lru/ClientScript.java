@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.cache.node.lru;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -9,7 +10,6 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -23,18 +23,15 @@ import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.graphics.model.Mesh;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.scene.CollisionMap;
-import com.jagex.game.runetek5.cache.node.lru.*;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpPerlinNoise;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub6_Sub2;
 import com.jagex.game.runetek5.cache.node.PingRequest;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.sprite.SpriteGL;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
-import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpVoronoiNoise;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
 @OriginalClass("client!ae")
 public final class ClientScript extends CacheableNode {
 

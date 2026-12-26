@@ -15,9 +15,8 @@ import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Class22;
 
 import com.jagex.game.runetek5.js5.*;
-import com.jagex.game.runetek5.client.GameShell;
+import com.jagex.game.runetek5.client.network.ArchiveChecksum;
 import com.jagex.game.runetek5.deob.Class135;
-import com.jagex.game.runetek5.deob.TileMessage;
 @OriginalClass("client!rt")
 public final class Js5MasterIndex {
 
@@ -65,7 +64,7 @@ public final class Js5MasterIndex {
 
 	@OriginalMember(owner = "client!rt", name = "<init>", descriptor = "([BI)V")
 	public Js5MasterIndex(@OriginalArg(0) byte[] arg0, @OriginalArg(1) int expectedCrc) {
-		this.headerCrc = GameShell.method879(arg0.length, arg0);
+		this.headerCrc = ArchiveChecksum.crc32(arg0, arg0.length);
 		if (this.headerCrc != expectedCrc) {
 			throw new RuntimeException();
 		}
@@ -74,7 +73,7 @@ public final class Js5MasterIndex {
 
 	@OriginalMember(owner = "client!rt", name = "a", descriptor = "([BI)V")
 	private void decode(@OriginalArg(0) byte[] arg0) {
-		@Pc(12) Packet local12 = new Packet(TileMessage.method5680(arg0));
+		@Pc(12) Packet local12 = new Packet(Js5Container.decode(arg0));
 		@Pc(16) int local16 = local12.method2490();
 		if (local16 != 5 && local16 != 6) {
 			throw new RuntimeException();

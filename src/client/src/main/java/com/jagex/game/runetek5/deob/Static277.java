@@ -11,10 +11,10 @@ import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
-import com.jagex.game.runetek5.deob.SpotAnimation;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
 import com.jagex.game.runetek5.sound.player.PcmPlayer;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.cache.node.impl.SpriteRenderNode;
 public final class Static277 {

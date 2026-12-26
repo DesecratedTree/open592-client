@@ -11,7 +11,7 @@ import java.math.BigInteger;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.graphics.shadow.ShadowTileGL;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
 import com.jagex.game.runetek5.deob.client;

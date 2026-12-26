@@ -1,42 +1,38 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class9;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.deob.Static105;
 import com.jagex.game.runetek5.deob.Static433;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.graphics.sprite.SpriteGL;
 import com.jagex.game.runetek5.deob.RemoteFileWorker;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchPcmStream;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.GlVboElementsArrayBuffer;
-import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
 import com.jagex.game.runetek5.deob.Class58;
-import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.cache.FileOnDisk;
 import com.jagex.game.runetek5.deob.Class149;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub26;
 import com.jagex.game.runetek5.deob.QuickChatValueType;
 import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
-import com.jagex.game.runetek5.deob.JavaFallbackSurface;
+import com.jagex.game.runetek5.graphics.software.JavaFallbackSurface;
 @OriginalClass("client!sc")
 public final class LegacyMouseManager extends Class9 {
 

@@ -1,4 +1,10 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.client.camera.Class3_Sub4;
+import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -8,7 +14,6 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -19,54 +24,37 @@ import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.graphics.texture.water.BillowNoiseGenerator;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTiledSprite;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.config.material.texture.MonochromeImageCache;
 import com.jagex.game.runetek5.config.mec.MECType;
-import com.jagex.game.runetek5.deob.Class4_Sub10;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpInterpolate;
 import com.jagex.game.runetek5.graphics.model.billboard.BillboardType;
 import com.jagex.game.runetek5.graphics.texture.sampler.GlRectangleTexture;
 import com.jagex.game.runetek5.scene.ground.Ground;
-import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.Country;
-import com.jagex.game.runetek5.deob.Class180;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.toolkit.opengl.EffectManagerGL;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.entity.DynamicWall;
-import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
-import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.EnvironmentSampler;
-import com.jagex.game.runetek5.deob.Class230;
-import com.jagex.game.runetek5.deob.Class10;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
-import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
-import com.jagex.game.runetek5.deob.Class99_Sub1;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTexture;
-import com.jagex.game.runetek5.deob.PositionedGfx;
-import com.jagex.game.runetek5.deob.Class3_Sub4;
-import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
+import com.jagex.game.runetek5.entity.PositionedGfx;
 @OriginalClass("client!ta")
 public abstract class Class65 {
 

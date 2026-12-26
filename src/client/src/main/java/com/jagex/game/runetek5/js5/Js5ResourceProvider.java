@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.js5;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -8,7 +9,6 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.deob.Static366;
-import com.jagex.game.runetek5.deob.Static459;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 
 import org.openrs2.deob.annotation.OriginalMember;
@@ -17,9 +17,8 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.config.cursor.CursorTypeList;
 
 import com.jagex.game.runetek5.js5.*;
-import com.jagex.game.runetek5.client.GameShell;
+import com.jagex.game.runetek5.client.network.ArchiveChecksum;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationTypeList;
-import com.jagex.game.runetek5.deob.TileMessage;
 import com.jagex.game.runetek5.deob.Class249;
 import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
 import com.jagex.game.runetek5.deob.Class208;
@@ -263,9 +262,9 @@ public final class Js5ResourceProvider {
 			}
 			@Pc(149) byte[] local149;
 			try {
-				local149 = TileMessage.method5680(local122);
+				local149 = Js5Container.decode(local122);
 			} catch (@Pc(151) RuntimeException local151) {
-				throw Class208.method4724(local151, "T3 - " + (arg2 != null) + "," + arg0 + "," + local122.length + "," + GameShell.method879(local122.length, local122) + "," + GameShell.method879(local122.length - 2, local122) + "," + this.masterIndex.groupSizes[arg0] + "," + this.masterIndex.headerCrc);
+				throw Class208.method4724(local151, "T3 - " + (arg2 != null) + "," + arg0 + "," + local122.length + "," + ArchiveChecksum.crc32(local122, local122.length) + "," + ArchiveChecksum.crc32(local122, local122.length - 2) + "," + this.masterIndex.groupSizes[arg0] + "," + this.masterIndex.headerCrc);
 			}
 			if (this.directMemoryMode) {
 				this.anObjectArray3[arg0] = null;

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -6,25 +7,19 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 import com.jagex.game.runetek5.Country;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class4_Sub23;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.Class27_Sub2;
-import com.jagex.game.runetek5.deob.Class16_Sub5_Sub2;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5_Sub2;
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.graphics.font.FontMetrics;
-import com.jagex.game.runetek5.deob.Class111;
-import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
 @OriginalClass("client!os")
 public abstract class Class4_Sub5 extends Country {
@@ -45,8 +40,6 @@ public abstract class Class4_Sub5 extends Country {
 	public static final Class83 aClass83_17 = new Class83(" is already on your friend list.", " steht bereits auf deiner Freunde-Liste!", " est déjà dans votre liste d'amis.", " já está na sua lista de amigos.");
 @OriginalMember(owner = "client!os", name = "o", descriptor = "Lclient!bf;")
 	public static final Class21 aClass21_4 = new Class21(0, 15);
-@OriginalMember(owner = "client!os", name = "p", descriptor = "I")
-	public static int anInt446 = 0;
 @OriginalMember(owner = "client!os", name = "a", descriptor = "(Z)V")
 	public static void method514() {
 		if (Js5TextureSource.anInt2836 == -1 || Class27_Sub2.anInt2797 == -1) {

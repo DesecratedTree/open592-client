@@ -17,7 +17,6 @@ import com.jagex.game.runetek5.graphics.model.Mesh;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlBitBuffer;
 
-import com.jagex.game.runetek5.graphics.sprite.*;
 import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.deob.Class135;
 @OriginalClass("client!sq")

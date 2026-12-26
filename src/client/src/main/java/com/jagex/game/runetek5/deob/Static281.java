@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 
 import org.openrs2.deob.annotation.OriginalMember;
 

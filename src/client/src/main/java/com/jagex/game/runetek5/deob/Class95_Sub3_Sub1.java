@@ -1,5 +1,8 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.cursor.CursorController;
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
+
 import org.openrs2.deob.annotation.OriginalClass;
 
 
@@ -25,7 +28,7 @@ import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationTypeList;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
@@ -37,7 +40,7 @@ import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.deob.Class62;
 import com.jagex.game.runetek5.deob.Huffman;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
-import com.jagex.game.runetek5.deob.Class85;
+import com.jagex.game.runetek5.graphics.model.billboard.Class85;
 @OriginalClass("client!su")
 public final class Class95_Sub3_Sub1 extends Class95_Sub3 {
 
@@ -75,11 +78,11 @@ public final class Class95_Sub3_Sub1 extends Class95_Sub3 {
 			EnumType.anInt5766 = ColorImageCache.anInt4755;
 			SpotAnimationTypeList.method4422(false);
 			ModeWhere.method4940();
-			Static271.runInterfaceOnLoadScripts(EnumType.anInt5766);
+			ClientScriptEngine.runInterfaceOnLoad(EnumType.anInt5766);
 		}
 		Class85.method2315();
 		HashTable.anInt3147 = -1;
-		Static368.method4938(Class30.anInt770);
+		CursorController.apply(Class30.anInt770);
 		Static1.aClass16_Sub1_Sub5_Sub1_1 = new PlayerEntity();
 		Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseX[0] = GLBillowTextureData.anInt5666 / 2;
 		Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 = Static283.anInt5187 * 128 / 2;

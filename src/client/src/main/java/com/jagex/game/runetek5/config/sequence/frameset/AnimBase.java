@@ -15,7 +15,7 @@ import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 @OriginalClass("client!nk")
 public final class AnimBase extends Country {

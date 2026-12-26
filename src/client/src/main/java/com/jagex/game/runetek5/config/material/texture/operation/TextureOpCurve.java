@@ -9,12 +9,10 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.deob.Class83;
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class183;
 
-import com.jagex.game.runetek5.config.material.texture.operation.*;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.cache.node.lru.StructType;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;

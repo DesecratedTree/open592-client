@@ -1,11 +1,11 @@
 package com.jagex.game.runetek5.graphics;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -13,21 +13,19 @@ import com.jagex.game.runetek5.LocType;
 import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.deob.Class22;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static441;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
-import com.jagex.game.runetek5.graphics.*;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
 import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapElement;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
 import com.jagex.game.runetek5.Terrain;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.deob.Class174;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpVoronoiNoise;

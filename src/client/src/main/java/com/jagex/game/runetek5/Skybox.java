@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.core.datastruct.ParallelSort;
+import com.jagex.game.runetek5.client.camera.CameraTransition;
+import com.jagex.game.runetek5.graphics.texture.Class6;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,7 +13,7 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.config.sun.Sun;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
-import com.jagex.game.runetek5.deob.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static105;
 import com.jagex.game.runetek5.deob.Static145;
@@ -20,33 +24,30 @@ import com.jagex.game.runetek5.deob.Static368;
 import com.jagex.game.runetek5.deob.Static449;
 import com.jagex.game.runetek5.deob.p;
 import com.jagex.game.runetek5.deob.s;
-import com.jagex.game.runetek5.*;
+import com.jagex.game.runetek5.client.runelite.OverlayCompositor;
 import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.client.camera.CameraZoom;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.deob.Class190;
-import com.jagex.game.runetek5.QuickChatPhrase;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
-import com.jagex.game.runetek5.JavaMatrix;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
 import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.deob.Class65;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.deob.Class95_Sub3;
 import com.jagex.game.runetek5.entity.EntityNode;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteTypeList;
 import com.jagex.game.runetek5.core.io.DummyInputStream;
 import com.jagex.game.runetek5.client.GameShell;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.config.mec.MECType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub16;
-import com.jagex.game.runetek5.deob.Class4_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub16;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.deob.Class53;
 import com.jagex.game.runetek5.graphics.font.FontMetrics;
@@ -57,37 +58,33 @@ import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.deob.Class196;
-import com.jagex.game.runetek5.deob.Class267;
-import com.jagex.game.runetek5.deob.Class6;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
-import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.deob.Class38;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.js5.Js5WorkerThread;
 import com.jagex.game.runetek5.deob.Class92;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
 import com.jagex.game.runetek5.deob.Class30;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.core.io.BufferedSocket;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.entity.ProjectileAnimation;
 import com.jagex.game.runetek5.core.compress.BzipDecompressor;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlBitBuffer;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class27_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub2;
 import com.jagex.game.runetek5.deob.Class62;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
@@ -173,7 +170,7 @@ public final class Skybox {
 						this.aClass5Array2[this.anInt6712++] = local64;
 					}
 				}
-				Class4_Sub31.method3813(local55, this.anInt6712 - 1, 0, this.aClass5Array2);
+				ParallelSort.sort(local55, this.aClass5Array2, 0, this.anInt6712 - 1);
 			}
 			this.prepareSun = true;
 		}
@@ -294,7 +291,7 @@ public final class Skybox {
 				local164 = (int) Static368.aFloat192 & 0x3FFF;
 				Class4_Sub6_Sub16.setCameraPosition(JavaMatrix.anInt6578, CameraZoom.computeDistance(local127), MusicPatch.anInt5636, local164, BufferedSocket.method135(Js5WorkerThread.anInt7059, Class4_Sub6_Sub25.anInt4963, Class4_Sub45.anInt7360) - 50, local115, local127);
 			} else if (Class3_Sub3.anInt2386 == 5) {
-				Class4_Sub1_Sub11.updateCamera(local115);
+				CameraTransition.update(local115);
 			}
 			local127 = Class4_Sub23.anInt3197;
 			local164 = TextureOpIrregularBricks.anInt2024;
@@ -358,12 +355,20 @@ public final class Skybox {
 			@Pc(548) byte local548 = TextureOpBrightness.aClass50_Sub1_1.method2858(Packet.anInt2973) == 2 ? (byte) Class79_Sub1.anInt6264 : 1;
 			Class62.method1610(MonoStereoData.aClass19_16, Shadow.anInt5323, TextureType.anInt4043, Class3_Sub3.aClass31_1, Class4_Sub23.anInt3197, TextureOpIrregularBricks.anInt2024, Static145.anInt2906, Class10.aByteArrayArrayArray1, Class183.anIntArray360, QuickchatMessageType.DYNAMIC_CORNER_WALL_SIDE_MASKS, MapSpriteTypeList.anIntArray549, Class190.anIntArray376, Class38.anIntArray53, Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82 + 1, local548, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 >> 7, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 >> 7, !TextureOpBrightness.aClass50_Sub1_1.aBoolean295);
 			CubeMapSpecularEffect.method2701();
+			// ABOVE_SCENE: the scene is complete on the frame and the overheads have
+			// not been drawn yet, so these overlays sit on the world and under
+			// everything the game draws over it.
+			OverlayCompositor.composeScene(MonoStereoData.aClass19_16);
 			if (VertexDeclarationComponent.anInt6667 == 30) {
 				Class92.method2429(local115, local117, local113, local119);
 				Class65.method4027(local113, local117, local119, local115);
 				MusicPatch.method4395(local117, local113, local115, local119);
 				Class186.method4157(local115, local113, local119, local117);
 			}
+			// UNDER_WIDGETS: the overheads and chat heads are drawn, the widgets
+			// are not, so these overlays cover the world and its overheads but sit
+			// under the interface.
+			OverlayCompositor.composeAboveOverheads(MonoStereoData.aClass19_16);
 			GameShell.method873();
 			Class4_Sub23.anInt3197 = local127;
 			TextureOpIrregularBricks.anInt2024 = local164;

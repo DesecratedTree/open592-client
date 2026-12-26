@@ -17,8 +17,8 @@ import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.deob.GlVboElementsArrayBuffer;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
 import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.deob.Class136;
 import com.jagex.game.runetek5.graphics.model.Model;

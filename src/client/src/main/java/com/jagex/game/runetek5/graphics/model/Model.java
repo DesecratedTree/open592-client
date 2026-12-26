@@ -22,14 +22,14 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class22;
-import com.jagex.game.runetek5.deob.MouseManager;
+import com.jagex.game.runetek5.client.input.mouse.MouseManager;
 import com.jagex.game.runetek5.preference.Preference;
 
 import com.jagex.game.runetek5.graphics.model.*;
 import com.jagex.game.runetek5.deob.Class56;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 @OriginalClass("client!t")
 public abstract class Model {
@@ -53,6 +53,35 @@ public abstract class Model {
 
 	@OriginalMember(owner = "client!t", name = "MA", descriptor = "()I")
 	public abstract int setOffsets();
+
+	/**
+	 * How many vertices the model keeps in model space, for a caller that needs
+	 * the shape the client drew rather than a box around it. Models that do not
+	 * expose them report none, and such a caller skips the model.
+	 *
+	 * @see #hullVertexX()
+	 */
+	public int hullVertexCount() {
+		return 0;
+	}
+
+	/**
+	 * The model's vertex x in model space, or null when the model does not keep
+	 * them where a caller can read them.
+	 */
+	public int[] hullVertexX() {
+		return null;
+	}
+
+	/** The model's vertex y in model space, or null; see {@link #hullVertexX()}. */
+	public int[] hullVertexY() {
+		return null;
+	}
+
+	/** The model's vertex z in model space, or null; see {@link #hullVertexX()}. */
+	public int[] hullVertexZ() {
+		return null;
+	}
 
 	@OriginalMember(owner = "client!t", name = "a", descriptor = "(IIZIILclient!pt;Lclient!pt;II)V")
 	public final void method4883(@OriginalArg(0) int arg0, @OriginalArg(1) int arg1, @OriginalArg(2) boolean arg2, @OriginalArg(3) int arg3, @OriginalArg(4) int arg4, @OriginalArg(5) Class4_Sub1_Sub17 arg5, @OriginalArg(6) Class4_Sub1_Sub17 arg6, @OriginalArg(7) int arg7) {

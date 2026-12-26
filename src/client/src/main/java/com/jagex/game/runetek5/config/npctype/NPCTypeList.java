@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.npctype;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -14,22 +15,20 @@ import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 import com.jagex.game.runetek5.deob.Class204;
 import com.jagex.game.runetek5.deob.Class21;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.deob.Class65;
-import com.jagex.game.runetek5.deob.Class7;
 import com.jagex.game.runetek5.deob.Static231;
 import com.jagex.game.runetek5.deob.k;
-import com.jagex.game.runetek5.config.npctype.*;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.GpuFaceNormal;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.deob.FloType;
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.config.item.ItemType;

@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.tile.Class7;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -10,12 +13,9 @@ import com.jagex.game.runetek5.buffer.Packet;
 
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.config.mec.MECType;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 @OriginalClass("client!eb")
 public final class Class58 {
 

@@ -1,26 +1,26 @@
 package com.jagex.game.runetek5.entity;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
+import com.jagex.game.runetek5.core.datastruct.ParallelSort;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.core.io.BufferedSocket;
-import com.jagex.game.runetek5.deob.Class103;
+import com.jagex.game.runetek5.scene.Class103;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static145;
 import com.jagex.game.runetek5.deob.Static283;
-import com.jagex.game.runetek5.deob.Static459;
 import com.jagex.game.runetek5.entity.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class190;
 import com.jagex.game.runetek5.QuickChatPhrase;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteTypeList;
@@ -29,16 +29,15 @@ import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBright
 import com.jagex.game.runetek5.config.cursor.CursorTypeList;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.deob.Class38;
-import com.jagex.game.runetek5.deob.Class10;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.Class27_Sub3;
-import com.jagex.game.runetek5.deob.Class14;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub3;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageType;
 @OriginalClass("client!md")
@@ -97,7 +96,7 @@ public class EntityNode {
 				local72 = CursorTypeList.aClass103Array1[local66];
 				local128[local66] = local72.anInt3173 * local72.anInt3174;
 			}
-			Class14.method214(CursorTypeList.aClass103Array1, local128);
+			ParallelSort.sort(local128, CursorTypeList.aClass103Array1, 0, local128.length - 1);
 		}
 		return CursorTypeList.aClass103Array1;
 	}

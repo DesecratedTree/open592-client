@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.shader.Class210;
+import com.jagex.game.runetek5.graphics.shader.Class267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -12,10 +14,9 @@ import jaggl.OpenGL;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.js5.request.RequestManager;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class27_Sub3;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub3;
 import com.jagex.game.runetek5.graphics.gl.OpenGlCubeTextureGenerator;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;

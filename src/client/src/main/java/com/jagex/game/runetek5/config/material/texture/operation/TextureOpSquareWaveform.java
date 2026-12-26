@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.config.material.texture.operation;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -8,14 +9,12 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
-import com.jagex.game.runetek5.deob.Static459;
 
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.deob.Huffman;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;

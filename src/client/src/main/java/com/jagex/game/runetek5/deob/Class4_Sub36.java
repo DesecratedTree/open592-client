@@ -1,4 +1,14 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.scene.render.Class70_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class25;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2_Sub3;
+
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -8,7 +18,6 @@ import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.sign.SignedResource;
 
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -16,33 +25,22 @@ import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.gameobject.GameObject;
 import com.jagex.game.runetek5.entity.DynamicWall;
 
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class4_Sub19;
-import com.jagex.game.runetek5.deob.Class190;
-import com.jagex.game.runetek5.deob.Class26;
 import com.jagex.game.runetek5.config.identitykit.IdkType;
-import com.jagex.game.runetek5.deob.Class120;
 import com.jagex.game.runetek5.toolkit.opengl.GlParticleRenderer;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
 import com.jagex.game.runetek5.graphics.font.FontMetrics;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.config.struct.StructTypeList;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.graphics.model.particle.PointEntity;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.cache.node.PingRequest;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
-import com.jagex.game.runetek5.deob.Class70;
 import com.jagex.game.runetek5.config.flo.FloTypeList;
-import com.jagex.game.runetek5.deob.Class21;
-import com.jagex.game.runetek5.deob.Class14;
-import com.jagex.game.runetek5.deob.Huffman;
-import com.jagex.game.runetek5.deob.Class70_Sub1;
-import com.jagex.game.runetek5.deob.Class25;
-import com.jagex.game.runetek5.deob.Class48;
+import com.jagex.game.runetek5.graphics.texture.Class48;
+import com.jagex.game.runetek5.scene.light.Class191;
 @OriginalClass("client!ov")
 public final class Class4_Sub36 extends Country {
 

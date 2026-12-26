@@ -1,4 +1,9 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.client.menu.MenuSelection;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.network.packet.InboundPackets;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import com.jagex.game.runetek5.client.ui.InterfaceHookQueue;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -9,100 +14,69 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.cache.node.impl.SpriteRenderNode;
 
 import java.io.IOException;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.client.GameShell;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.config.sequence.frameset.AnimBase;
-import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub5;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.core.io.DummyInputStream;
-import com.jagex.game.runetek5.deob.Class120;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpTile;
-import com.jagex.game.runetek5.deob.Class196;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
-import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.deob.FloType;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.config.material.texture.TextureOpKaleidoscope;
-import com.jagex.game.runetek5.deob.Class135;
 import com.jagex.game.runetek5.graphics.model.normal.ModelNormalsGL;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.toolkit.opengl.OpenGLTextureCache;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.toolkit.opengl.GlRenderList;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub1;
 import com.jagex.game.runetek5.cache.node.lru.ProjectileAnimationNode;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
-import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.sprite.SpriteGL;
-import com.jagex.game.runetek5.deob.Class70;
-import com.jagex.game.runetek5.deob.Class191;
 import com.jagex.game.runetek5.graphics.texture.RectangularTextureGL;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
-import com.jagex.game.runetek5.deob.TileLighting;
-import com.jagex.game.runetek5.deob.Class4_Sub9;
-import com.jagex.game.runetek5.deob.SpotAnimation;
-import com.jagex.game.runetek5.deob.Class190;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
 import com.jagex.game.runetek5.cache.node.lru.ParticleEffector;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
-import com.jagex.game.runetek5.deob.Class16_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4;
 import com.jagex.game.runetek5.cache.node.HashTable;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub23;
-import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.TextureOpBlend;
-import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
-import com.jagex.game.runetek5.deob.Class7;
-import com.jagex.game.runetek5.deob.Class6;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub23;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBlend;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import com.jagex.game.runetek5.EnvironmentSampler;
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.graphics.light.LightGL;
-import com.jagex.game.runetek5.deob.Class145_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
 import com.jagex.game.runetek5.sound.jagtheora.MidiPcmStream;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
-import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub35;
-import com.jagex.game.runetek5.deob.Class4_Sub45;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSprite;
-import com.jagex.game.runetek5.deob.Class193;
-import com.jagex.game.runetek5.deob.Class95_Sub3;
-import com.jagex.game.runetek5.deob.Class50_Sub1;
-import com.jagex.game.runetek5.deob.Class105;
-import com.jagex.game.runetek5.deob.Class208;
-import com.jagex.game.runetek5.deob.Class154;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpDiagonalWaves;
-import com.jagex.game.runetek5.deob.DequeIterator;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
-import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.graphics.model.particle.EmissiveTriangle;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
-import com.jagex.game.runetek5.deob.Class21;
-import com.jagex.game.runetek5.deob.Class58;
 import com.jagex.game.runetek5.js5.request.RequestManager;
 import com.jagex.game.runetek5.config.rsinterface.Component;
+import com.jagex.game.runetek5.scene.light.Class191;
 @OriginalClass("client!wa")
 public abstract class Class174 {
 
@@ -179,21 +153,20 @@ public abstract class Class174 {
 		if (!Class4_Sub6_Sub22.aBoolean411) {
 			OpenGl2DImageTexture.method4198();
 		}
-		for (@Pc(38) int local38 = 0; local38 < 100 && Class6.method4188(); local38++) {
-		}
+		InboundPackets.processTick();
 		if (VertexDeclarationComponent.anInt6667 != 30) {
 			return;
 		}
 		Class191.method4336(BasType.aClass215_54.method4926(), ParticleNode.aClass4_Sub12_Sub1_5);
 		if (NativeBillboardFace.aClass4_Sub42_2 == null) {
-			if (StillWaterEffect.aLong212 <= Class168.method3962()) {
+			if (StillWaterEffect.aLong212 <= Class168.now()) {
 				NativeBillboardFace.aClass4_Sub42_2 = Class4_Sub6_Sub35.aClass256_1.requestPing(Class191.aString54);
 			}
 		} else if (NativeBillboardFace.aClass4_Sub42_2.ping != -1) {
 			PingWorker.method5476(Class21.aClass215_7);
 			ParticleNode.aClass4_Sub12_Sub1_5.method2524(NativeBillboardFace.aClass4_Sub42_2.ping);
 			NativeBillboardFace.aClass4_Sub42_2 = null;
-			StillWaterEffect.aLong212 = Class168.method3962() + 30000L;
+			StillWaterEffect.aLong212 = Class168.now() + 30000L;
 		}
 		@Pc(99) Class4_Sub5 local99 = (Class4_Sub5) Component.aClass183_47.method4140();
 		@Pc(119) int local119;
@@ -203,7 +176,7 @@ public abstract class Class174 {
 		@Pc(227) int local227;
 		@Pc(234) int local234;
 		@Pc(246) int local246;
-		if (local99 != null || Class168.method3962() - 2000L > HookRequest.aLong177) {
+		if (local99 != null || Class168.now() - 2000L > HookRequest.aLong177) {
 			@Pc(116) boolean local116 = false;
 			local119 = ParticleNode.aClass4_Sub12_Sub1_5.currentPosition;
 			for (@Pc(124) Class4_Sub5 local124 = (Class4_Sub5) Class4_Sub6_Sub31.aClass183_42.method4140(); local124 != null && ParticleNode.aClass4_Sub12_Sub1_5.currentPosition - local119 < 240; local124 = (Class4_Sub5) Class4_Sub6_Sub31.aClass183_42.method4144()) {
@@ -557,11 +530,11 @@ public abstract class Class174 {
 			}
 			Class4_Sub21_Sub2.method3168(local416, OpenGLTextureCache.anInt1771 + Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseY[0], Static1.aClass16_Sub1_Sub5_Sub1_1.movementBaseX[0] + Class50_Sub1.anInt3453);
 		}
-		ObjStackEntity.method730();
+		MenuSelection.process();
 		for (local416 = 0; local416 < 5; local416++) {
 			@Pc(1675) int local1675 = Class95_Sub3.anIntArray486[local416]++;
 		}
-		if (TextureOpKaleidoscope.aBoolean256 && FloType.aLong119 < Class168.method3962() - 60000L) {
+		if (TextureOpKaleidoscope.aBoolean256 && FloType.aLong119 < Class168.now() - 60000L) {
 			Class190.method4216();
 		}
 		Class105.anInt6744++;

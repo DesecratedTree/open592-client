@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5;
 
+import com.jagex.game.runetek5.graphics.sprite.SpriteSM;
+
 import java.awt.Canvas;
 import java.awt.Graphics;
 import java.awt.Rectangle;
@@ -17,8 +19,8 @@ import com.jagex.game.runetek5.client.render.MergedModelCache;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
 import com.jagex.game.runetek5.deob.Class145_Sub2;
-import com.jagex.game.runetek5.deob.Class31_Sub2;
-import com.jagex.game.runetek5.deob.Class57_Sub1_Sub1;
+import com.jagex.game.runetek5.scene.ground.Class31_Sub2;
+import com.jagex.game.runetek5.graphics.sprite.Class57_Sub1_Sub1;
 import com.jagex.game.runetek5.deob.Class65;
 import com.jagex.game.runetek5.deob.Static347;
 import com.jagex.game.runetek5.deob.da;
@@ -38,12 +40,16 @@ import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 
 import com.jagex.game.runetek5.JavaModel;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
+import com.jagex.game.runetek5.graphics.SoftwarePresenter;
 @OriginalClass("client!bc")
 public final class JavaToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 
 	@OriginalMember(owner = "client!bc", name = "t", descriptor = "Ljava/awt/Canvas;")
 	private Canvas canvas;
+
+	/** AWT back buffer for software frames; null until the first present. */
+	private SoftwarePresenter presenter;
 
 	@OriginalMember(owner = "client!bc", name = "w", descriptor = "I")
 	private int lastTickTime;
@@ -1263,6 +1269,10 @@ public final class JavaToolkit extends com.jagex.game.runetek5.graphics.Toolkit 
 			TextureType.method3281(true, false);
 			this.colourTables = false;
 		}
+		if (this.presenter != null) {
+			this.presenter.release();
+			this.presenter = null;
+		}
 		this.aClass4_Sub22_1 = null;
 		this.canvas = null;
 		this.aClass102_3 = null;
@@ -1587,6 +1597,17 @@ public final class JavaToolkit extends com.jagex.game.runetek5.graphics.Toolkit 
 	public void method4247() {
 		if (this.canvas == null || this.aClass4_Sub22_1 == null) {
 			throw new IllegalStateException("off");
+		}
+		if (this.presenter == null) {
+			this.presenter = new SoftwarePresenter(this.canvas);
+		}
+		try {
+			// Flip a complete back buffer when the peer supports one; the direct
+			// blit below is only the offscreen/unsupported fallback.
+			if (this.presenter.present(this.aClass4_Sub22_1)) {
+				return;
+			}
+		} catch (Throwable ignored) {
 		}
 		Graphics graphics = null;
 		try {
@@ -2036,6 +2057,10 @@ public final class JavaToolkit extends com.jagex.game.runetek5.graphics.Toolkit 
 	@OriginalMember(owner = "client!bc", name = "b", descriptor = "(Ljava/awt/Canvas;)V")
 	@Override
 	public void setCanvas(@OriginalArg(0) Canvas canvas2) {
+		if (this.presenter != null && this.canvas != canvas2) {
+			this.presenter.release();
+			this.presenter = null;
+		}
 		if (canvas2 == null) {
 			this.canvas = null;
 			this.aClass4_Sub22_1 = null;

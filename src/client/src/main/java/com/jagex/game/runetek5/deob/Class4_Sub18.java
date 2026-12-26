@@ -1,4 +1,9 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.core.datastruct.Static459;
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -10,7 +15,6 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.net.Socket;
 import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -19,46 +23,30 @@ import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
-import com.jagex.game.runetek5.deob.Class65;
-import com.jagex.game.runetek5.deob.Class22;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
 import com.jagex.game.runetek5.config.npc.NPCType;
-import com.jagex.game.runetek5.deob.Class105;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
-import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
-import com.jagex.game.runetek5.deob.JavaFallbackSurface;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
-import com.jagex.game.runetek5.deob.Class196;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.OpenGLArbTextureCubeMapGenerator;
 import com.jagex.game.runetek5.entity.pathingentity.EasedAngle;
-import com.jagex.game.runetek5.deob.Class4_Sub36;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.cache.FileOnDisk;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
-import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.deob.WaterfallEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.WaterfallEffect;
 import com.jagex.game.runetek5.cache.node.MemoryPool;
-import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
-import com.jagex.game.runetek5.deob.Class189;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class4_Sub7;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
-import com.jagex.game.runetek5.deob.TileMessage;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
-import com.jagex.game.runetek5.deob.Class177;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.LegacyMouseManager;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
+import com.jagex.game.runetek5.client.runelite.WidgetEventHook;
+import com.jagex.game.runetek5.graphics.software.JavaFallbackSurface;
 @OriginalClass("client!fl")
 public final class Class4_Sub18 extends Country {
 
@@ -148,6 +136,7 @@ public final class Class4_Sub18 extends Country {
 					}
 				}
 			}
+			WidgetEventHook.postLoaded(arg0);
 			TileMessage.aBooleanArray25[arg0] = true;
 			return true;
 		} else {
@@ -158,14 +147,14 @@ public final class Class4_Sub18 extends Country {
 	public static int method2035() {
 		try {
 			if (EasedAngle.anInt862 == 0) {
-				if (Class105.aLong210 > Class168.method3962() - 5000L) {
+				if (Class105.aLong210 > Class168.now() - 5000L) {
 					return 0;
 				}
 				HookRequest.aClass199_8 = Class126.aClass66_4.method1728(BufferedSocket.aString4, Class189.anInt5435);
-				Class4_Sub3.aLong14 = Class168.method3962();
+				Class4_Sub3.aLong14 = Class168.now();
 				EasedAngle.anInt862 = 1;
 			}
-			if (Class168.method3962() > Class4_Sub3.aLong14 + 30000L) {
+			if (Class168.now() > Class4_Sub3.aLong14 + 30000L) {
 				return Class22.method526(1000);
 			}
 			@Pc(78) int local78;
@@ -236,7 +225,7 @@ public final class Class4_Sub18 extends Country {
 				Class164.aByteArray64 = null;
 				WaterfallEffect.anInt5132 = 0;
 				EasedAngle.anInt862 = 0;
-				Class105.aLong210 = Class168.method3962();
+				Class105.aLong210 = Class168.now();
 				return 0;
 			} else {
 				return Class22.method526(1002);

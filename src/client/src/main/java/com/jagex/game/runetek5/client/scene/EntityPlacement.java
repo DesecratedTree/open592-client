@@ -4,21 +4,18 @@ import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
 import com.jagex.game.runetek5.core.io.BufferedSocket;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Class193;
 import com.jagex.game.runetek5.deob.Class38;
-import com.jagex.game.runetek5.deob.Class48;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.graphics.texture.Class48;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
-import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.Static1;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static283;
 import com.jagex.game.runetek5.deob.Static298;
 import com.jagex.game.runetek5.deob.Static99;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
@@ -47,9 +44,9 @@ public final class EntityPlacement {
 
 	private static PathingEntity entityAt(int index, int playerCount, int[] playerIds) {
 		if (index < playerCount) {
-			return Static267.aClass16_Sub1_Sub5_Sub1Array1[playerIds[index]];
+			return SceneEntities.player(playerIds[index]);
 		}
-		return Class93.aClass16_Sub1_Sub5_Sub2Array1[TextureOpBoxBlur.anIntArray412[index - playerCount]];
+		return SceneEntities.npc(TextureOpBoxBlur.anIntArray412[index - playerCount]);
 	}
 
 	public static void resetDrawPriorities() {
@@ -118,13 +115,31 @@ public final class EntityPlacement {
 				entity.isHidden = true;
 				continue;
 			}
-			if (entity instanceof PlayerEntity && entity.aClass4_Sub23_3 != null && Shadow.anInt5323 >= entity.aClass4_Sub23_3.anInt3191 && Shadow.anInt5323 < entity.aClass4_Sub23_3.anInt3202) {
-				((PlayerEntity) entity).shouldSuppressMovingAnimation = false;
-			}
 			entity.isHidden = false;
-			entity.anInt6889 = BufferedSocket.method135(entity.anInt6893, entity.aByte82, entity.anInt6892);
-			Class193.method4385(entity, true);
+			place(entity);
 		}
+	}
+
+	public static void positionUnaligned() {
+		int players = Class4_Sub7.anInt606;
+		int[] ids = Static99.anIntArray157;
+		int count = Class48.aBoolean508 ? players : players + Class10.anInt163;
+		for (int i = 0; i < count; i++) {
+			PathingEntity entity = entityAt(i, players, ids);
+			if (entity.worldPriority >= 0 && !aligned(entity.anInt6893, entity.anInt6892, entity.getSize())) {
+				place(entity);
+			}
+		}
+	}
+
+	private static void place(PathingEntity entity) {
+		if (entity instanceof PlayerEntity && entity.aClass4_Sub23_3 != null
+				&& Shadow.anInt5323 >= entity.aClass4_Sub23_3.anInt3191
+				&& Shadow.anInt5323 < entity.aClass4_Sub23_3.anInt3202) {
+			((PlayerEntity) entity).shouldSuppressMovingAnimation = false;
+		}
+		entity.anInt6889 = BufferedSocket.method135(entity.anInt6893, entity.aByte82, entity.anInt6892);
+		Class193.method4385(entity, true);
 	}
 
 	private static boolean claimTiles(PathingEntity entity, int size) {
@@ -182,7 +197,7 @@ public final class EntityPlacement {
 		int[] ids = Static99.anIntArray157;
 		boolean suppress = suppressAnimations(TextureOpBrightness.aClass50_Sub1_1.anInt3433, count);
 		for (int i = 0; i < count; i++) {
-			PlayerEntity player = Static267.aClass16_Sub1_Sub5_Sub1Array1[ids[i]];
+			PlayerEntity player = SceneEntities.player(ids[i]);
 			if (!player.hasAppearance()) {
 				player.worldPriority = -1;
 				continue;
@@ -193,7 +208,7 @@ public final class EntityPlacement {
 				continue;
 			}
 			player.shouldSuppressMovingAnimation = player.aBoolean562 && suppress;
-			if (player == Static1.aClass16_Sub1_Sub5_Sub1_1) {
+			if (player == SceneEntities.localPlayer()) {
 				player.worldPriority = Integer.MAX_VALUE;
 				continue;
 			}
@@ -210,7 +225,7 @@ public final class EntityPlacement {
 
 	private static void scoreNpcs() {
 		for (int i = 0; i < Class10.anInt163; i++) {
-			NPCEntity npc = Class93.aClass16_Sub1_Sub5_Sub2Array1[TextureOpBoxBlur.anIntArray412[i]];
+			NPCEntity npc = SceneEntities.npc(TextureOpBoxBlur.anIntArray412[i]);
 			if (!npc.hasType() || !npc.npcType.resolvesToNpc(Class4_Sub6_Sub24.aClass114_1)) {
 				npc.worldPriority = -1;
 				continue;
@@ -240,13 +255,13 @@ public final class EntityPlacement {
 			@Pc(226) Class38 target = Class183.aClass38Array1[i];
 			if (target != null) {
 				if (target.anInt891 == 1) {
-					@Pc(237) NPCEntity npc = Class93.aClass16_Sub1_Sub5_Sub2Array1[target.anInt885];
+					@Pc(237) NPCEntity npc = SceneEntities.npc(target.anInt885);
 					if (npc != null && npc.worldPriority >= 0) {
 						npc.worldPriority += 2048;
 					}
 				} else if (target.anInt891 == 10) {
-					@Pc(258) PlayerEntity player = Static267.aClass16_Sub1_Sub5_Sub1Array1[target.anInt885];
-					if (player != null && player != Static1.aClass16_Sub1_Sub5_Sub1_1 && player.worldPriority >= 0) {
+					@Pc(258) PlayerEntity player = SceneEntities.player(target.anInt885);
+					if (player != null && player != SceneEntities.localPlayer() && player.worldPriority >= 0) {
 						player.worldPriority += 2048;
 					}
 				}

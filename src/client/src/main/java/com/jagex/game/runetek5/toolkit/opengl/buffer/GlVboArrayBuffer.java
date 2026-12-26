@@ -8,14 +8,12 @@ import org.openrs2.deob.annotation.OriginalMember;
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.deob.Static347;
 import com.jagex.game.runetek5.deob.Static411;
 
-import com.jagex.game.runetek5.toolkit.opengl.buffer.*;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
 import com.jagex.game.runetek5.deob.Class92;
 @OriginalClass("client!mq")

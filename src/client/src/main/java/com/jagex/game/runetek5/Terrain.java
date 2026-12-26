@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5;
+import com.jagex.game.runetek5.client.scene.SceneLighting;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Static242;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+import com.jagex.game.runetek5.graphics.shader.Class225;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -14,25 +18,21 @@ import com.jagex.game.runetek5.deob.Class65;
 import com.jagex.game.runetek5.deob.FloType;
 import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static211;
-import com.jagex.game.runetek5.deob.Static242;
 import com.jagex.game.runetek5.deob.Static363;
-import com.jagex.game.runetek5.deob.Static73;
+import com.jagex.game.runetek5.scene.Static73;
 import com.jagex.game.runetek5.scene.CollisionMap;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Static145;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.*;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.preference.Preference;
-import com.jagex.game.runetek5.deob.PositionedGfx;
+import com.jagex.game.runetek5.entity.PositionedGfx;
 import com.jagex.game.runetek5.deob.Class4_Sub14;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.tools.Isaac;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.deob.Class111;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.deob.Class75;
@@ -42,37 +42,31 @@ import com.jagex.game.runetek5.deob.Class208;
 import com.jagex.game.runetek5.graphics.JavaBillboardFace;
 import com.jagex.game.runetek5.toolkit.opengl.GlParticleRenderer;
 import com.jagex.game.runetek5.deob.Class154;
-import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.deob.Class145_Sub2;
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class48_Sub1_Sub1;
-import com.jagex.game.runetek5.config.particle.ParticleProducerType;
-import com.jagex.game.runetek5.deob.Class9_Sub4;
+import com.jagex.game.runetek5.graphics.texture.Class48_Sub1_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub4;
 import com.jagex.game.runetek5.config.sequence.SeqTypeList;
 import com.jagex.game.runetek5.deob.Class149;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
-import com.jagex.game.runetek5.deob.ObjStackEntity;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub26;
+import com.jagex.game.runetek5.entity.grounditem.ObjStackEntity;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboArrayBuffer;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub25;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub25;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
 import com.jagex.game.runetek5.graphics.model.Mesh;
 import com.jagex.game.runetek5.config.loctype.LocTypeList;
 import com.jagex.game.runetek5.cache.node.lru.CacheableNode;
 import com.jagex.game.runetek5.deob.Class135;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class16_Sub5_Sub1;
-import com.jagex.game.runetek5.deob.Class191;
-import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
-import com.jagex.game.runetek5.ByteArrayWrapper;
-import com.jagex.game.runetek5.JavaThreadResource;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5_Sub1;
+import com.jagex.game.runetek5.scene.light.Class191;
 import com.jagex.game.runetek5.config.idktype.IDKTypeList;
 import com.jagex.game.runetek5.graphics.texture.RectangularTextureGL;
 import com.jagex.game.runetek5.deob.Class4_Sub21_Sub2;
 import com.jagex.game.runetek5.entity.PathingEntity;
-import com.jagex.game.runetek5.deob.Class225;
 @OriginalClass("client!wj")
 public class Terrain {
 
@@ -385,7 +379,7 @@ public class Terrain {
 				Class4_Sub6_Sub26.method3958();
 			}
 			if (Static242.aBoolean418) {
-				ParticleProducerType.method3118();
+				SceneLighting.applyPending();
 			}
 		}
 		for (local44 = 0; local44 < this.anInt7302; local44++) {

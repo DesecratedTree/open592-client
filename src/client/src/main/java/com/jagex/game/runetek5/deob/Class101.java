@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.client.menu.MenuState;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -13,9 +15,7 @@ import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.config.material.texture.TextureOperation;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
-import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectiveRipplingWaterEffect;
-import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.graphics.sprite.SpriteDrawQueue;
 @OriginalClass("client!hv")
 public final class Class101 {
@@ -228,7 +228,7 @@ public final class Class101 {
 			if (local8.anInt5699 >= 2000) {
 				local8.anInt5699 -= 2000;
 			}
-			return local8.anInt5699 == 1002;
+			return local8.anInt5699 == 1002 && !MenuState.hasForcedDefault();
 		}
 	}
 @OriginalMember(owner = "client!hv", name = "a", descriptor = "(III)I")

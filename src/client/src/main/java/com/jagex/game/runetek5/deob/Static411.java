@@ -1,13 +1,17 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.render.Class70;
+import com.jagex.game.runetek5.client.camera.Class3_Sub4;
+
+import com.jagex.game.runetek5.scene.tile.Class164;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Class70;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class170;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSquareWaveform;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpVoronoiNoise;

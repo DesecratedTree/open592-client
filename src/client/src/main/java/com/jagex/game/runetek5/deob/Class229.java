@@ -12,22 +12,22 @@ import java.io.IOException;
 import java.net.Socket;
 import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub2;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.deob.Class196;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.deob.Class189;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
-import com.jagex.game.runetek5.deob.Class191;
+import com.jagex.game.runetek5.scene.light.Class191;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub8;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub8;
 import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.deob.Class26;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub31;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 @OriginalClass("client!tn")
 public final class Class229 {
 

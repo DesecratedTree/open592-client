@@ -42,7 +42,7 @@ public final class JavaDefaultSurface extends EnvironmentContext {
 		this.clipBox.height = arg4;
 		this.clipBox.width = arg1;
 		arg3.setClip(this.clipBox);
-		arg3.drawImage(this.image, 0, 0, this.aCanvas4);
+		arg3.drawImage(this.image, 0, 0, null);
 		arg3.setClip(this.clip);
 	}
 
@@ -63,6 +63,8 @@ public final class JavaDefaultSurface extends EnvironmentContext {
 	@OriginalMember(owner = "client!hs", name = "a", descriptor = "(IIILjava/awt/Graphics;)V")
 	@Override
 	public void method4608(@OriginalArg(3) Graphics arg0) {
-		arg0.drawImage(this.image, 0, 0, this.aCanvas4);
+		// A null observer makes the blit synchronous: the caller may dispose the
+		// Graphics immediately (and the back buffer may be flipped right after).
+		arg0.drawImage(this.image, 0, 0, null);
 	}
 }

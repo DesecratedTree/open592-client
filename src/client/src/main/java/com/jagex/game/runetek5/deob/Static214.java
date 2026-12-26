@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+
+import com.jagex.game.runetek5.scene.tile.Class164;
 
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
@@ -7,16 +10,11 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
 import com.jagex.game.runetek5.graphics.NativeBillboardFace;
-import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.graphics.JavaBillboardFace;
 import com.jagex.game.runetek5.graphics.light.LightGL;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.deob.Class177;
-import com.jagex.game.runetek5.deob.Class111;
-import com.jagex.game.runetek5.deob.Class4_Sub18;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
 import com.jagex.game.runetek5.graphics.model.particle.EffectiveVertex;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 public final class Static214 {

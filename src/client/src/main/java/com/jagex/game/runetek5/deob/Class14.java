@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.core.datastruct.ParallelSort;
 import java.awt.Component;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -10,9 +11,8 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.deob.Class4_Sub31;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
-import com.jagex.game.runetek5.deob.Class4_Sub41;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub41;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 @OriginalClass("client!hh")
 public abstract class Class14 {
@@ -50,6 +50,6 @@ public abstract class Class14 {
 	}
 @OriginalMember(owner = "client!hh", name = "a", descriptor = "([Ljava/lang/Object;[IZ)V")
 	public static void method214(@OriginalArg(0) Object[] arg0, @OriginalArg(1) int[] arg1) {
-		Class4_Sub31.method3813(arg1, arg1.length - 1, 0, arg0);
+		ParallelSort.sort(arg1, arg0, 0, arg1.length - 1);
 	}
 }

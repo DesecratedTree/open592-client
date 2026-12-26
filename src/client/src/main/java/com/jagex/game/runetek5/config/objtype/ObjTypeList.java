@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.objtype;
+import com.jagex.game.runetek5.graphics.shader.Class225;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -23,23 +24,21 @@ import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.deob.Static32;
 import com.jagex.game.runetek5.entity.PlayerEntity;
-import com.jagex.game.runetek5.config.objtype.*;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
-import com.jagex.game.runetek5.deob.Class164;
+import com.jagex.game.runetek5.scene.tile.Class164;
 import com.jagex.game.runetek5.ParticleList;
-import com.jagex.game.runetek5.deob.Class4_Sub41;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub41;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
-import com.jagex.game.runetek5.deob.GameCanvas;
+import com.jagex.game.runetek5.client.window.GameCanvas;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
 import com.jagex.game.runetek5.graphics.model.Model;
-import com.jagex.game.runetek5.deob.PositionedGfx;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
+import com.jagex.game.runetek5.entity.PositionedGfx;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
 import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 import com.jagex.game.runetek5.deob.Class92;
-import com.jagex.game.runetek5.deob.Class225;
 @OriginalClass("client!ro")
 public final class ObjTypeList {
 

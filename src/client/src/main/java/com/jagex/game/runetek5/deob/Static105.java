@@ -13,12 +13,10 @@ import com.jagex.game.runetek5.client.loading.loader.Js5GroupLoader;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.config.item.ItemType;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 public final class Static105 {
 
-	@OriginalMember(owner = "client!fe", name = "a", descriptor = "I")
-	public static int anInt2321;
 
 	@OriginalMember(owner = "client!fe", name = "c", descriptor = "F")
 	public static float aFloat78;

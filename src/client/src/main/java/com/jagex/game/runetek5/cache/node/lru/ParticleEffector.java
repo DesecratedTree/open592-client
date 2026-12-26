@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.cache.node.lru.*;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.config.quickchat.QuickchatMessageTypeList;
 import com.jagex.game.runetek5.deob.Class183;
-import com.jagex.game.runetek5.deob.Class16_Sub5_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5_Sub2;
 import com.jagex.game.runetek5.cache.node.lru.ProjectileAnimationNode;
 import com.jagex.game.runetek5.config.idktype.IDKTypeList;
 import com.jagex.game.runetek5.deob.Huffman;

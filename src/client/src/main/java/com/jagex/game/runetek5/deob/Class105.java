@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.graphics.loginscreen.Class78_Sub1;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -18,9 +19,9 @@ import com.jagex.game.runetek5.sign.SignLink;
 import com.jagex.game.runetek5.Skybox;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;
 import com.jagex.game.runetek5.deob.Class189;
-import com.jagex.game.runetek5.deob.Class191;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub8;
+import com.jagex.game.runetek5.scene.light.Class191;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub8;
 import com.jagex.game.runetek5.deob.Class222;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.botdetection.ReflectionCheck;

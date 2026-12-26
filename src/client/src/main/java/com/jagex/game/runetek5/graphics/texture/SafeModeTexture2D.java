@@ -8,11 +8,8 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.Country;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.graphics.texture.*;
-import com.jagex.game.runetek5.graphics.texture.SafeModeTexture2D;
 @OriginalClass("client!si")
 public final class SafeModeTexture2D extends Country {
 

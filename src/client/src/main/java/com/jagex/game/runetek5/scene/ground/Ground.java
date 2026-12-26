@@ -11,7 +11,6 @@ import com.jagex.game.runetek5.deob.ra;
 import com.jagex.game.runetek5.deob.s;
 import com.jagex.game.runetek5.toolkit.opengl.effect.UnlitEffect;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -21,7 +20,6 @@ import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.graphics.font.AbstractFontRenderer;
 
-import com.jagex.game.runetek5.scene.ground.*;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
 import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMandelbrot;

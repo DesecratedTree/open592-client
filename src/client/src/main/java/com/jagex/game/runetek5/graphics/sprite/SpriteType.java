@@ -1,17 +1,16 @@
 package com.jagex.game.runetek5.graphics.sprite;
 
+import com.jagex.game.runetek5.core.datastruct.Static459;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.Static459;
 
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.graphics.sprite.*;
 @OriginalClass("client!bb")
 public final class SpriteType {
 

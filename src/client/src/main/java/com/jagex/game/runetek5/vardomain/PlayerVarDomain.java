@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.vardomain;
 
+import com.jagex.game.runetek5.core.time.Class168;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -20,12 +21,13 @@ import com.jagex.game.runetek5.scene.CollisionMap;
 import com.jagex.game.runetek5.vardomain.*;
 import com.jagex.game.runetek5.toolkit.opengl.GlParticleRenderer;
 import com.jagex.game.runetek5.js5.request.Js5ResourceRequest;
-import com.jagex.game.runetek5.deob.Class168;
 import com.jagex.game.runetek5.deob.Class36;
 import com.jagex.game.runetek5.deob.Class95_Sub3_Sub1;
 import com.jagex.game.runetek5.client.input.keyboard.KeyRecordEntry;
+import com.jagex.game.runetek5.client.runelite.VarpEventHook;
 @OriginalClass("client!it")
 public final class PlayerVarDomain implements VarDomain {
+
 
 	@OriginalMember(owner = "client!it", name = "i", descriptor = "Lclient!ib;")
 	private CubeMapSpecularEffect aClass102_16 = new CubeMapSpecularEffect(128);
@@ -64,26 +66,28 @@ public final class PlayerVarDomain implements VarDomain {
 
 	@OriginalMember(owner = "client!it", name = "b", descriptor = "(III)V")
 	public void updateVarp(@OriginalArg(1) int arg0, @OriginalArg(2) int value) {
+		VarpEventHook.postVarp(arg0, value);
 		this.pendingVars[arg0] = value;
 		@Pc(24) Class4_Sub29 local24 = (Class4_Sub29) this.aClass102_16.method2700((long) arg0);
 		if (local24 == null) {
 			local24 = new Class4_Sub29(4611686018427387905L);
 			this.aClass102_16.method2703((long) arg0, local24);
 		} else if (local24.aLong153 != 4611686018427387905L) {
-			local24.aLong153 = Class168.method3962() + 500L | 0x4000000000000000L;
+			local24.aLong153 = Class168.now() + 500L | 0x4000000000000000L;
 			return;
 		}
 	}
 
 	@OriginalMember(owner = "client!it", name = "c", descriptor = "(III)V")
 	public void setVarValueInt(@OriginalArg(1) int arg0, @OriginalArg(2) int id) {
+		VarpEventHook.postVarClientInt(id);
 		this.activeVars[id] = arg0;
 		@Pc(23) Class4_Sub29 local23 = (Class4_Sub29) this.aClass102_16.method2700((long) id);
 		if (local23 == null) {
-			local23 = new Class4_Sub29(Class168.method3962() + 500L);
+			local23 = new Class4_Sub29(Class168.now() + 500L);
 			this.aClass102_16.method2703((long) id, local23);
 		} else {
-			local23.aLong153 = Class168.method3962() + 500L;
+			local23.aLong153 = Class168.now() + 500L;
 		}
 	}
 
@@ -100,7 +104,7 @@ public final class PlayerVarDomain implements VarDomain {
 
 	@OriginalMember(owner = "client!it", name = "a", descriptor = "(ZI)I")
 	public int removeNext(@OriginalArg(0) boolean arg0) {
-		@Pc(8) long local8 = Class168.method3962();
+		@Pc(8) long local8 = Class168.now();
 		for (@Pc(22) Class4_Sub29 local22 = arg0 ? (Class4_Sub29) this.aClass102_16.method2705() : (Class4_Sub29) this.aClass102_16.method2704(); local22 != null; local22 = (Class4_Sub29) this.aClass102_16.method2704()) {
 			if ((local22.aLong153 & 0x3FFFFFFFFFFFFFFFL) < local8) {
 				if ((local22.aLong153 & 0x4000000000000000L) != 0L) {

@@ -1,6 +1,6 @@
 package com.jagex.game.runetek5.client.camera;
 
-import com.jagex.game.runetek5.deob.Static384;
+import com.jagex.game.runetek5.client.input.keyboard.KeyState;
 
 /**
  * Routes mouse-wheel input between OSHD-style camera zoom, OSHD-style fog
@@ -19,10 +19,6 @@ public final class CameraZoomController {
 	private static final int JAGEX_KEY_ALT = 86;
 
 	private CameraZoomController() {
-	}
-
-	private static boolean isKeyHeld(int jagexKeycode) {
-		return Static384.aClass244_1 != null && Static384.aClass244_1.isKeyHeld(jagexKeycode);
 	}
 
 	/**
@@ -69,11 +65,11 @@ public final class CameraZoomController {
 	 * resolves to zoom; Ctrl+Shift and plain wheel pass through untouched.
 	 */
 	public static int routeWheel(int wheelNotches) {
-		if (tickFog(wheelNotches, isKeyHeld(JAGEX_KEY_ALT), isKeyHeld(JAGEX_KEY_CTRL))) {
+		if (tickFog(wheelNotches, KeyState.isHeld(JAGEX_KEY_ALT), KeyState.isHeld(JAGEX_KEY_CTRL))) {
 			CameraPreferences.save();
 			return 0;
 		}
-		if (tick(wheelNotches, isKeyHeld(JAGEX_KEY_CTRL), isKeyHeld(JAGEX_KEY_SHIFT))) {
+		if (tick(wheelNotches, KeyState.isHeld(JAGEX_KEY_CTRL), KeyState.isHeld(JAGEX_KEY_SHIFT))) {
 			CameraPreferences.save();
 			return 0;
 		}

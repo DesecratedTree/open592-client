@@ -21,7 +21,7 @@ import com.jagex.game.runetek5.toolkit.opengl.buffer.GlBitBuffer;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.toolkit.vertexdeclaration.VertexDeclarationComponent;
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class10;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
 import com.jagex.game.runetek5.FixedFunctionSpecularPass;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 @OriginalClass("client!mm")

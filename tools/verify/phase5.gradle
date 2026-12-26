@@ -1,0 +1,50 @@
+// Opt-in because these checks need a desktop, OpenGL and a local 592 JS5 service.
+rootProject { project ->
+    project.afterEvaluate {
+        def client = project.sourceSets.client
+        def classes = project.layout.buildDirectory.dir('phase5/classes')
+        def compile = project.tasks.register('compilePhaseFiveCheck', JavaCompile) {
+            source project.file('tools/verify/PhaseFiveCheck.java')
+            classpath = client.runtimeClasspath
+            destinationDirectory.set(classes)
+            options.compilerArgs.add('-proc:none')
+            javaCompiler = project.javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(8) }
+        }
+        def previous = null
+        ['vanilla', 'runelite'].each { mode ->
+            def earlier = previous
+            previous = project.tasks.register("checkPhaseFive${mode.capitalize()}", JavaExec) {
+                dependsOn compile
+                if (earlier != null) {
+                    dependsOn earlier
+                }
+                classpath = project.files(classes, client.runtimeClasspath)
+                mainClass = 'com.jagex.game.runetek5.client.script.opcode.PhaseFiveCheck'
+                javaLauncher = project.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+                args "--${mode}"
+                jvmArgs '-Xmx800m', '-Dsun.java2d.noddraw=true', '-Dopen592.server.host=127.0.0.1'
+                timeout = java.time.Duration.ofMinutes(3)
+                def logs = new ByteArrayOutputStream()
+                standardOutput = logs
+                doFirst {
+                    def home = project.layout.buildDirectory.dir("phase5/${mode}").get().asFile
+                    home.mkdirs()
+                    systemProperty 'user.home', home.absolutePath
+                    if (System.getProperty('os.name').startsWith('Windows')) {
+                        def bin = javaLauncher.get().metadata.installationPath.dir('jre/bin')
+                        environment 'PATH', bin.asFile.absolutePath + File.pathSeparator + System.getenv('PATH')
+                    }
+                }
+                doLast {
+                    def output = logs.toString()
+                    println output
+                    if (!output.contains('Phase 5 checks passed') || !output.contains('Canvas listeners released') ||
+                            !output.contains('Shutdown complete - clean:true')) {
+                        throw new GradleException("Incomplete ${mode} verification")
+                    }
+                }
+            }
+        }
+        project.tasks.register('verifyPhaseFive') { dependsOn previous }
+    }
+}

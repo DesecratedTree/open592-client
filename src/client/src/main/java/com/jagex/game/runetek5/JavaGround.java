@@ -8,20 +8,17 @@ import org.openrs2.deob.annotation.Pc;
 
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.JavaSimpleBlendedTile;
-import com.jagex.game.runetek5.deob.Class224;
+import com.jagex.game.runetek5.scene.ground.Class224;
 import com.jagex.game.runetek5.scene.tile.PlainTile;
-import com.jagex.game.runetek5.deob.Class31_Sub2;
-import com.jagex.game.runetek5.deob.Class39;
+import com.jagex.game.runetek5.scene.ground.Class31_Sub2;
+import com.jagex.game.runetek5.scene.ground.Class39;
 import com.jagex.game.runetek5.deob.Class65;
 import com.jagex.game.runetek5.deob.i;
 import com.jagex.game.runetek5.deob.k;
 import com.jagex.game.runetek5.deob.p;
 import com.jagex.game.runetek5.*;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.deob.Class56;
-import com.jagex.game.runetek5.GlVolumeTexture;
-import com.jagex.game.runetek5.JavaGround;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.entity.PathingEntity;
 @OriginalClass("client!es")

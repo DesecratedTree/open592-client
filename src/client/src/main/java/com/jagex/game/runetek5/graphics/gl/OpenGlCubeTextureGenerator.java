@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.gl;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -7,14 +8,12 @@ import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.deob.da;
 
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 
-import com.jagex.game.runetek5.graphics.gl.*;
 import com.jagex.game.runetek5.config.sequence.frameset.AnimBase;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
 @OriginalClass("client!ht")

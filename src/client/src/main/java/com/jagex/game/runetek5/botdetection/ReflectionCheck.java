@@ -19,8 +19,8 @@ import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.botdetection.*;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
-import com.jagex.game.runetek5.deob.GameCanvas;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.client.window.GameCanvas;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 @OriginalClass("client!bn")
 public final class ReflectionCheck extends Country {
 

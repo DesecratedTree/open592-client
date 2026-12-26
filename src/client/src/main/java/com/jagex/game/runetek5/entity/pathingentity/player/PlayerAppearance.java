@@ -31,10 +31,10 @@ import com.jagex.game.runetek5.config.material.texture.ColorImageCache;
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.deob.Class26;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.cache.node.lru.ClientScript;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 import com.jagex.game.runetek5.toolkit.opengl.GlParticleRenderer;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
 import com.jagex.game.runetek5.deob.Class95_Sub2;
@@ -45,7 +45,7 @@ import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.config.particle.ParticleType;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
 import com.jagex.game.runetek5.deob.Class177;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
 @OriginalClass("client!cj")
 public final class PlayerAppearance {
 

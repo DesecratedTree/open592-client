@@ -18,10 +18,10 @@ import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.preference.Preference;
 import com.jagex.game.runetek5.deob.Class204;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
-import com.jagex.game.runetek5.deob.Class4_Sub41;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub41;
 import com.jagex.game.runetek5.config.npctype.NPCTypeList;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 @OriginalClass("client!mg")
 public final class Class149 {
 

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.enumtype;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -12,14 +13,11 @@ import com.jagex.game.runetek5.deob.Game;
 import com.jagex.game.runetek5.deob.Static167;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.HelveticaFont;
 import com.jagex.game.runetek5.deob.Class22;
 
-import com.jagex.game.runetek5.config.enumtype.*;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 @OriginalClass("client!ng")
 public final class EnumTypeList {
 

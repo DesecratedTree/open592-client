@@ -7,7 +7,7 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
-import com.jagex.game.runetek5.deob.Class31_Sub2;
+import com.jagex.game.runetek5.scene.ground.Class31_Sub2;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Class65;
 import com.jagex.game.runetek5.entity.BoundingBoxPolygon;
@@ -665,6 +665,26 @@ public final class JavaModel extends Model {
 				}
 			}
 		}
+	}
+
+	@Override
+	public int hullVertexCount() {
+		return this.vertexCount;
+	}
+
+	@Override
+	public int[] hullVertexX() {
+		return this.vertexX;
+	}
+
+	@Override
+	public int[] hullVertexY() {
+		return this.vertexY;
+	}
+
+	@Override
+	public int[] hullVertexZ() {
+		return this.vertexZ;
 	}
 
 	@OriginalMember(owner = "client!sk", name = "NA", descriptor = "()I")

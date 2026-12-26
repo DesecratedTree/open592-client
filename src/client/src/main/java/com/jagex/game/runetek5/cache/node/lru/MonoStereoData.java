@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.cache.node.lru.*;
 import com.jagex.game.runetek5.graphics.light.LightGL;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class14;
 import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatch;

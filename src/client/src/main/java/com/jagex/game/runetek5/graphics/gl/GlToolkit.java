@@ -1,4 +1,8 @@
 package com.jagex.game.runetek5.graphics.gl;
+import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.scene.Class4_Sub37;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
+import com.jagex.game.runetek5.graphics.texture.Class6;
 
 import jaggl.OpenGL;
 import jaclib.memory.NativeBuffer;
@@ -37,13 +41,10 @@ import com.jagex.game.runetek5.deob.Class145_Sub1;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Class229;
-import com.jagex.game.runetek5.deob.Class4_Sub37;
-import com.jagex.game.runetek5.deob.Class6;
-import com.jagex.game.runetek5.deob.Class64_Sub1;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.deob.Class65;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.deob.Class99_Sub1;
-import com.jagex.game.runetek5.deob.GlVboElementsArrayBuffer;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
 import com.jagex.game.runetek5.deob.Static179;
 import com.jagex.game.runetek5.deob.Static347;
 import com.jagex.game.runetek5.deob.da;
@@ -77,19 +78,17 @@ import com.jagex.game.runetek5.toolkit.opengl.effect.CubeMapSpecularEffect;
 import com.jagex.game.runetek5.ModeWhere;
 import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Static99;
-import com.jagex.game.runetek5.graphics.gl.*;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchInfo;
 import com.jagex.game.runetek5.config.cursor.CursorType;
 import com.jagex.game.runetek5.deob.Class60;
 import com.jagex.game.runetek5.config.particle.ParticleProducerType;
 import com.jagex.game.runetek5.deob.Class126;
-import com.jagex.game.runetek5.deob.Class243;
+import com.jagex.game.runetek5.scene.Class243;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
-import com.jagex.game.runetek5.deob.Class168;
-import com.jagex.game.runetek5.deob.Class28;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.scene.Class28;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class259;
-import com.jagex.game.runetek5.deob.Class4_Sub41;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub41;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.config.material.texture.TextureType;
@@ -1621,9 +1620,9 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 			OpenGL.glDeleteLists((int) local19.aLong224, local19.anInt5426);
 		}
 		this.textureCache.method1545();
-		if (this.IA() > 100663296 && Class168.method3962() > this.lastGcTime + 60000L) {
+		if (this.IA() > 100663296 && Class168.now() > this.lastGcTime + 60000L) {
 			System.gc();
-			this.lastGcTime = Class168.method3962();
+			this.lastGcTime = Class168.now();
 		}
 		this.anInt2274 = local9;
 	}

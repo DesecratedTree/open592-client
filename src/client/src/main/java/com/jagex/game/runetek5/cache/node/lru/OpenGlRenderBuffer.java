@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.cache.node.lru;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import jaggl.OpenGL;
 import org.openrs2.deob.annotation.OriginalArg;
@@ -6,11 +7,9 @@ import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 
 
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.toolkit.companion.Binding;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -19,13 +18,12 @@ import com.jagex.game.runetek5.botdetection.ReflectionCheck;
 import com.jagex.game.runetek5.deob.Static281;
 import com.jagex.game.runetek5.sound.jagtheora.OggOtherStream;
 
-import com.jagex.game.runetek5.cache.node.lru.*;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
 import com.jagex.game.runetek5.graphics.model.particle.ParticleBinaryTree;
-import com.jagex.game.runetek5.deob.GameCanvas;
-import com.jagex.game.runetek5.deob.Class10;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub22;
+import com.jagex.game.runetek5.client.window.GameCanvas;
+import com.jagex.game.runetek5.graphics.loginscreen.Class10;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub22;
 @OriginalClass("client!io")
 public final class OpenGlRenderBuffer extends CacheableNode implements Binding {
 

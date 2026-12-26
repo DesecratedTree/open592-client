@@ -7,17 +7,20 @@ import org.junit.jupiter.api.Test;
 class RendererLabelTest {
 
 	@Test
-	void modeOneIsTheOpenGlToolkit() {
+	void highDetailIsTheOpenGlToolkit() {
 		assertEquals(RendererLabel.OPENGL, RendererLabel.of(1));
 		assertEquals("OpenGL", RendererLabel.of(1));
 	}
 
 	@Test
-	void everyOtherModeIsTheJavaRenderer() {
-		// 0 is low detail, 2 is standard detail (which this port builds with the
-		// Java toolkit) and -1 is before the toolkit has been chosen.
+	void standardDetailIsAlsoAccelerated() {
+		assertEquals(RendererLabel.OPENGL, RendererLabel.of(2));
+	}
+
+	@Test
+	void safeModeIsTheJavaRenderer() {
+		// 0 is safe mode and -1 is before the toolkit has been chosen.
 		assertEquals(RendererLabel.SOFTWARE, RendererLabel.of(0));
-		assertEquals(RendererLabel.SOFTWARE, RendererLabel.of(2));
 		assertEquals(RendererLabel.SOFTWARE, RendererLabel.of(-1));
 		assertEquals("Software", RendererLabel.SOFTWARE);
 	}

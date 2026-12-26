@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics.texture.water;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -7,23 +8,19 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.GlVolumeTexture;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static366;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.graphics.shader.Texture3DShaderGL;
 
-import org.openrs2.deob.annotation.OriginalMember;
 
 
 import com.jagex.game.runetek5.deob.Class22;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
-import com.jagex.game.runetek5.graphics.texture.water.*;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpPerlinNoise;
 import com.jagex.game.runetek5.config.cursor.CursorType;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 @OriginalClass("client!m")
 public final class NativeWaterTexture {
 

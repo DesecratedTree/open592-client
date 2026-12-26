@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.script.ClientScriptEngine;
+
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
@@ -7,11 +9,11 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.Skybox;
-import com.jagex.game.runetek5.deob.SpotAnimation;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.config.material.MaterialType;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
 import com.jagex.game.runetek5.deob.Class95_Sub3;
 import com.jagex.game.runetek5.deob.Class75;
 import com.jagex.game.runetek5.deob.Class269;
@@ -25,12 +27,12 @@ import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
 import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.client.PingWorker;
 import com.jagex.game.runetek5.deob.Class4_Sub12_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class15;
 import com.jagex.game.runetek5.graphics.gl.GlFramebuffer;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
 import com.jagex.game.runetek5.deob.Class58;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class222;
 import com.jagex.game.runetek5.deob.client;
 import com.jagex.game.runetek5.deob.Huffman;
@@ -112,7 +114,7 @@ public final class Static1 {
 					local172.anInt5254 = local110;
 					local172.anInt5252 = local118;
 					local172.source = Static281.aClass247_12;
-					Static271.executeHookInner(local172);
+					ClientScriptEngine.executeHook(local172);
 					return;
 				}
 			} else {
@@ -125,7 +127,7 @@ public final class Static1 {
 						local172.targetComponent = Static232.aClass247_9;
 						local172.source = Static281.aClass247_12;
 						local172.anInt5254 = local110;
-						Static271.executeHookInner(local172);
+						ClientScriptEngine.executeHook(local172);
 					}
 					if (Static232.aClass247_9 != null && client.method906(Static281.aClass247_12) != null) {
 						Class58.method1512(Static281.aClass247_12, Static232.aClass247_9);

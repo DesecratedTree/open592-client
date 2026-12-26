@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.config.sequence;
+import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -11,12 +12,10 @@ import com.jagex.game.runetek5.deob.Class4_Sub1_Sub17;
 import com.jagex.game.runetek5.graphics.model.Model;
 
 import com.jagex.game.runetek5.ModeWhere;
-import com.jagex.game.runetek5.deob.Static267;
 import com.jagex.game.runetek5.deob.Static99;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.config.sequence.*;
 import com.jagex.game.runetek5.deob.OutputStream_Sub1;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class4_Sub9;

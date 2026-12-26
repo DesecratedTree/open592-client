@@ -11,9 +11,11 @@ import com.jagex.game.runetek5.config.npc.NPCType;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
 import com.jagex.game.runetek5.config.bas.BasType;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.deob.ra;
+import com.jagex.game.runetek5.client.projection.ModelHull;
+import com.jagex.game.runetek5.client.runelite.NpcHullTracker;
 import com.jagex.game.runetek5.graphics.model.Model;
 import com.jagex.game.runetek5.scene.ground.Ground;
 
@@ -31,11 +33,11 @@ import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.js5.request.RequestManager;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
-import com.jagex.game.runetek5.deob.Class28;
-import com.jagex.game.runetek5.deob.SceneLocEntity;
+import com.jagex.game.runetek5.scene.Class28;
+import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class14;
-import com.jagex.game.runetek5.deob.Class79_Sub1;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub24;
+import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub24;
 import com.jagex.game.runetek5.cache.node.MemoryPool;
 @OriginalClass("client!rs")
 public final class NPCEntity extends PathingEntity {
@@ -159,6 +161,12 @@ public final class NPCEntity extends PathingEntity {
 		@Pc(27) int local27 = super.yaw.method811();
 		local22.ra(local27);
 		local22.o(super.anInt6893, super.anInt6889, super.anInt6892);
+		// This is the matrix the models are about to be drawn with, and the model
+		// only lives until the end of this method, so the hull RuneLite's NPC
+		// indicators fill is taken from it here.
+		if (NpcHullTracker.isEnabled()) {
+			NpcHullTracker.put(this, ModelHull.of(super.models[0], local22));
+		}
 		@Pc(42) BasType local42 = this.method4757();
 		@Pc(55) NPCType local55 = this.npcType.anIntArray544 == null ? this.npcType : this.npcType.method5574(Class4_Sub6_Sub24.aClass114_1);
 		if (TextureOpBrightness.aClass50_Sub1_1.aBoolean302 && local55.shadowed && local42.aBoolean428) {

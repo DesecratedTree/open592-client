@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.graphics;
+import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
 
 import java.awt.Canvas;
 import java.awt.Rectangle;
@@ -26,7 +27,6 @@ import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 import com.jagex.game.runetek5.graphics.sprite.SpriteType;
 import com.jagex.game.runetek5.scene.ground.Ground;
 
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
@@ -35,19 +35,17 @@ import com.jagex.game.runetek5.deob.Class215;
 import com.jagex.game.runetek5.deob.Static102;
 import com.jagex.game.runetek5.deob.Static209;
 import com.jagex.game.runetek5.sign.SignLink;
-import com.jagex.game.runetek5.graphics.*;
-import com.jagex.game.runetek5.deob.Class16;
-import com.jagex.game.runetek5.deob.SpotAnimation;
+import com.jagex.game.runetek5.scene.tile.Class16;
+import com.jagex.game.runetek5.entity.SpotAnimation;
 import com.jagex.game.runetek5.deob.Class4_Sub19;
 import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpSprite;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.core.io.DummyInputStream;
-import com.jagex.game.runetek5.deob.OpenGl2DTexture;
 import com.jagex.game.runetek5.cache.node.HashTable;
 import com.jagex.game.runetek5.StackFrame;
-import com.jagex.game.runetek5.deob.Class27_Sub4;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub4;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpIrregularBricks;
 import com.jagex.game.runetek5.toolkit.opengl.EffectManagerGL;
 import com.jagex.game.runetek5.deob.Class217;
@@ -55,7 +53,7 @@ import com.jagex.game.runetek5.cache.FileOnDisk;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboArrayBuffer;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
-import com.jagex.game.runetek5.deob.Class16_Sub2_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2_Sub1;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpConstant;
 @OriginalClass("client!ya")
 public abstract class Toolkit {
@@ -449,15 +447,13 @@ public abstract class Toolkit {
 			throw new IllegalStateException("NFTI");
 		}
 		@Pc(52) Toolkit local52;
-		if (arg3 == 0) {
+		if (arg3 == GraphicsMode.SAFE) {
 			local52 = StackFrame.method302(arg2, local7, arg0);
-		} else if (arg3 == 1) {
+		} else if (GraphicsMode.accelerated(arg3)) {
+			// High and standard detail both use the accelerated OpenGL toolkit.
+			// The mode still reaches the renderer through Packet.anInt2973, so
+			// the standard-detail feature rows stay in effect.
 			local52 = Class27_Sub4.method3941(local7, arg2, arg4, arg1, arg0);
-		} else if (arg3 == 2) {
-			// Standard detail. The original build used the native sw3d software
-			// renderer here, which is not available in this 64-bit port; the
-			// Java software toolkit provides the same low-detail fallback.
-			local52 = StackFrame.method302(arg2, local7, arg0);
 		} else {
 			throw new IllegalArgumentException("UM");
 		}

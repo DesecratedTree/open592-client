@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.graphics.model.particle;
+import com.jagex.game.runetek5.client.window.Static458;
+import com.jagex.game.runetek5.client.scene.WallOcclusion;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -9,75 +12,70 @@ import com.jagex.game.runetek5.config.particle.ParticleType;
 import com.jagex.game.runetek5.scene.ground.Ground;
 
 import java.awt.Rectangle;
-import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.ParticleList;
 import com.jagex.game.runetek5.config.mec.MECType;
 import com.jagex.game.runetek5.deob.Class120;
-import com.jagex.game.runetek5.deob.Class164;
-import com.jagex.game.runetek5.deob.Class16_Sub1;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
-import com.jagex.game.runetek5.deob.Class16_Sub3;
-import com.jagex.game.runetek5.deob.Class16_Sub4;
-import com.jagex.game.runetek5.deob.Class16_Sub5;
+import com.jagex.game.runetek5.scene.tile.Class164;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub3;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5;
 import com.jagex.game.runetek5.deob.Class22;
-import com.jagex.game.runetek5.deob.Class3_Sub3;
+import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.deob.Class4_Sub14;
-import com.jagex.game.runetek5.deob.Class4_Sub3;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub23;
-import com.jagex.game.runetek5.deob.Class7;
+import com.jagex.game.runetek5.graphics.map.worldmap.Class4_Sub3;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub23;
 import com.jagex.game.runetek5.deob.Static105;
 import com.jagex.game.runetek5.deob.Static148;
 import com.jagex.game.runetek5.deob.Static209;
 import com.jagex.game.runetek5.deob.Static231;
 import com.jagex.game.runetek5.deob.Static433;
-import com.jagex.game.runetek5.deob.Static458;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
-import com.jagex.game.runetek5.graphics.model.particle.*;
 import com.jagex.game.runetek5.deob.RemoteFileWorker;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.deob.Class126;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub8_Sub1;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
 import com.jagex.game.runetek5.QuickChatPhrase;
-import com.jagex.game.runetek5.deob.Class9_Sub3;
+import com.jagex.game.runetek5.toolkit.opengl.effect.Class9_Sub3;
 import com.jagex.game.runetek5.deob.Class95_Sub3;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 import com.jagex.game.runetek5.deob.Class208;
 import com.jagex.game.runetek5.deob.Class229;
 import com.jagex.game.runetek5.cache.node.lru.MonoStereoData;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub4;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
 import com.jagex.game.runetek5.deob.Class93;
-import com.jagex.game.runetek5.deob.MouseManager;
 import com.jagex.game.runetek5.deob.Class180;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.deob.Class4_Sub18;
 import com.jagex.game.runetek5.config.param.ParamTypeList;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.cache.node.PingRequest;
-import com.jagex.game.runetek5.deob.TextureOpBoxBlur;
+import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBoxBlur;
 import com.jagex.game.runetek5.GpuFaceNormal;
-import com.jagex.game.runetek5.deob.Class16_Sub4_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub4_Sub1;
 import com.jagex.game.runetek5.deob.Class149;
 import com.jagex.game.runetek5.deob.Class259;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub26;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub26;
 import com.jagex.game.runetek5.EnvironmentSampler;
 import com.jagex.game.runetek5.toolkit.opengl.effect.StillWaterEffect;
 import com.jagex.game.runetek5.deob.Class30;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.graphics.model.GlModel;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DImageTexture;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class16_Sub5_Sub1;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5_Sub1;
 import com.jagex.game.runetek5.OpenGlArbElementArrayBuffer;
-import com.jagex.game.runetek5.deob.Class70;
+import com.jagex.game.runetek5.scene.render.Class70;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
 import com.jagex.game.runetek5.deob.QuickChatValueType;
-import com.jagex.game.runetek5.deob.ReflectingTextureEffect;
+import com.jagex.game.runetek5.toolkit.opengl.effect.ReflectingTextureEffect;
 import com.jagex.game.runetek5.entity.PathingEntity;
 @OriginalClass("client!pf")
 public final class EffectiveVertex {
@@ -294,7 +292,7 @@ public final class EffectiveVertex {
 					arg1.aByte52 = Class259.aByteArray103[local406];
 					arg1.aByte51 = (byte) (9 - arg1.aByte52);
 				}
-				if ((local411.anInt6551 & local408) != 0 && !MouseManager.method2242(local15, local6, local9, local411.anInt6551)) {
+				if ((local411.anInt6551 & local408) != 0 && !WallOcclusion.isOccluded(local15, local6, local9, local411.anInt6551)) {
 					if (Class4_Sub6_Sub26.aBoolean470) {
 						MusicPatchNode.method3448(arg0, local12, local6, local9);
 						Class95_Sub3.aClass19_37.copyLights(arg0.anInt5351, arg0.aClass4_Sub21Array3);
@@ -309,7 +307,7 @@ public final class EffectiveVertex {
 					}
 				}
 				@Pc(584) Class16_Sub5 local584 = arg1.aClass16_Sub5_2;
-				if (local584 != null && (local584.anInt6551 & local408) != 0 && !MouseManager.method2242(local15, local6, local9, local584.anInt6551)) {
+				if (local584 != null && (local584.anInt6551 & local408) != 0 && !WallOcclusion.isOccluded(local15, local6, local9, local584.anInt6551)) {
 					if (Class4_Sub6_Sub26.aBoolean470) {
 						MusicPatchNode.method3448(arg0, local12, local6, local9);
 						Class95_Sub3.aClass19_37.copyLights(arg0.anInt5351, arg0.aClass4_Sub21Array3);
@@ -462,7 +460,7 @@ public final class EffectiveVertex {
 			}
 			if (local330) {
 				local1057 = arg1.aClass16_Sub5_3;
-				if (!MouseManager.method2242(local15, local6, local9, local1057.anInt6551)) {
+				if (!WallOcclusion.isOccluded(local15, local6, local9, local1057.anInt6551)) {
 					if (Class4_Sub6_Sub26.aBoolean470) {
 						label682: {
 							if (local1057.anInt6551 >= 16) {
@@ -772,7 +770,7 @@ public final class EffectiveVertex {
 			local1057 = arg1.aClass16_Sub5_3;
 			local411 = arg1.aClass16_Sub5_2;
 			@Pc(2105) Class3_Sub3 local2105;
-			if (local411 != null && (local411.anInt6551 & arg1.aShort65) != 0 && !MouseManager.method2242(local15, local6, local9, local411.anInt6551)) {
+			if (local411 != null && (local411.anInt6551 & arg1.aShort65) != 0 && !WallOcclusion.isOccluded(local15, local6, local9, local411.anInt6551)) {
 				if (Class4_Sub6_Sub26.aBoolean470) {
 					Class180.method4115(arg0, local411.anInt6551, local12, local6, local9);
 					Class95_Sub3.aClass19_37.copyLights(arg0.anInt5351, arg0.aClass4_Sub21Array3);
@@ -786,7 +784,7 @@ public final class EffectiveVertex {
 					Class4_Sub3.aClass84_2.offer(local2105);
 				}
 			}
-			if (local1057 != null && (local1057.anInt6551 & arg1.aShort65) != 0 && !MouseManager.method2242(local15, local6, local9, local1057.anInt6551)) {
+			if (local1057 != null && (local1057.anInt6551 & arg1.aShort65) != 0 && !WallOcclusion.isOccluded(local15, local6, local9, local1057.anInt6551)) {
 				if (Class4_Sub6_Sub26.aBoolean470) {
 					Class180.method4115(arg0, local1057.anInt6551, local12, local6, local9);
 					Class95_Sub3.aClass19_37.copyLights(arg0.anInt5351, arg0.aClass4_Sub21Array3);

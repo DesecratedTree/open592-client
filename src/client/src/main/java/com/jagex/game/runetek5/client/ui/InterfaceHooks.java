@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.client.ui;
+import com.jagex.game.runetek5.scene.tile.Class7;
 
 import com.jagex.game.runetek5.Js5TextureSource;
 import com.jagex.game.runetek5.cache.node.PointLight;
@@ -11,15 +12,14 @@ import com.jagex.game.runetek5.config.param.ParamTypeList;
 import com.jagex.game.runetek5.config.rsinterface.Component;
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
 import com.jagex.game.runetek5.config.rsinterface.HookRequest;
-import com.jagex.game.runetek5.deob.Class16_Sub2;
-import com.jagex.game.runetek5.deob.Class16_Sub5_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub5_Sub2;
 import com.jagex.game.runetek5.deob.Class183;
 import com.jagex.game.runetek5.deob.Class204;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub9;
 import com.jagex.game.runetek5.deob.Class4_Sub29;
 import com.jagex.game.runetek5.deob.Class4_Sub5;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
-import com.jagex.game.runetek5.deob.Class7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 import com.jagex.game.runetek5.deob.Class93;
 import com.jagex.game.runetek5.deob.Static277;
 import com.jagex.game.runetek5.deob.Static308;

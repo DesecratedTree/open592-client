@@ -11,7 +11,7 @@ import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
 
 import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub15;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub15;
 import com.jagex.game.runetek5.sound.jagtheora.MusicPatchNode;
 import com.jagex.game.runetek5.GpuFaceNormal;
 import com.jagex.game.runetek5.config.npc.NPCType;

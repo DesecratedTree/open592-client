@@ -8,7 +8,7 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.bas.BasType;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub7;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub7;
 import com.jagex.game.runetek5.Skybox;
 public final class Static340 {
 

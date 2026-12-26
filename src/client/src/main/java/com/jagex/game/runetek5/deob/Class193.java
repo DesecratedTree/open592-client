@@ -1,4 +1,11 @@
 package com.jagex.game.runetek5.deob;
+import com.jagex.game.runetek5.core.datastruct.Static459;
+import com.jagex.game.runetek5.scene.render.Class70_Sub2;
+import com.jagex.game.runetek5.scene.tile.Class7;
+
+import com.jagex.game.runetek5.scene.tile.Class164;
+
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 
 import org.openrs2.deob.annotation.OriginalClass;
 
@@ -12,17 +19,12 @@ import org.openrs2.deob.annotation.Pc;
 import com.jagex.game.runetek5.ChatFilter;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 import com.jagex.game.runetek5.js5.Js5ResourceProvider;
-import com.jagex.game.runetek5.deob.*;
-import com.jagex.game.runetek5.deob.Class145_Sub2;
 import com.jagex.game.runetek5.sign.SignLink;
-import com.jagex.game.runetek5.deob.Class16_Sub1_Sub6;
-import com.jagex.game.runetek5.deob.Class4_Sub6_Sub38;
-import com.jagex.game.runetek5.deob.Class204;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
+import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub38;
 import com.jagex.game.runetek5.toolkit.opengl.effect.BreakingWaterEffect;
-import com.jagex.game.runetek5.deob.Class58;
-import com.jagex.game.runetek5.deob.Class27_Sub4;
+import com.jagex.game.runetek5.graphics.texture.Class27_Sub4;
 import com.jagex.game.runetek5.GpuFaceNormal;
-import com.jagex.game.runetek5.deob.Class70_Sub2;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.AbstractArbBufferGL;
 import com.jagex.game.runetek5.graphics.model.GlModel;
