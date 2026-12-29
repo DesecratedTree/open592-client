@@ -25,7 +25,7 @@ import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpBrightness;
 import com.jagex.game.runetek5.deob.Class38;
 import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub4;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
+import com.jagex.game.runetek5.client.animation.AnimationSmoothing;
 import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
@@ -135,7 +135,7 @@ public final class LocEntity {
 		}
 		this.method585(arg0, arg3);
 		@Pc(72) boolean local72 = arg1 & this.aBoolean55 & TextureOpBrightness.aClass50_Sub1_1.method2850(Packet.anInt2973) != 0;
-		@Pc(110) boolean local110 = local72 & (this.anInt539 != local11.id || (this.anInt538 != this.anInt537 || this.sequence != null && (this.sequence.vorbis || OutputStream_Sub1.aBoolean244) && this.anInt538 != this.anInt552) && TextureOpBrightness.aClass50_Sub1_1.method2850(Packet.anInt2973) >= 2);
+		@Pc(110) boolean local110 = local72 & (this.anInt539 != local11.id || (this.anInt538 != this.anInt537 || this.sequence != null && (this.sequence.vorbis || AnimationSmoothing.shouldForceTween(this.sequence.id)) && this.anInt538 != this.anInt552) && TextureOpBrightness.aClass50_Sub1_1.method2850(Packet.anInt2973) >= 2);
 		if (arg5 && !local110) {
 			this.anInt537 = this.anInt538;
 			this.anInt539 = local11.id;

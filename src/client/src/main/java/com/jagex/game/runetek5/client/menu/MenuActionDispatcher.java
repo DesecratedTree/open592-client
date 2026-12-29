@@ -1,6 +1,7 @@
 package com.jagex.game.runetek5.client.menu;
 
 import com.jagex.game.runetek5.client.ui.ComponentAccess;
+import com.jagex.game.runetek5.client.config.LaunchConfig;
 import com.jagex.game.runetek5.client.scene.SceneAccess;
 import com.jagex.game.runetek5.client.scene.SceneEntities;
 import com.jagex.game.runetek5.client.input.keyboard.KeyState;
@@ -394,12 +395,10 @@ public final class MenuActionDispatcher {
 				Static14.anInt191 = mouseX;
 				TextureOpColorGradient.anInt1764 = 2;
 				ShadowTileGL.anInt3911 = mouseY;
-				PingWorker.method5476(Class4_Sub6_Sub24.aClass215_58);
-				ParticleNode.aClass4_Sub12_Sub1_5.method2505(identifier);
-				ParticleNode.aClass4_Sub12_Sub1_5.method2496(ChatFilter.anInt3179);
-				ParticleNode.aClass4_Sub12_Sub1_5.method2531(Class243.anInt6726);
-				ParticleNode.aClass4_Sub12_Sub1_5.method2496(StackFrame.anInt350);
-				ParticleNode.aClass4_Sub12_Sub1_5.method2551(KeyState.isHeld(82) ? 1 : 0);
+				boolean majula = LaunchConfig.majulaProtocol();
+				PingWorker.method5476(NpcTarget.opcode(majula));
+				NpcTarget.write(ParticleNode.aClass4_Sub12_Sub1_5, Class243.anInt6726, identifier,
+						StackFrame.anInt350, ChatFilter.anInt3179, KeyState.isHeld(82), majula);
 				Static166.method2734(0, npc.movementBaseY[0], npc.movementBaseX[0], npc.getSize(), true, npc.getSize(), 0, -2);
 			}
 		}

@@ -1,0 +1,70 @@
+package com.jagex.game.runetek5.client.render.hd;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
+
+/** Loads the packaged 117 HD GLSL sources from the classpath. */
+public final class HdShaderSource {
+
+	public static final String TERRAIN_VERTEX = "net/runelite/client/plugins/hd/shaders/terrain.vert";
+
+	public static final String TERRAIN_FRAGMENT = "net/runelite/client/plugins/hd/shaders/terrain.frag";
+
+	public static final String MIRROR_VERTEX = "net/runelite/client/plugins/hd/shaders/mirror.vert";
+	public static final String MIRROR_FRAGMENT = "net/runelite/client/plugins/hd/shaders/mirror.frag";
+	public static final String WATER_VERTEX = "net/runelite/client/plugins/hd/shaders/water.vert";
+
+	public static final String WATER_FRAGMENT = "net/runelite/client/plugins/hd/shaders/water.frag";
+
+	public static final String MODEL_VERTEX = "net/runelite/client/plugins/hd/shaders/model.vert";
+
+	public static final String MODEL_FRAGMENT = "net/runelite/client/plugins/hd/shaders/model.frag";
+
+	public static final String SHADOW_VERTEX = "net/runelite/client/plugins/hd/shaders/shadow.vert";
+
+	public static final String SHADOW_FRAGMENT = "net/runelite/client/plugins/hd/shaders/shadow.frag";
+
+	public static final String POST_VERTEX = "net/runelite/client/plugins/hd/shaders/post.vert";
+
+	public static final String POST_FRAGMENT = "net/runelite/client/plugins/hd/shaders/post.frag";
+
+	private static final Charset UTF_8 = Charset.forName("UTF-8");
+
+	private HdShaderSource() {
+	}
+
+	public static String load(String resource) throws IOException {
+		ClassLoader loader = HdShaderSource.class.getClassLoader();
+		InputStream stream = loader == null ? null : loader.getResourceAsStream(resource);
+		if (stream == null) {
+			throw new IOException("Missing shader resource: " + resource);
+		}
+		try {
+			ByteArrayOutputStream output = new ByteArrayOutputStream();
+			byte[] buffer = new byte[4096];
+			int read;
+			while ((read = stream.read(buffer)) != -1) {
+				output.write(buffer, 0, read);
+			}
+			String source = new String(output.toByteArray(), UTF_8);
+			if (source.contains("#include \"light_grid.glsl\"")) {
+				source = source.replace("#include \"light_grid.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/light_grid.glsl"));
+			}
+			if (source.contains("#include \"point_light.glsl\"")) {
+				source = source.replace("#include \"point_light.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/point_light.glsl"));
+			}
+			if (TERRAIN_FRAGMENT.equals(resource) || MODEL_FRAGMENT.equals(resource)) {
+				String filter = load("net/runelite/client/plugins/hd/shaders/shadow_filter.glsl");
+				return source.replace("#include \"shadow_filter.glsl\"",
+						"#define SHADOW_SIZE " + HdShadowMap.SIZE + ".0\n" + filter);
+			}
+			return source;
+		} finally {
+			stream.close();
+		}
+	}
+}

@@ -1,0 +1,1032 @@
+package com.jagex.game.runetek5.client.render.hd;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import jaggl.OpenGL;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+
+import com.jagex.game.runetek5.buffer.ArrayBufferGL;
+import com.jagex.game.runetek5.buffer.ElementsBufferGL;
+import com.jagex.game.runetek5.cache.node.GlGroundLayer;
+import com.jagex.game.runetek5.client.cycle.GameState;
+import com.jagex.game.runetek5.client.scene.SceneAccess;
+import com.jagex.game.runetek5.client.scene.SceneEntities;
+import com.jagex.game.runetek5.entity.PlayerEntity;
+import com.jagex.game.runetek5.client.render.hd.HdProgram.HdShaderException;
+import com.jagex.game.runetek5.config.material.MaterialType;
+import com.jagex.game.runetek5.deob.Class177;
+import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
+import com.jagex.game.runetek5.graphics.Toolkit;
+import com.jagex.game.runetek5.graphics.gl.GlToolkit;
+
+/**
+ * The render-thread owner of 117 HD GL resources.
+ *
+ * <p>Settings are requested from the plugin thread and applied here at a safe
+ * frame boundary, while the GL context is current. Unsupported contexts,
+ * missing resources and compile failures all leave the stock renderer in
+ * charge and are reported once through the status string.</p>
+ */
+final class HdRenderer {
+
+	private static final int CURRENT_PROGRAM = 0x8B8D;
+
+	private static final int ACTIVE_TEXTURE = 0x84E0;
+
+	private static final int TEXTURE_BINDING_2D = 0x8069;
+
+	private static final int TEXTURE_2D = 0x0DE1;
+
+	private GlToolkit toolkit;
+
+	private HdCapabilities capabilities = HdCapabilities.NONE;
+
+	private boolean capabilitiesProbed;
+
+	private HdPlan activePlan = HdPlan.NONE;
+
+	private HdLightAtlas lightAtlas;
+	private final HdSceneLights sceneLights = new HdSceneLights();
+	private HdSettings activeSettings = HdSettings.DISABLED;
+
+	private HdEnvironment activeEnvironment = HdEnvironment.DEFAULT;
+
+	private HdProgram terrainProgram;
+	private HdPostProcess post;
+	private HdGroundTextures ground;
+
+	private HdProgram modelProgram;
+
+	private HdProgram waterProgram;
+
+	private HdShadowPass shadowPass;
+
+	private HdShadowMap.ShadowView shadowView;
+
+	private boolean shadowReady;
+
+	private List<HdShadowCaster> activeCasters = new ArrayList<>();
+
+	private List<HdShadowCaster> pendingCasters = new ArrayList<>();
+
+	private float[] modelTransform;
+	private HdPointLights cachedModelLights;
+	private int modelLightReuses;
+
+	private HdSettings lastAttempted;
+
+	private String status = "off";
+
+	private final float[] lightSnapshot = new float[HdPointLights.MAX_LIGHTS * HdPointLights.SCENE_LIGHT_FLOATS];
+
+	private int terrainDraws;
+	private int variedDraws, pathDraws, scaledDraws, overlayDraws, roleDraws, nativeEffects;
+	private int nativeEffectId, nativeEffectType;
+
+	private int normalMappedDraws;
+
+	private int waterDraws;
+	private int flatWaterDraws;
+	private int lastWaterId, lastWaterEffect, lastWaterCoords;
+
+	private int modelDraws;
+
+	private int modelShadedDraws;
+
+	private int litDraws;
+
+	private int lastLightCount;
+
+	private int shadowPasses;
+
+	private int shadowCastersLast;
+
+	private int shadowSkipped;
+	private int shadowStale, shadowBudgetDrops, shadowMerged;
+	private int staleTerrain, stalePositions, solidCasters;
+	private boolean inScene;
+	private HdShadowStreams streams = new HdShadowStreams();
+	private HdShadowStreams spareStreams = new HdShadowStreams();
+	private final HdAnimatedReflections animation = new HdAnimatedReflections();
+	private int streamedCasters;
+	private final HdStaticScene staticScene = new HdStaticScene();
+	private boolean underwaterPass, mirrorFailed;
+	private int earlyShadows, underwaterTransitions, linkedTiles;
+	private HdWaterScene waterScene;
+	private int sceneX, sceneY, sceneWidth, sceneHeight;
+	private int offscreenDraws;
+	private int modelRadius, modelMinY, modelMaxY, outsideShadow;
+
+	void apply(Toolkit candidate, HdSettings requested) {
+		inScene = false;
+		if (requested == null) {
+			requested = HdSettings.DISABLED;
+		}
+		if (!(candidate instanceof GlToolkit)) {
+			if (this.toolkit != null || this.terrainProgram != null || this.modelProgram != null || this.waterProgram != null) {
+				releaseProgram();
+				this.toolkit = null;
+				this.capabilities = HdCapabilities.NONE;
+				this.capabilitiesProbed = false;
+				this.activePlan = HdPlan.NONE;
+				this.lastAttempted = null;
+				this.shadowPass = null;
+				this.shadowReady = false;
+				this.activeCasters.clear();
+				this.pendingCasters.clear();
+			}
+			this.activeSettings = HdSettings.DISABLED;
+			this.activeEnvironment = HdEnvironment.DEFAULT;
+			this.status = requested.isEnabled() ? "off (software renderer)" : "off";
+			return;
+		}
+		GlToolkit gl = (GlToolkit) candidate;
+		if (gl != this.toolkit) {
+			lightAtlas = null;
+			// A replacement context owns fresh GL objects; the old handles died with it.
+			waterScene = null;
+			post = null;
+			ground = null;
+			this.terrainProgram = null;
+			this.modelProgram = null;
+			this.waterProgram = null;
+			this.shadowPass = null;
+			this.shadowView = null;
+			this.shadowReady = false;
+			this.activeCasters.clear();
+			this.pendingCasters.clear();
+			this.modelTransform = null;
+			resetStats();
+			this.toolkit = gl;
+			this.capabilities = HdCapabilities.NONE;
+			this.capabilitiesProbed = false;
+			this.lastAttempted = null;
+		}
+		// Native 592 supplies the per-region/per-plane environment every frame.
+		HdEnvironment previous = this.activeEnvironment;
+		this.activeEnvironment = requested.isEnabled() ? readEnvironment(gl) : HdEnvironment.DEFAULT;
+		boolean continuous = previous.getRegionX() == activeEnvironment.getRegionX()
+				&& previous.getRegionY() == activeEnvironment.getRegionY()
+				&& previous.getPlane() == activeEnvironment.getPlane();
+		if (!continuous) pendingCasters.clear();
+		if (!continuous || activePlan.isLights() && !requested.usePointLights()) sceneLights.reset();
+		animation.advance(continuous && activePlan.isWater());
+		// The last pose remains live past shadow replay until water is drawn.
+		HdShadowStreams previousStreams = streams;
+		streams = spareStreams;
+		spareStreams = previousStreams;
+		streams.afterReplay();
+		// Retain the previous frame's casters for this frame's single shadow pass.
+		List<HdShadowCaster> reusable = this.activeCasters;
+		this.activeCasters = this.pendingCasters;
+		this.pendingCasters = reusable;
+		this.pendingCasters.clear();
+		this.shadowReady = false;
+		if (requested.equals(this.lastAttempted)) {
+			return;
+		}
+		this.lastAttempted = requested;
+		this.activeSettings = requested;
+		if (!requested.isEnabled()) {
+			// Plugin off is the stock path: no GL probing and no GL calls.
+			releaseProgram();
+			this.activePlan = HdPlan.NONE;
+			this.status = "off";
+			return;
+		}
+		if (!this.capabilitiesProbed) {
+			this.capabilities = probe(gl);
+			this.capabilitiesProbed = true;
+		}
+		if (!this.capabilities.supportsGpuShaders()) {
+			releaseProgram();
+			this.activePlan = HdPlan.NONE;
+			this.status = "unavailable: GLSL shader objects are not supported";
+			return;
+		}
+		HdPlan plan = HdPlan.plan(requested, this.capabilities);
+		if (!plan.isAnyEnabled()) {
+			releaseProgram();
+			this.activePlan = HdPlan.NONE;
+			this.status = "unavailable: no requested feature is supported";
+			return;
+		}
+		if (plan.isTerrain() && this.terrainProgram == null) {
+			try {
+				String vertex = HdShaderSource.load(HdShaderSource.TERRAIN_VERTEX);
+				if (capabilities.getMajorVersion() < 3) vertex = "#define NATIVE_GROUND\n" + vertex;
+				String fragment = HdShaderSource.load(HdShaderSource.TERRAIN_FRAGMENT);
+				this.terrainProgram = HdProgram.compile(vertex, fragment);
+				resetStats();
+			} catch (IOException error) {
+				fail(error);
+				return;
+			} catch (HdShaderException error) {
+				fail(error);
+				return;
+			} catch (RuntimeException error) {
+				fail(error);
+				return;
+			}
+		}
+		if (plan.isModels() && this.modelProgram == null) {
+			try {
+				String vertex = HdShaderSource.load(HdShaderSource.MODEL_VERTEX);
+				String fragment = HdShaderSource.load(HdShaderSource.MODEL_FRAGMENT);
+				this.modelProgram = HdProgram.compile(vertex, fragment);
+			} catch (IOException error) {
+				fail(error);
+				return;
+			} catch (HdShaderException error) {
+				fail(error);
+				return;
+			} catch (RuntimeException error) {
+				fail(error);
+				return;
+			}
+		}
+		if (plan.isWater() && this.waterProgram == null) {
+			try {
+				this.waterProgram = HdProgram.compile(HdShaderSource.load(HdShaderSource.WATER_VERTEX),
+						HdShaderSource.load(HdShaderSource.WATER_FRAGMENT));
+			} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
+				plan = plan.withoutWater();
+				System.err.println("[117hd] water unavailable: " + error);
+			}
+		}
+		if (plan.isShadows() && this.shadowPass == null) {
+			try {
+				this.shadowPass = HdShadowPass.create();
+			} catch (IOException error) {
+				this.shadowPass = null;
+				plan = plan.withoutShadows();
+				System.err.println("[117hd] shadow pass unavailable: " + error);
+			} catch (HdShaderException error) {
+				this.shadowPass = null;
+				plan = plan.withoutShadows();
+				System.err.println("[117hd] shadow pass unavailable: " + error);
+			} catch (RuntimeException error) {
+				this.shadowPass = null;
+				plan = plan.withoutShadows();
+				System.err.println("[117hd] shadow pass unavailable: " + error);
+			}
+		}
+		if (!plan.isWater() && waterScene != null) {
+			waterScene.destroy();
+			waterScene = null;
+		}
+		if (!plan.postProcessing()) {
+			releasePost();
+		} else if (post == null) {
+			try {
+				post = new HdPostProcess();
+			} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
+				System.err.println("117 HD post unavailable: " + error);
+				plan = plan.withoutPost();
+			}
+		}
+		if (!plan.isTerrain() || !requested.groundTextures || capabilities.getMajorVersion() < 3) {
+			releaseGround();
+		} else if (ground == null) {
+			try {
+				ground = new HdGroundTextures();
+			} catch (IOException | RuntimeException | LinkageError error) {
+				System.err.println("117 HD using native ground: " + error);
+			}
+		}
+		if (!plan.isShadows()) {
+			this.shadowView = null;
+			this.shadowReady = false;
+		}
+		this.activePlan = plan;
+		this.status = plan.isAnyEnabled() ? "active (" + plan.describe() + ")" : "unavailable: requested effects";
+	}
+
+	private void releasePost() {
+		if (post != null) post.destroy();
+		post = null;
+	}
+
+	private void releaseGround() {
+		if (ground != null) ground.destroy();
+		ground = null;
+	}
+
+	boolean hasPost() {
+		return post != null && activePlan.postProcessing();
+	}
+
+	void finishScene(int x, int y, int width, int height) {
+		inScene = false;
+		if (post == null || !activePlan.postProcessing()) return;
+		try {
+			post.render(x, y, width, height, activeSettings);
+		} catch (RuntimeException | LinkageError error) {
+			releasePost();
+			activePlan = activePlan.withoutPost();
+			status = activePlan.isAnyEnabled() ? "active (" + activePlan.describe() + ")" : "unavailable: post";
+			System.err.println("117 HD post disabled: " + error);
+		}
+	}
+
+	boolean isActive() {
+		return this.activePlan != null && this.activePlan.isAnyEnabled();
+	}
+
+	boolean shadowsActive() {
+		return activePlan.isShadows();
+	}
+
+	String status() {
+		return this.status;
+	}
+
+	String drawSummary() {
+		return "terrainDraws=" + this.terrainDraws + " varied=" + variedDraws + " paths=" + pathDraws
+			+ " scaled=" + scaledDraws + " roleLayers=" + roleDraws + " overlayLayers=" + overlayDraws + " nativeEffects=" + nativeEffects + " lastNative=" + nativeEffectId + "/" + nativeEffectType + " normalMapped=" + this.normalMappedDraws
+			+ " earlyShadows=" + earlyShadows + " linkedTiles=" + linkedTiles
+			+ " underwaterTransitions=" + underwaterTransitions
+			+ " mirrorCulled=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.culled)
+			+ " animatedMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.animated)
+			+ " secondMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.secondPasses)
+			+ " mirrorDraws=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.draws)
+			+ " hiddenMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.hiddenDraws)
+			+ " waterCaptures=" + (waterScene == null ? 0 : waterScene.captures)
+			+ " waterDraws=" + this.waterDraws + " flatWater=" + flatWaterDraws
+			+ " waterId/effect/coords=" + lastWaterId + "/" + lastWaterEffect + "/" + lastWaterCoords
+			+ " modelDraws=" + this.modelDraws + " modelShaded=" + this.modelShadedDraws
+			+ " measuredWalls=" + sceneLights.measuredWalls + " clearedWalls=" + sceneLights.clearedWalls
+			+ " sharedModels=" + sceneLights.sharedModels + " blendedModels=" + sceneLights.blendedModels + " modelLightReuses=" + modelLightReuses
+			+ " instanceZones=" + sceneLights.instanceZones + " nativeOverlaps=" + sceneLights.overlaps
+			+ " crowdedZones=" + sceneLights.crowdedZones + " lightZones=" + sceneLights.zones + " blockedLights=" + sceneLights.blocked
+			+ " atlasReuses=" + (lightAtlas == null ? 0 : lightAtlas.reused) + " lightUploads=" + (lightAtlas == null ? 0 : lightAtlas.uploads)
+			+ " crowdedLights=" + sceneLights.crowded + " objectLights=" + sceneLights.objects + " effectLights=" + sceneLights.effects + " fadingLights=" + sceneLights.fading
+			+ " litDraws=" + this.litDraws + " lights=" + this.lastLightCount
+			+ " shadowPasses=" + this.shadowPasses + " shadowCasters=" + this.shadowCastersLast
+			+ " shadowBudget=" + this.activeSettings.quality.casterBudget
+			+ " shadowSkipped=" + this.shadowSkipped
+			+ " stale=" + shadowStale + " budgetDrops=" + shadowBudgetDrops + " merged=" + shadowMerged
+			+ " staleTerrain=" + staleTerrain + " stalePositions=" + stalePositions + " solids=" + solidCasters
+			+ " offscreenDraws=" + offscreenDraws + " streamed=" + streamedCasters
+			+ " outsideShadow=" + outsideShadow
+			+ (ground == null ? "" : " groundDraws=" + ground.draws())
+			+ (post == null ? "" : " " + post.summary());
+	}
+
+	String shadowSummary() {
+		return this.shadowView == null ? "off" : this.shadowView.describe()
+				+ " passes=" + this.shadowPasses + " casters=" + this.shadowCastersLast
+				+ " skipped=" + this.shadowSkipped;
+	}
+
+	void setModelTransform(float[] matrix, int radius, int minY, int maxY) {
+		if (this.activePlan.isModels() && matrix != null && matrix.length >= 16) {
+			cachedModelLights = null;
+			modelRadius = radius;
+			modelMinY = minY;
+			modelMaxY = maxY;
+			float[] copy = new float[16];
+			System.arraycopy(matrix, 0, copy, 0, 16);
+			this.modelTransform = copy;
+		}
+	}
+
+	void clearModelTransform() {
+		streams.endModel();
+		this.modelTransform = null;
+	}
+
+	void retainPositions(GlToolkit gl, ElementsBufferGL buffer, byte[] bytes, int size, int stride) {
+		if (inScene && gl == toolkit && !gl.aBoolean192 && modelTransform != null
+				&& !underwaterPass && (activePlan.isShadows() || activePlan.isWater()) && activePlan.isModels()) {
+			streams.capture(gl, buffer, bytes, size, stride);
+		}
+	}
+
+	private HdPointLights readPointLights(GlToolkit gl) {
+		try {
+			if (cachedModelLights != null) {
+				modelLightReuses++;
+				return cachedModelLights;
+			}
+			int available = gl.snapshotHdPointLights(this.lightSnapshot);
+			float centreY = modelTransform[13] + modelTransform[5] * (modelMinY + modelMaxY) * .5F;
+			return cachedModelLights = sceneLights.model(activeEnvironment.getPlane(), lightSnapshot, available,
+					modelTransform, modelRadius, centreY);
+		} catch (RuntimeException error) {
+			return HdPointLights.NONE;
+		}
+	}
+
+	private HdPointLights groundLights(int plane) {
+		return activePlan.isLights() && !underwaterPass ? sceneLights.forPlane(plane) : HdPointLights.NONE;
+	}
+
+	private void drawLitLayer(HdProgram program, int plane, Runnable geometry) {
+		HdLightGrid grid = sceneLights.grid(plane);
+		if (grid == null || underwaterPass || !activePlan.isLights() || capabilities.getMajorVersion() < 3) {
+			geometry.run();
+			return;
+		}
+		if (lightAtlas == null) lightAtlas = new HdLightAtlas();
+		lightAtlas.draw(program, grid, plane, activeSettings.pointLightStrength, geometry);
+	}
+
+	private void applyPointLights(HdProgram program, HdPointLights lights) {
+		program.setPointLights(lights, activeSettings.pointLightStrength);
+		int count = lights.getCount();
+		if (count > this.lastLightCount) {
+			this.lastLightCount = count;
+		}
+		if (count > 0) {
+			this.litDraws++;
+		}
+	}
+
+	String environmentSummary() {
+		return this.activeEnvironment.describe();
+	}
+
+	/** Opt-in fixed terrain/model/light fixture into an offscreen target. */
+	HdFixture.Result renderFixture() {
+		if (this.terrainProgram == null || this.modelProgram == null || this.activePlan == null
+				|| !this.activePlan.isTerrain() || !this.activePlan.isModels()) {
+			return null;
+		}
+		return HdFixtureRenderer.render(this.terrainProgram, this.modelProgram,
+				this.activePlan.isShadows() ? this.shadowPass : null);
+	}
+
+	private static HdEnvironment readEnvironment(GlToolkit gl) {
+		int regionX = SceneAccess.baseX();
+		int regionY = SceneAccess.baseY();
+		PlayerEntity player = SceneEntities.localPlayer();
+		int plane = player == null ? 0 : player.aByte82;
+		return HdEnvironment.select(regionX, regionY, plane, gl.aBoolean192, gl.sunBrightness,
+			gl.sunDirection);
+	}
+
+	private float[] sunDirection() {
+		return new float[] {this.activeEnvironment.getSunX(), this.activeEnvironment.getSunY(),
+				this.activeEnvironment.getSunZ()};
+	}
+
+	void beginScene(GlToolkit gl, int left, int top, int width, int height) {
+		if (gl != toolkit) return;
+		inScene = true;
+		underwaterPass = false;
+		staticScene.clear();
+		sceneX = left;
+		sceneY = top;
+		sceneWidth = width;
+		sceneHeight = height;
+		if (waterScene != null) waterScene.begin();
+		if (activePlan != null && activePlan.isLights()) {
+			PlayerEntity player = SceneEntities.localPlayer();
+			if (player != null && GameState.current() == 30) {
+				sceneLights.begin(player.anInt6893, player.anInt6889, player.anInt6892, Class4_Sub1_Sub11.aLong107);
+			} else {
+				// Login panoramas can have a placeholder player on a distant tile.
+				float[] eye = HdShadowMap.cameraPosition(gl.aClass31_Sub1_4.method5161());
+				sceneLights.begin((int) eye[0], (int) eye[1], (int) eye[2], Class4_Sub1_Sub11.aLong107);
+			}
+		}
+		if (this.activePlan == null || !this.activePlan.isShadows() || this.shadowPass == null) {
+			return;
+		}
+		if (this.shadowReady) {
+			return;
+		}
+		try {
+			// The toolkit camera is already installed. Its GL axis flip changes
+			// orientation only, leaving the inverse camera origin unchanged.
+			float[] cameraView = gl.aClass31_Sub1_4.method5161();
+			this.shadowView = HdShadowMap.forScene(sunDirection(), cameraView,
+					activeEnvironment.getRegionX(), activeEnvironment.getRegionY());
+			// Cull against this frame's actual light box before spending its draw budget.
+			int submitted = activeCasters.size();
+			activeCasters.removeIf(caster -> caster.outside(shadowView));
+			int recorded = activeCasters.size();
+			outsideShadow += submitted - recorded;
+			for (HdShadowCaster caster : activeCasters) {
+				if (!caster.isCurrent()) {
+					if (caster.terrain) staleTerrain++;
+					if (!caster.positionsCurrent()) stalePositions++;
+				}
+			}
+			int budget = activeSettings.quality.casterBudget;
+			if (recorded > budget) {
+				PlayerEntity player = SceneEntities.localPlayer();
+				// Match PlayerEntity's model translation, including asymmetric rebases.
+				float x = player == null ? shadowView.getCentreX() : player.anInt6893;
+				float z = player == null ? shadowView.getCentreZ() : player.anInt6892;
+				shadowBudgetDrops += HdShadowCaster.limit(activeCasters, budget, x, z);
+			}
+			this.shadowCastersLast = this.shadowPass.render(this.activeCasters, this.shadowView, gl);
+			for (HdShadowCaster caster : activeCasters) {
+				if (caster.offscreen && caster.isCurrent()) offscreenDraws++;
+				if (caster.tileCulled && caster.isCurrent()) earlyShadows++;
+			}
+			this.shadowPasses++;
+			this.shadowSkipped += recorded - shadowCastersLast;
+			shadowStale = shadowSkipped - shadowBudgetDrops;
+		} catch (RuntimeException error) {
+			System.err.println("[117hd] shadow pass failed: " + error);
+			this.activePlan = this.activePlan.withoutShadows();
+			this.status = "active (" + this.activePlan.describe() + ")";
+			this.shadowView = null;
+		} finally {
+			// The first scene draw installs its own layout.
+			streams.afterReplay();
+			gl.method1934(null, null, null, null);
+		}
+		this.shadowReady = true;
+	}
+
+	void selectTiles(boolean underwater, byte[][][] masks, int roofPlane, byte hidden,
+			int first, int limit, int minX, int maxX, int minZ, int maxZ) {
+		if (!inScene) return;
+		staticScene.clear();
+		if (underwaterPass != underwater) {
+			underwaterPass = underwater;
+			if (waterScene != null) waterScene.begin();
+			if (!underwater) underwaterTransitions++;
+		}
+		// The native underwater mesh must finish before resolving scene colour.
+		if (underwater) return;
+		if (activePlan.isLights()) {
+			sceneLights.collect(com.jagex.game.runetek5.scene.render.Class70.aClass164ArrayArrayArray5,
+					masks, roofPlane, hidden, first, limit);
+		}
+		PlayerEntity player = SceneEntities.localPlayer();
+		if (player == null || !activePlan.isWater() && !activePlan.isShadows()) return;
+		staticScene.collect(com.jagex.game.runetek5.scene.render.Class70.aClass164ArrayArrayArray5,
+				player.anInt6893 >> 7, player.anInt6892 >> 7,
+				masks, roofPlane, hidden, first, limit, minX, maxX, minZ, maxZ);
+		linkedTiles += staticScene.links;
+		if (activePlan.isShadows() && shadowView != null) {
+			for (HdShadowCaster object : staticScene.objects) {
+				if (object.tileCulled && !object.outside(shadowView)) pendingCasters.add(object);
+			}
+		}
+	}
+
+	void offscreenModel(GlToolkit gl, Class177 vertices, ArrayBufferGL indices, float[] matrix,
+			int radius, int minY, int maxY, int[] ranges, short[] materials) {
+		if (!inScene || underwaterPass || gl != toolkit || gl.aBoolean192 || !shadowReady || shadowView == null
+				|| !activePlan.isModels() || !activePlan.isShadows()) return;
+		float[] transform = null;
+		HdShadowCaster last = null;
+		for (int i = 1; i < ranges.length; i++) {
+			int start = ranges[i - 1], end = ranges[i];
+			if (start < 0 || end <= start || end > materials.length) continue;
+			int material = materials[start] & 0xffff;
+			if (material != 65535 && !HdMaterialMap.isShadeableModel(material, true, false)) continue;
+			if (transform == null) transform = matrix.clone();
+			int count = (end - start) * 3;
+			if (last != null && last.append(vertices, indices, start * 3, count, transform)) continue;
+			last = new HdShadowCaster(vertices, indices, start * 3, count, transform, radius, minY, maxY);
+			if (last.outside(shadowView)) return;
+			last.offscreen = true;
+			pendingCasters.add(last);
+		}
+	}
+
+	private void recordCaster(Class177 vertices, ArrayBufferGL indices, int index, int count, float[] worldMatrix) {
+		if (!inScene || this.activePlan == null || !this.activePlan.isShadows() || vertices == null
+				|| vertices.anInterface11_7 == null || indices == null || count <= 0) {
+			return;
+		}
+		if (worldMatrix != null) {
+			Class177 retained = streams.retained(vertices);
+			if (retained != vertices) streamedCasters++;
+			vertices = retained;
+		}
+		if (!pendingCasters.isEmpty() && pendingCasters.get(pendingCasters.size() - 1)
+				.append(vertices, indices, index, count, worldMatrix)) {
+			shadowMerged++;
+			return;
+		}
+		this.pendingCasters.add(new HdShadowCaster(vertices, indices, index, count, worldMatrix,
+				modelRadius, modelMinY, modelMaxY));
+	}
+
+	boolean drawTerrain(GlGroundLayer layer, GlToolkit gl, int index, int count, ArrayBufferGL buffer,
+			Class177 colors, Class177 normals, Class177 texCoords, Class177 vertices, Class177 roleCoords) {
+		if (underwaterPass || layer == null || gl == null || gl != this.toolkit || buffer == null || gl.aBoolean192
+				|| (!this.activePlan.isTerrain() && !this.activePlan.isWater())) {
+			return false;
+		}
+		int materialId = layer.anInt1647;
+		if (materialId < 0 || gl.materialProvider == null) {
+			return false;
+		}
+		MaterialType metrics = gl.materialProvider.getMetrics(materialId);
+		if (metrics == null) {
+			return false;
+		}
+		int effect = metrics.aByte89;
+		if (this.activePlan.isWater() && this.waterProgram != null && texCoords != null
+				&& HdWater.eligible(materialId, effect, gl.aBoolean192, texCoords.aByte56)) {
+			try {
+				// FrameRenderer has already sampled the frame clock for this draw.
+				boolean flat = HdWater.flat(materialId, effect, texCoords.aByte56);
+				HdWaterScene snapshot = null;
+				if (inScene && !flat && capabilities.getMajorVersion() >= 3
+						&& capabilities.isFramebufferObject() && capabilities.isDepthTexture()) {
+					if (waterScene == null) waterScene = new HdWaterScene();
+					if (waterScene.capture(sceneX, sceneY, sceneWidth, sceneHeight)) {
+						snapshot = waterScene;
+						if (!mirrorFailed && layer.hdWaterLevels != null && layer.hdWaterLevels.first != HdWaterLevels.NONE
+								&& (!staticScene.objects.isEmpty() || !animation.active.isEmpty())
+								&& (snapshot.mirror == null || snapshot.mirror.needs(layer.hdWaterLevels))) {
+							try {
+								if (snapshot.mirror == null) snapshot.mirror = new HdWaterMirror();
+								snapshot.mirror.render(layer.hdWaterLevels, gl, staticScene, animation);
+							} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
+								mirrorFailed = true;
+								System.err.println("[117hd] planar reflections unavailable: " + error);
+							} finally {
+								gl.method1934(colors, normals, texCoords, vertices);
+							}
+						}
+					}
+				}
+				HdWater.draw(this.waterProgram, this.activeSettings, this.activeEnvironment,
+						Class4_Sub1_Sub11.aLong107, this.capabilities.isCubeMap() && (effect == 8 || effect == 9), flat, materialId, snapshot, groundLights(layer.hdPlane()),
+						() -> drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer)));
+				this.waterDraws++;
+				if (flat) flatWaterDraws++;
+				lastWaterId = materialId;
+				lastWaterEffect = effect;
+				lastWaterCoords = texCoords.aByte56;
+				return true;
+			} catch (RuntimeException | LinkageError error) {
+				this.activePlan = this.activePlan.withoutWater();
+				this.status = this.activePlan.isAnyEnabled()
+						? "active (" + this.activePlan.describe() + ")" : "unavailable: water draw";
+				System.err.println("[117hd] water draw failed: " + error);
+				return false;
+			}
+		}
+		if (!this.activePlan.isTerrain() || this.terrainProgram == null
+				|| !HdMaterialMap.isShadeableTerrain(materialId, layer.anInt1640, layer.waterDepth,
+						metrics.aBoolean640, effect, metrics.aByte91, metrics.aByte93)) {
+			if (activePlan.isTerrain() && effect != 0) {
+				nativeEffects++;
+				nativeEffectId = materialId;
+				nativeEffectType = effect;
+			}
+			return false;
+		}
+		boolean shadowSampling = this.activePlan.isShadows() && this.shadowReady
+				&& this.shadowPass != null && this.shadowView != null;
+		HdGroundTextures pack = ground;
+		HdGroundTextures.Material material = pack == null ? null : HdGroundTextures.material(materialId);
+		boolean replaced = false;
+		int variants = HdTerrainMaterial.variants(materialId, pack != null);
+		boolean dirt = HdTerrainMaterial.isDirt(materialId);
+		float normalStrength = HdTerrainMaterial.isGrass(materialId) ? 0f
+				: HdTerrainMaterial.normalStrength(materialId);
+		float uvScale = HdTerrainMaterial.uvScale(layer.textureScale);
+		float texelSize = HdTerrainMaterial.texelSize(metrics.isSmall, gl.size);
+		boolean roleData = roleCoords != null && roleCoords.anInterface11_7 != null
+				&& layer.hdOrder >= 0 && layer.hdRoleMask != 0;
+		int previousProgram = GL11.glGetInteger(CURRENT_PROGRAM);
+		int previousActiveTexture = GL11.glGetInteger(ACTIVE_TEXTURE);
+		int previousClientActiveTexture = GL11.glGetInteger(GL13.GL_CLIENT_ACTIVE_TEXTURE);
+		boolean roleArrayTouched = false;
+		int previousUnit2Binding = 0;
+		boolean previousUnit2Enabled = false;
+		boolean unit2Touched = false;
+		boolean drawn = false;
+		try {
+			if (previousActiveTexture != GL13.GL_TEXTURE0) {
+				OpenGL.glActiveTexture(GL13.GL_TEXTURE0);
+			}
+			if (roleData) {
+				GL13.glClientActiveTexture(GL13.GL_TEXTURE1);
+				roleArrayTouched = !GL11.glIsEnabled(GL11.GL_TEXTURE_COORD_ARRAY);
+				gl.bindHdRoleCoordinates(roleCoords);
+				GL13.glClientActiveTexture(previousClientActiveTexture);
+			}
+			boolean shadowActive = false;
+			if (shadowSampling) {
+				OpenGL.glActiveTexture(GL13.GL_TEXTURE2);
+				unit2Touched = true;
+				previousUnit2Binding = GL11.glGetInteger(TEXTURE_BINDING_2D);
+				previousUnit2Enabled = GL11.glIsEnabled(TEXTURE_2D);
+				OpenGL.glBindTexture(TEXTURE_2D, this.shadowPass.getTexture());
+				if (!previousUnit2Enabled) {
+					OpenGL.glEnable(TEXTURE_2D);
+				}
+				OpenGL.glActiveTexture(GL13.GL_TEXTURE0);
+				shadowActive = true;
+			}
+			if (material != null) {
+				pack.bind(material);
+				replaced = true;
+			} else if (variants != 0) {
+				pack.bindChoices(activeEnvironment, layer.hdPlane());
+			}
+			this.terrainProgram.bind();
+			this.terrainProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, normals == null);
+			boolean path = HdTerrainMaterial.pathOverlay(materialId, material != null);
+			this.terrainProgram.setTerrainMaterial(normalStrength, texelSize, normals != null,
+					material, variants, path, dirt, uvScale, layer.hdOrder, roleData);
+			this.terrainProgram.setShadow(shadowActive ? this.shadowView : null);
+			terrainProgram.setNativeLightPass(layer.hasNativeLights());
+			applyPointLights(terrainProgram, groundLights(layer.hdPlane()));
+			drawLitLayer(terrainProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
+			drawn = true;
+			this.terrainDraws++;
+			if (variants != 0) variedDraws++;
+			if (path) pathDraws++;
+			if (uvScale != 128.0F) scaledDraws++;
+			if (roleData) roleDraws++;
+			if (roleData && (layer.hdRoleMask & 2) != 0) overlayDraws++;
+			this.recordCaster(vertices, buffer, index, count, null);
+			if (replaced || normalStrength > 0.0F) {
+				this.normalMappedDraws++;
+			}
+			return true;
+		} catch (RuntimeException error) {
+			fail(error);
+			return false;
+		} catch (LinkageError error) {
+			fail(error);
+			return false;
+		} finally {
+			try {
+				OpenGL.glUseProgramObjectARB(previousProgram);
+				if (replaced || variants != 0) pack.restore();
+				if (roleData) {
+					GL13.glClientActiveTexture(GL13.GL_TEXTURE1);
+					if (roleArrayTouched) {
+						OpenGL.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
+					}
+					GL13.glClientActiveTexture(previousClientActiveTexture);
+				}
+				if (unit2Touched) {
+					OpenGL.glActiveTexture(GL13.GL_TEXTURE2);
+					OpenGL.glBindTexture(TEXTURE_2D, previousUnit2Binding);
+					if (previousUnit2Enabled) {
+						OpenGL.glEnable(TEXTURE_2D);
+					} else {
+						OpenGL.glDisable(TEXTURE_2D);
+					}
+				}
+				OpenGL.glActiveTexture(previousActiveTexture);
+			} catch (RuntimeException error) {
+				if (drawn) {
+					fail(error);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Shades one model batch through the HD model program when it is active and
+	 * the batch has vertex normals plus a verified opaque 592 material. Returns
+	 * false so the caller runs the stock model draw unchanged.
+	 */
+	boolean drawModel(GlToolkit gl, int materialId, int index, int count, ArrayBufferGL buffer,
+			boolean hasNormals, boolean faceAlpha, Class177 colors, Class177 normals,
+			Class177 texCoords, Class177 vertices) {
+		if (!inScene || underwaterPass || gl == null || gl != this.toolkit || gl.aBoolean192 || this.modelTransform == null
+				|| buffer == null || this.modelProgram == null
+				|| this.activePlan == null || !this.activePlan.isModels()) {
+			return false;
+		}
+		boolean shaded = HdMaterialMap.isShadeableModel(materialId, hasNormals, faceAlpha);
+		boolean solid = HdMaterialMap.castsUntextured(materialId, hasNormals, faceAlpha);
+		if (activePlan.isWater() && (shaded || solid)) {
+			animation.add(streams, vertices, colors, buffer, index, count, modelTransform,
+					modelRadius, modelMinY, modelMaxY);
+		}
+		if (!shaded) {
+			// Solid untextured geometry still uses the native colour path.
+			if (activePlan.isShadows() && solid) {
+				recordCaster(vertices, buffer, index, count, modelTransform);
+				solidCasters++;
+			}
+			return false;
+		}
+		float[] worldMatrix = this.modelTransform;
+		boolean shadowSampling = this.activePlan.isShadows() && this.shadowReady
+				&& this.shadowPass != null && this.shadowView != null;
+		int previousProgram = GL11.glGetInteger(CURRENT_PROGRAM);
+		int previousActiveTexture = GL11.glGetInteger(ACTIVE_TEXTURE);
+		int previousUnit2Binding = 0;
+		boolean previousUnit2Enabled = false;
+		boolean unit2Touched = false;
+		boolean drawn = false;
+		try {
+			if (previousActiveTexture != GL13.GL_TEXTURE0) {
+				OpenGL.glActiveTexture(GL13.GL_TEXTURE0);
+			}
+			boolean shadowActive = false;
+			if (shadowSampling) {
+				OpenGL.glActiveTexture(GL13.GL_TEXTURE2);
+				unit2Touched = true;
+				previousUnit2Binding = GL11.glGetInteger(TEXTURE_BINDING_2D);
+				previousUnit2Enabled = GL11.glIsEnabled(TEXTURE_2D);
+				OpenGL.glBindTexture(TEXTURE_2D, this.shadowPass.getTexture());
+				if (!previousUnit2Enabled) {
+					OpenGL.glEnable(TEXTURE_2D);
+				}
+				OpenGL.glActiveTexture(GL13.GL_TEXTURE0);
+				shadowActive = true;
+			}
+			this.modelProgram.bind();
+			this.modelProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, false);
+			this.modelProgram.setModelTransform(worldMatrix);
+			this.modelProgram.setShadow(shadowActive ? this.shadowView : null);
+			applyPointLights(modelProgram, activePlan.isLights() ? readPointLights(gl) : HdPointLights.NONE);
+			gl.method1967(index, count, buffer);
+			drawn = true;
+			this.modelDraws++;
+			this.modelShadedDraws++;
+			this.recordCaster(vertices, buffer, index, count, worldMatrix);
+			return true;
+		} catch (RuntimeException error) {
+			fail(error);
+			return false;
+		} catch (LinkageError error) {
+			fail(error);
+			return false;
+		} finally {
+			try {
+				OpenGL.glUseProgramObjectARB(previousProgram);
+				if (unit2Touched) {
+					OpenGL.glActiveTexture(GL13.GL_TEXTURE2);
+					OpenGL.glBindTexture(TEXTURE_2D, previousUnit2Binding);
+					if (previousUnit2Enabled) {
+						OpenGL.glEnable(TEXTURE_2D);
+					} else {
+						OpenGL.glDisable(TEXTURE_2D);
+					}
+				}
+				if (previousActiveTexture != (unit2Touched ? GL13.GL_TEXTURE2 : GL13.GL_TEXTURE0)) {
+					OpenGL.glActiveTexture(previousActiveTexture);
+				}
+			} catch (RuntimeException error) {
+				if (drawn) {
+					fail(error);
+				}
+			}
+		}
+	}
+
+	private void fail(Throwable error) {
+		releaseProgram();
+		this.activePlan = HdPlan.NONE;
+		this.status = "error: " + error;
+	}
+
+	private void releaseProgram() {
+		if (lightAtlas != null) lightAtlas.destroy();
+		lightAtlas = null;
+		animation.clear();
+		staticScene.clear();
+		if (waterScene != null) waterScene.destroy();
+		waterScene = null;
+		releasePost();
+		releaseGround();
+		if (this.terrainProgram != null) {
+			this.terrainProgram.destroy();
+			this.terrainProgram = null;
+		}
+		if (this.modelProgram != null) {
+			this.modelProgram.destroy();
+			this.modelProgram = null;
+		}
+		if (this.waterProgram != null) {
+			this.waterProgram.destroy();
+			this.waterProgram = null;
+		}
+		if (this.shadowPass != null) {
+			this.shadowPass.destroy();
+			this.shadowPass = null;
+		}
+		this.shadowView = null;
+		this.shadowReady = false;
+		this.activeCasters.clear();
+		this.pendingCasters.clear();
+		resetStats();
+	}
+
+	private void resetStats() {
+		sceneLights.reset();
+		sceneLights.zones = sceneLights.blocked = 0;
+		sceneLights.measuredWalls = sceneLights.clearedWalls = sceneLights.blendedModels = sceneLights.sharedModels = modelLightReuses = 0;
+		sceneLights.instanceZones = sceneLights.overlaps = sceneLights.crowdedZones = 0;
+		sceneLights.objects = sceneLights.effects = sceneLights.fading = sceneLights.crowded = 0;
+		streams.clear();
+		spareStreams.clear();
+		animation.clear();
+		streamedCasters = 0;
+		outsideShadow = 0;
+		this.terrainDraws = 0;
+		variedDraws = pathDraws = scaledDraws = overlayDraws = roleDraws = nativeEffects = 0;
+		nativeEffectId = nativeEffectType = -1;
+		this.normalMappedDraws = 0;
+		this.waterDraws = 0;
+		flatWaterDraws = 0;
+		lastWaterId = lastWaterEffect = lastWaterCoords = -1;
+		this.modelDraws = 0;
+		this.modelShadedDraws = 0;
+		this.litDraws = 0;
+		this.lastLightCount = 0;
+		earlyShadows = underwaterTransitions = linkedTiles = 0;
+		mirrorFailed = false;
+		staticScene.clear();
+		offscreenDraws = 0;
+		this.shadowPasses = 0;
+		this.shadowCastersLast = 0;
+		this.shadowSkipped = 0;
+		shadowStale = shadowBudgetDrops = shadowMerged = 0;
+		staleTerrain = stalePositions = solidCasters = 0;
+	}
+
+	void destroyFor(GlToolkit gl) {
+		if (gl == this.toolkit) {
+			releaseProgram();
+			this.toolkit = null;
+			this.capabilities = HdCapabilities.NONE;
+			this.capabilitiesProbed = false;
+			this.activePlan = HdPlan.NONE;
+			this.lastAttempted = null;
+			this.status = "off";
+		}
+	}
+
+	void resetForTest() {
+		lightAtlas = null;
+		waterScene = null;
+		post = null;
+		ground = null;
+		this.activeEnvironment = HdEnvironment.DEFAULT;
+		this.terrainProgram = null;
+		this.modelProgram = null;
+		this.waterProgram = null;
+		this.shadowPass = null;
+		this.shadowView = null;
+		this.shadowReady = false;
+		this.activeCasters.clear();
+		this.pendingCasters.clear();
+		this.modelTransform = null;
+		this.toolkit = null;
+		this.capabilities = HdCapabilities.NONE;
+		this.capabilitiesProbed = false;
+		this.activePlan = HdPlan.NONE;
+		this.activeSettings = HdSettings.DISABLED;
+		this.lastAttempted = null;
+		this.status = "off";
+		resetStats();
+	}
+
+	private static HdCapabilities probe(GlToolkit gl) {
+		try {
+			String version = safeString(GL11.GL_VERSION);
+			String extensions = safeString(GL11.GL_EXTENSIONS);
+			int[] parsed = HdCapabilities.parseVersion(version);
+			int major = parsed[0];
+			int minor = parsed[1];
+			boolean coreShaders = major > 2 || (major == 2 && minor >= 0);
+			boolean extensionShaders = HdCapabilities.hasExtension(extensions, "GL_ARB_shader_objects")
+					&& HdCapabilities.hasExtension(extensions, "GL_ARB_vertex_shader")
+					&& HdCapabilities.hasExtension(extensions, "GL_ARB_fragment_shader");
+			boolean shaderObjects = coreShaders || extensionShaders || gl.aBoolean217 || gl.aBoolean214;
+			boolean vertexShader = gl.aBoolean217 || coreShaders
+					|| HdCapabilities.hasExtension(extensions, "GL_ARB_vertex_shader");
+			boolean fragmentShader = gl.aBoolean214 || coreShaders
+					|| HdCapabilities.hasExtension(extensions, "GL_ARB_fragment_shader");
+			boolean framebuffer = gl.extFramebufferObject
+					|| HdCapabilities.hasExtension(extensions, "GL_EXT_framebuffer_object")
+					|| HdCapabilities.hasExtension(extensions, "GL_ARB_framebuffer_object");
+			boolean depthTexture = HdCapabilities.hasExtension(extensions, "GL_ARB_depth_texture")
+					|| HdCapabilities.hasExtension(extensions, "GL_EXT_depth_texture")
+					|| major > 1 || (major == 1 && minor >= 4);
+			return new HdCapabilities(major, minor, shaderObjects, vertexShader, fragmentShader,
+					framebuffer, depthTexture, gl.arbTextureFloat, gl.arbTextureCubeMap);
+		} catch (RuntimeException error) {
+			return HdCapabilities.NONE;
+		} catch (LinkageError error) {
+			return HdCapabilities.NONE;
+		}
+	}
+
+	private static String safeString(int name) {
+		try {
+			String value = GL11.glGetString(name);
+			return value == null ? "" : value;
+		} catch (RuntimeException error) {
+			return "";
+		}
+	}
+}

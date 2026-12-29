@@ -25,6 +25,12 @@ import com.jagex.game.runetek5.scene.render.Class70;
 @OriginalClass("client!rg")
 public abstract class AbstractArbBufferGL {
 
+	private long revision;
+
+	public final long contentRevision() {
+		return this.revision;
+	}
+
 	@OriginalMember(owner = "client!rg", name = "f", descriptor = "Z")
 	private final boolean streamDraw;
 
@@ -79,6 +85,7 @@ public abstract class AbstractArbBufferGL {
 
 	@OriginalMember(owner = "client!rg", name = "a", descriptor = "(II[B)V")
 	protected final void method5177(@OriginalArg(1) int arg0, @OriginalArg(2) byte[] arg1) {
+		this.revision++;
 		this.setAsActiveBuffer();
 		if (this.bufferSize < arg0) {
 			OpenGL.glBufferDataARBub(this.bufferTarget, arg0, arg1, 0, this.streamDraw ? 35040 : 35044);

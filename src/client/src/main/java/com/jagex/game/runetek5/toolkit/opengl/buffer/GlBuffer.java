@@ -11,6 +11,12 @@ import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 @OriginalClass("client!rr")
 public class GlBuffer {
 
+	private long revision;
+
+	public final long contentRevision() {
+		return this.revision;
+	}
+
 	@OriginalMember(owner = "client!rr", name = "a", descriptor = "Lclient!fd;")
 	private final GlToolkit toolkit;
 
@@ -34,6 +40,7 @@ public class GlBuffer {
 
 	@OriginalMember(owner = "client!rr", name = "a", descriptor = "([BI)V")
 	protected final void put(@OriginalArg(0) byte[] data, @OriginalArg(1) int requiredSize) {
+		this.revision++;
 		if (this.aNativeBuffer4 == null || this.aNativeBuffer4.d < requiredSize) {
 			this.aNativeBuffer4 = this.toolkit.aNativeHeap2.a(requiredSize);
 		}

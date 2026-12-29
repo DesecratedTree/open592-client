@@ -40,53 +40,53 @@ class TweeningTest {
 	}
 
 	@Test
-	@DisplayName("tweening is on before anyone touches the console")
-	void should_beEnabled_by_default() {
-		assertTrue(Tweening.DEFAULT_ENABLED);
-		assertTrue(Tweening.isEnabled());
+	@DisplayName("tweening is off before anyone touches the console or enables the plugin")
+	void should_beDisabled_by_default() {
+		assertFalse(Tweening.DEFAULT_ENABLED);
+		assertFalse(Tweening.isEnabled());
 	}
 
 	@Test
-	@DisplayName("the startup push turns the renderers' flag on")
-	void reset_should_enableRendererFlag() {
-		Tweening.setForTest(false);
-		assertFalse(OutputStream_Sub1.aBoolean244);
+	@DisplayName("the startup push turns the renderers' flag off")
+	void reset_should_disableRendererFlag() {
+		Tweening.setForTest(true);
+		assertTrue(OutputStream_Sub1.aBoolean244);
 
 		Tweening.reset();
-
-		assertTrue(Tweening.isEnabled());
-		assertTrue(OutputStream_Sub1.aBoolean244);
-	}
-
-	@Test
-	@DisplayName("toggle drives the renderer flag and reports the new state")
-	void toggle_should_driveRendererFlag() {
-		assertFalse(Tweening.toggle());
-		assertFalse(OutputStream_Sub1.aBoolean244);
-
-		assertTrue(Tweening.toggle());
-		assertTrue(OutputStream_Sub1.aBoolean244);
-	}
-
-	@Test
-	@DisplayName("save then load restores a disabled choice and pushes it")
-	void saveLoad_should_restoreDisabled() {
-		Tweening.setForTest(false);
-		Tweening.save();
-
-		Tweening.reset();
-		assertTrue(OutputStream_Sub1.aBoolean244);
-
-		Tweening.load();
 
 		assertFalse(Tweening.isEnabled());
 		assertFalse(OutputStream_Sub1.aBoolean244);
 	}
 
 	@Test
+	@DisplayName("toggle drives the renderer flag and reports the new state")
+	void toggle_should_driveRendererFlag() {
+		assertTrue(Tweening.toggle());
+		assertTrue(OutputStream_Sub1.aBoolean244);
+
+		assertFalse(Tweening.toggle());
+		assertFalse(OutputStream_Sub1.aBoolean244);
+	}
+
+	@Test
+	@DisplayName("save then load restores an enabled choice and pushes it")
+	void saveLoad_should_restoreEnabled() {
+		Tweening.setForTest(true);
+		Tweening.save();
+
+		Tweening.reset();
+		assertFalse(OutputStream_Sub1.aBoolean244);
+
+		Tweening.load();
+
+		assertTrue(Tweening.isEnabled());
+		assertTrue(OutputStream_Sub1.aBoolean244);
+	}
+
+	@Test
 	@DisplayName("save writes the choice under its own key")
 	void save_should_writeFlag() throws Exception {
-		Tweening.setForTest(false);
+		Tweening.setForTest(true);
 		Tweening.save();
 
 		Properties properties = new Properties();
@@ -96,28 +96,28 @@ class TweeningTest {
 		} finally {
 			in.close();
 		}
-		assertEquals("false", properties.getProperty("tweening"));
+		assertEquals("true", properties.getProperty("tweening"));
 	}
 
 	@Test
 	@DisplayName("load keeps the default when no file was saved")
 	void load_should_keepDefault_when_fileMissing() {
 		assertDoesNotThrow(Tweening::load);
-		assertTrue(Tweening.isEnabled());
-		assertTrue(OutputStream_Sub1.aBoolean244);
+		assertFalse(Tweening.isEnabled());
+		assertFalse(OutputStream_Sub1.aBoolean244);
 	}
 
 	@Test
-	@DisplayName("load ignores a corrupt file instead of switching tweening off")
+	@DisplayName("load ignores a corrupt file instead of switching tweening on")
 	void load_should_keepDefault_when_fileCorrupt() throws Exception {
 		writeRaw("tweening=\n");
 		assertDoesNotThrow(Tweening::load);
-		assertTrue(Tweening.isEnabled());
+		assertFalse(Tweening.isEnabled());
 
 		writeRaw("tweening=not-a-boolean\n");
 		assertDoesNotThrow(Tweening::load);
-		assertTrue(Tweening.isEnabled());
-		assertTrue(OutputStream_Sub1.aBoolean244);
+		assertFalse(Tweening.isEnabled());
+		assertFalse(OutputStream_Sub1.aBoolean244);
 	}
 
 	private void writeRaw(String content) throws Exception {

@@ -24,6 +24,7 @@ class LaunchConfigTest {
 
 	private static final String[] PROPERTIES = {
 		"open592.config",
+		"open592.server.protocol",
 		"open592.server.host",
 		"open592.server.port",
 		"open592.rsa.modulus",
@@ -76,6 +77,22 @@ class LaunchConfigTest {
 			() -> assertEquals(TextureOpColorGradient.aBigInteger1, LaunchConfig.rsaExponent()),
 			() -> assertEquals("65537", LaunchConfig.rsaExponent().toString())
 		);
+	}
+
+	@Test
+	void majulaProfileSelectsStockProtocolAndLocalWorld() throws Exception {
+		writeConfig("server.protocol=majula\nserver.host=127.0.0.1\nserver.port=40001\n"
+				+ "rsa.modulus=0x88C38748A58228F7261CDC340B5691D7D0975DEE0ECDB717609E6BF971EB3FE723EF9D130E4686813739768AD9472EB46D8BFCC042C1A5FCB05E931F632EEA5D\n"
+				+ "rsa.exponent=0x81F390B2CF8CA7039EE507975951D5A0B15A87BF8B3F99C966834118C50FD94D\n");
+		assertAll(
+			() -> org.junit.jupiter.api.Assertions.assertTrue(LaunchConfig.majulaProtocol()),
+			() -> assertEquals(40001, LaunchConfig.gamePort()),
+			() -> assertEquals(512, LaunchConfig.rsaModulus().bitLength()),
+			() -> assertEquals(256, LaunchConfig.rsaExponent().bitLength())
+		);
+		System.setProperty("open592.server.protocol", "open592");
+		LaunchConfig.resetForTest();
+		org.junit.jupiter.api.Assertions.assertFalse(LaunchConfig.majulaProtocol());
 	}
 
 	@Test

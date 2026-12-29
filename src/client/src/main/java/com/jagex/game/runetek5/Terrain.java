@@ -20,6 +20,7 @@ import com.jagex.game.runetek5.deob.Static1;
 import com.jagex.game.runetek5.deob.Static211;
 import com.jagex.game.runetek5.deob.Static363;
 import com.jagex.game.runetek5.scene.Static73;
+import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.scene.CollisionMap;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.deob.Class83;
@@ -297,6 +298,9 @@ public class Terrain {
 		@Pc(38) int[][] local38 = new int[this.anInt7296][this.anInt7290];
 		@Pc(44) int local44;
 		for (@Pc(40) int local40 = 0; local40 < this.anInt7302; local40++) {
+			if (Class16_Sub1_Sub6.aClass65Array4[local40] instanceof GlGround) {
+				((GlGround) Class16_Sub1_Sub6.aClass65Array4[local40]).hdPlane = local40;
+			}
 			for (local44 = 0; local44 < this.anInt7290; local44++) {
 				NativeBillboardFace.anIntArray223[local44] = 0;
 				GlVboArrayBuffer.anIntArray310[local44] = 0;
@@ -813,6 +817,7 @@ public class Terrain {
 							@Pc(957) int[] local957 = new int[local947];
 							@Pc(960) int[] local960 = new int[local947];
 							@Pc(963) int[] local963 = new int[local947];
+							int[] localRole = new int[local947];
 							@Pc(966) int[] local966 = new int[local947];
 							@Pc(969) int[] local969 = new int[local947];
 							@Pc(976) int[] local976 = arg1 == null ? null : new int[local947];
@@ -927,6 +932,7 @@ public class Terrain {
 											local969[local943] = local160.anInt3374;
 											local963[local943] = local987;
 										}
+										localRole[local943] = 1;
 										local943++;
 									}
 									local941++;
@@ -1119,6 +1125,9 @@ public class Terrain {
 								local1261 = PathingEntity.method4753(local36, local56);
 								local1266 = Class149.method3563(local36, local56);
 								local1289 = Class16_Sub5_Sub1.method3012(local36, local56);
+							}
+							if (arg4 instanceof GlGround) {
+								((GlGround) arg4).hdCornerRoles(localRole);
 							}
 							arg4.B(local36, local56, local957, local976, local960, local985, local963, local954, local966, local969, local1261, local1266, local1289, local84);
 							Class111.method2809(arg0, local36, local56);

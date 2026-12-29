@@ -1,6 +1,7 @@
 package com.jagex.game.runetek5.client.bootstrap;
 
 import com.jagex.game.runetek5.client.GameShell;
+import com.jagex.game.runetek5.client.config.LaunchConfig;
 import com.jagex.game.runetek5.config.mapsprite.MapSpriteType;
 import com.jagex.game.runetek5.config.midi.SoundBankCache;
 import com.jagex.game.runetek5.core.io.BufferedSocket;
@@ -40,8 +41,8 @@ public final class ConnectionSettings {
 	static void configure(GameShell shell) {
 		if (GlToolkit.aClass219_2 == Class222.aClass219_6) {
 			BufferedSocket.aString4 = shell.getCodeBase().getHost();
-			Static133.anInt2755 = 43594;
-			ReflectiveRipplingWaterEffect.anInt154 = 43594;
+			Static133.anInt2755 = LaunchConfig.gamePort();
+			ReflectiveRipplingWaterEffect.anInt154 = Static133.anInt2755;
 		} else if (Class16_Sub4_Sub3.method3034(GlToolkit.aClass219_2)) {
 			BufferedSocket.aString4 = shell.getCodeBase().getHost();
 			Static133.anInt2755 = Static107.anInt2335 + 40000;

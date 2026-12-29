@@ -16,7 +16,7 @@ import com.jagex.game.runetek5.deob.Static99;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.graphics.sprite.NativeSprite;
 
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
+import com.jagex.game.runetek5.client.animation.AnimationSmoothing;
 import com.jagex.game.runetek5.deob.Class4_Sub7;
 import com.jagex.game.runetek5.deob.Class4_Sub9;
 @OriginalClass("client!lp")
@@ -178,7 +178,7 @@ public final class SeqType {
 			return arg4.copy((byte) 1, arg1, true);
 		}
 		@Pc(41) Class4_Sub1_Sub17 local41 = null;
-		if ((this.tweened || OutputStream_Sub1.aBoolean244) && arg2 != -1 && this.durations.length > arg2) {
+		if (AnimationSmoothing.shouldInterpolate(this) && arg2 != -1 && this.durations.length > arg2) {
 			@Pc(60) int local60 = this.durations[arg2];
 			local41 = this.seqtypelist.method1391(local60 >> 16);
 			arg2 = local60 & 0xFFFF;
@@ -195,7 +195,7 @@ public final class SeqType {
 					local78 &= 0xFFFF;
 				}
 			}
-			if ((this.tweened || OutputStream_Sub1.aBoolean244) && arg2 != -1 && arg2 < this.interfaceFrames.length) {
+			if (AnimationSmoothing.shouldInterpolate(this) && arg2 != -1 && arg2 < this.interfaceFrames.length) {
 				local80 = this.interfaceFrames[arg2];
 				if (local80 != 65535) {
 					local76 = this.seqtypelist.method1391(local80 >> 16);
@@ -268,7 +268,7 @@ public final class SeqType {
 		if (local30 == null) {
 			return 0;
 		}
-		if ((this.tweened || OutputStream_Sub1.aBoolean244) && arg1 != -1 && arg1 < this.durations.length) {
+		if (AnimationSmoothing.shouldInterpolate(this) && arg1 != -1 && arg1 < this.durations.length) {
 			local7 = this.durations[arg1];
 			local22 = this.seqtypelist.method1391(local7 >> 16);
 			local7 &= 0xFFFF;
@@ -317,7 +317,7 @@ public final class SeqType {
 					}
 				}
 			}
-			if ((this.tweened || OutputStream_Sub1.aBoolean244) && arg1 != -1 && this.interfaceFrames.length > arg1) {
+			if (AnimationSmoothing.shouldInterpolate(this) && arg1 != -1 && this.interfaceFrames.length > arg1) {
 				local151 = this.interfaceFrames[arg1];
 				if (local151 != 65535) {
 					local164 = this.seqtypelist.method1391(local151 >> 16);
@@ -349,7 +349,7 @@ public final class SeqType {
 			return arg2.copy(arg1, arg6, true);
 		}
 		@Pc(37) Class4_Sub1_Sub17 local37 = null;
-		if ((this.tweened || OutputStream_Sub1.aBoolean244) && arg4 != -1 && arg4 < this.durations.length) {
+		if (AnimationSmoothing.shouldInterpolate(this) && arg4 != -1 && arg4 < this.durations.length) {
 			@Pc(55) int local55 = this.durations[arg4];
 			local37 = this.seqtypelist.method1391(local55 >> 16);
 			arg4 = local55 & 0xFFFF;

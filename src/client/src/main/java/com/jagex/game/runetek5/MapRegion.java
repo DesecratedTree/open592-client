@@ -450,7 +450,10 @@ public final class MapRegion extends Terrain {
 													local242 = local128 >> 7;
 													local124 = local163 >> 7;
 													if (local242 >= 0 && local124 >= 0 && super.anInt7296 > local242 && super.anInt7290 > local124) {
-														local449.setPosition(local128, super.tileHeights[arg8][local242][local124] - local449.method3161(), local163);
+														// The template plane selects the source. Register the rotated light
+														// at the destination elevation, alongside its objects and collision map.
+														local416.anInt5570 = arg0;
+														local449.setPosition(local128, super.tileHeights[arg0][local242][local124] - local449.method3161(), local163);
 														if (arg4.getMaxLights() > 0) {
 															TextureOpBlend.method3111(local416);
 														}

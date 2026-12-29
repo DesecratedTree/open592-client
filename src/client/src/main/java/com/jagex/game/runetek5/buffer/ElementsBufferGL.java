@@ -8,6 +8,9 @@ import org.openrs2.deob.annotation.OriginalMember;
 @OriginalClass("client!vd")
 public interface ElementsBufferGL {
 
+	/** Changes on every upload, even when the storage is reused. */
+	long contentRevision();
+
 	@OriginalMember(owner = "client!vd", name = "a", descriptor = "(I)I")
 	int method5181();
 

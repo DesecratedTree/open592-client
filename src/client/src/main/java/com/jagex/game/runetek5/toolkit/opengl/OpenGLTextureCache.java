@@ -13,6 +13,7 @@ import com.jagex.game.runetek5.cache.node.lru.LRUCache;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.deob.Class83;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
+import com.jagex.game.runetek5.client.render.gpu.GpuController;
 
 import com.jagex.game.runetek5.LocType;
 import com.jagex.game.runetek5.cache.FileOnDisk;
@@ -67,21 +68,22 @@ public final class OpenGLTextureCache {
 			@Pc(45) int local45 = local36.isSmall ? 64 : this.aClass19_Sub2_12.size;
 			@Pc(80) OpenGl2DTexture local80;
 			if (local36.aBoolean638 && this.aClass19_Sub2_12.method4301()) {
-				@Pc(62) float[] local62 = this.materialProvider.method2394(0.7F, arg0, local45, local45);
+				@Pc(62) float[] local62 = this.materialProvider.method2394(GpuController.brightness(), arg0, local45, local45);
 				local80 = new OpenGl2DTexture(this.aClass19_Sub2_12, 3553, 34842, local45, local45, local36.aByte92 != 0, local62, 6408);
 			} else {
 				@Pc(102) short local102;
 				@Pc(100) int[] local100;
 				if (local36.aBoolean640 && Class133.method3349(local36.aByte89)) {
-					local100 = this.materialProvider.getPixels(false, arg0, 0.7F, local45, local45);
+					local100 = this.materialProvider.getPixels(false, arg0, GpuController.brightness(), local45, local45);
 					local102 = 6407;
 				} else {
-					local100 = this.materialProvider.getPixelsArgb(arg0, 0.7F, local45, local45);
+					local100 = this.materialProvider.getPixelsArgb(arg0, GpuController.brightness(), local45, local45);
 					local102 = 6408;
 				}
 				local80 = new OpenGl2DTexture(this.aClass19_Sub2_12, 3553, local102, local45, local45, local36.aByte92 != 0, local100, false);
 			}
 			local80.method4196(local36.aBoolean643, local36.aBoolean644);
+			GpuController.filterTexture();
 			this.aClass68_7.method1779((long) arg0, local80);
 			return local80;
 		} else {

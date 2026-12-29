@@ -28,7 +28,7 @@ import com.jagex.game.runetek5.entity.pathingentity.player.*;
 import com.jagex.game.runetek5.deob.Class4_Sub43;
 import com.jagex.game.runetek5.config.material.texture.TextureOpFlip;
 import com.jagex.game.runetek5.config.material.texture.ColorImageCache;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
+import com.jagex.game.runetek5.client.animation.AnimationSmoothing;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.deob.Class26;
 import com.jagex.game.runetek5.graphics.texture.Class79_Sub1;
@@ -103,7 +103,7 @@ public final class PlayerAppearance {
 				local38 = local68.method4215(local63) | false;
 				local36 = arg6.lights | false;
 			}
-			if ((arg6.tweened || OutputStream_Sub1.aBoolean244) && arg1 != -1 && arg1 < arg6.durations.length) {
+			if (AnimationSmoothing.shouldInterpolate(arg6) && arg1 != -1 && arg1 < arg6.durations.length) {
 				local119 = arg6.durations[arg1];
 				@Pc(123) int local123 = local119 >>> 16;
 				@Pc(127) int local127 = local119 & 0xFFFF;
@@ -264,7 +264,7 @@ public final class PlayerAppearance {
 						local134 |= Class26.aClass4_Sub1_Sub17Array4[local161].method4214(local216);
 						local144 |= Class26.aClass4_Sub1_Sub17Array4[local161].method4215(local216);
 					}
-					if ((local179.tweened || OutputStream_Sub1.aBoolean244) && local198 != -1 && local198 < local179.durations.length) {
+					if (AnimationSmoothing.shouldInterpolate(local179) && local198 != -1 && local198 < local179.durations.length) {
 						MusicPatchNode.anIntArray292[local161] = local179.frames[local193];
 						Class79_Sub1.anIntArray443[local161] = arg4[local161].anInt5142;
 						@Pc(283) int local283 = local179.durations[local198];
@@ -308,7 +308,7 @@ public final class PlayerAppearance {
 					local134 |= local365.method4214(local359);
 					local144 |= local365.method4215(local359);
 				}
-				if ((arg8.tweened || OutputStream_Sub1.aBoolean244) && arg6 != -1 && arg8.durations.length > arg6) {
+				if (AnimationSmoothing.shouldInterpolate(arg8) && arg6 != -1 && arg8.durations.length > arg6) {
 					local198 = arg8.frames[arg7];
 					local193 = arg8.durations[arg6];
 					local450 = local193 >>> 16;
@@ -332,7 +332,7 @@ public final class PlayerAppearance {
 					local134 |= local375.method4214(local369);
 					local144 |= local375.method4215(local369);
 				}
-				if ((arg2.tweened || OutputStream_Sub1.aBoolean244) && arg10 != -1 && arg2.durations.length > arg10) {
+				if (AnimationSmoothing.shouldInterpolate(arg2) && arg10 != -1 && arg2.durations.length > arg10) {
 					local371 = arg2.durations[arg10];
 					local373 = arg2.frames[arg11];
 					local450 = local371 >>> 16;
@@ -567,7 +567,7 @@ public final class PlayerAppearance {
 				local17 = local43.method4215(local47) | false;
 				local15 = arg0.lights | false;
 			}
-			if ((arg0.tweened || OutputStream_Sub1.aBoolean244) && arg6 != -1 && arg6 < arg0.durations.length) {
+			if (AnimationSmoothing.shouldInterpolate(arg0) && arg6 != -1 && arg6 < arg0.durations.length) {
 				local93 = arg0.durations[arg6];
 				@Pc(97) int local97 = local93 >>> 16;
 				@Pc(101) int local101 = local93 & 0xFFFF;

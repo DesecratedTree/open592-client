@@ -11,6 +11,8 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.cache.node.lru.GlShadow;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.graphics.shadow.ShadowTileGL;
+import com.jagex.game.runetek5.client.render.hd.HdController;
+import com.jagex.game.runetek5.client.render.hd.HdShadowTile;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 
 import org.openrs2.deob.annotation.OriginalMember;
@@ -206,6 +208,12 @@ public final class GlShadowMap {
 		@Pc(25) int local25 = regionHeight + regionWidth - 1 - 1 >> 7;
 		@Pc(31) int local31 = arg2 - 1 >> 7;
 		@Pc(41) int local41 = arg2 + arg3 - 1 - 1 >> 7;
+		if (HdController.shadowsActive()) {
+			local15 = HdShadowTile.first(regionWidth);
+			local25 = HdShadowTile.last(regionWidth, regionHeight, sizeX);
+			local31 = HdShadowTile.first(arg2);
+			local41 = HdShadowTile.last(arg2, arg3, sizeY);
+		}
 		for (@Pc(43) int local43 = local15; local43 <= local25; local43++) {
 			@Pc(50) ShadowTileGL[] local50 = this.aClass125ArrayArray1[local43];
 			for (@Pc(52) int local52 = local31; local52 <= local41; local52++) {

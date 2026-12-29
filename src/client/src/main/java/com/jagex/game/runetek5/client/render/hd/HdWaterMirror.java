@@ -1,0 +1,155 @@
+package com.jagex.game.runetek5.client.render.hd;
+
+import com.jagex.game.runetek5.graphics.gl.GlToolkit;
+import java.io.IOException;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
+
+/** A pair of independently cleared planar views in one colour and depth atlas. */
+final class HdWaterMirror {
+	static final int SIZE = 384;
+	private final HdProgram program;
+	private final int origin;
+	private int fbo, depth, texture, plane;
+	boolean ready;
+	int draws, hiddenDraws, animated, culled, secondPasses;
+	private int first, second;
+	private final float[] projection = new float[16], view = new float[16];
+	private final float[] identity = HdShadowMap.identity();
+	private final HdMirrorFrustum frustum = new HdMirrorFrustum();
+
+	HdWaterMirror() throws IOException, HdProgram.HdShaderException {
+		program = HdProgram.compile(HdShaderSource.load(HdShaderSource.MIRROR_VERTEX),
+				HdShaderSource.load(HdShaderSource.MIRROR_FRAGMENT));
+		origin = program.uniform("originAndPlane");
+	}
+
+	private void allocate() {
+		fbo = GL30.glGenFramebuffers();
+		GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, fbo);
+		texture = HdWaterScene.attach(SIZE * 2, SIZE, GL11.GL_RGBA8, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE,
+				GL30.GL_COLOR_ATTACHMENT0, GL11.GL_LINEAR);
+		depth = GL30.glGenRenderbuffers();
+		GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, depth);
+		GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, org.lwjgl.opengl.GL14.GL_DEPTH_COMPONENT24, SIZE * 2, SIZE);
+		GL30.glFramebufferRenderbuffer(GL30.GL_DRAW_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL30.GL_RENDERBUFFER, depth);
+		if (GL30.glCheckFramebufferStatus(GL30.GL_DRAW_FRAMEBUFFER) != GL30.GL_FRAMEBUFFER_COMPLETE) {
+			throw new IllegalStateException("Incomplete planar reflection target");
+		}
+	}
+
+	boolean needs(HdWaterLevels levels) {
+		return !ready || second == HdWaterLevels.NONE
+				&& (levels.first != first || levels.second != HdWaterLevels.NONE);
+	}
+
+	void render(HdWaterLevels levels, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation) {
+		GL11.glGetFloatv(GL11.GL_PROJECTION_MATRIX, projection);
+		GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, view);
+		renderLevel(levels.first, gl, scene, animation);
+		renderLevel(levels.second, gl, scene, animation);
+	}
+
+	private void renderLevel(int height, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation) {
+		if (height == HdWaterLevels.NONE || ready && (first == height || second != HdWaterLevels.NONE)) return;
+		frustum.set(projection, view, height);
+		render(height, () -> {
+			for (HdShadowCaster object : scene.objects) {
+				if (object.colours.anInterface11_7 == null || !object.isCurrent() || clipped(object)) continue;
+				float[] m = object.worldMatrix;
+				place(m[12], m[13], m[14]);
+				draw(gl, object);
+				if (object.tileCulled) hiddenDraws++;
+			}
+			place(0, 0, 0);
+			for (HdAnimatedReflections.Pose pose : animation.active) {
+				if (!pose.current() || clipped(pose.mesh)) continue;
+				transform(pose.mesh.worldMatrix);
+				draw(gl, pose.mesh);
+				animated++;
+			}
+		});
+	}
+
+	private boolean clipped(HdShadowCaster object) {
+		if (!frustum.outside(object.worldMatrix, object.radius, object.minY, object.maxY)) return false;
+		culled++;
+		return true;
+	}
+
+	private void draw(GlToolkit gl, HdShadowCaster object) {
+		gl.method1934(object.colours, null, null, object.vertices);
+		gl.method1967(object.index, object.count, object.indices);
+		draws++;
+	}
+
+	void transform(float[] matrix) {
+		program.setModelTransform(matrix);
+	}
+
+	void place(float x, float y, float z) {
+		GL20.glUniform4f(origin, x, y, z, plane);
+	}
+
+	void render(int height, Runnable geometry) {
+		int draw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+		int rb = GL11.glGetInteger(GL30.GL_RENDERBUFFER_BINDING);
+		int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+		int unit = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+		GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+		try {
+			GL13.glActiveTexture(GL13.GL_TEXTURE0);
+			if (fbo == 0) allocate();
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, fbo);
+			int left = ready ? SIZE : 0;
+			GL11.glViewport(left, 0, SIZE, SIZE);
+			GL11.glEnable(GL11.GL_SCISSOR_TEST);
+			GL11.glScissor(left, 0, SIZE, SIZE);
+			GL11.glDisable(GL11.GL_CULL_FACE);
+			GL11.glDisable(GL11.GL_ALPHA_TEST);
+			GL11.glDisable(GL11.GL_BLEND);
+			GL11.glDisable(GL11.GL_STENCIL_TEST);
+			GL11.glEnable(GL11.GL_DEPTH_TEST);
+			GL11.glDepthFunc(GL11.GL_LEQUAL);
+			GL11.glDepthMask(true);
+			GL11.glColorMask(true, true, true, true);
+			GL11.glClearColor(0, 0, 0, 0);
+			GL11.glClearDepth(1);
+			GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+			program.bind();
+			program.setModelTransform(identity);
+			plane = height;
+			geometry.run();
+			if (ready) {
+				second = height;
+				secondPasses++;
+			} else {
+				first = height;
+				second = HdWaterLevels.NONE;
+				ready = true;
+			}
+		} finally {
+			GL20.glUseProgram(previous);
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, draw);
+			GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, rb);
+			GL11.glPopAttrib();
+			GL13.glActiveTexture(unit);
+		}
+	}
+
+	void bind(HdProgram water) {
+		if (!ready) return;
+		GL13.glActiveTexture(GL13.GL_TEXTURE3);
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+		water.mirrorPlanes(first, second);
+	}
+
+	void destroy() {
+		program.destroy();
+		if (fbo != 0) GL30.glDeleteFramebuffers(fbo);
+		if (depth != 0) GL30.glDeleteRenderbuffers(depth);
+		if (texture != 0) GL11.glDeleteTextures(texture);
+	}
+}

@@ -27,6 +27,11 @@ import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 @OriginalClass("client!g")
 public final class ProjectileAnimation extends Class16_Sub1 {
+	public int effectId() { return anInt2591; }
+	public int currentX() { return (int) aDouble2; }
+	public int currentY() { return (int) aDouble4; }
+	public int currentZ() { return (int) aDouble7; }
+
 
 	@OriginalMember(owner = "client!g", name = "x", descriptor = "D")
 	private double aDouble2;

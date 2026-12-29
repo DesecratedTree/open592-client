@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.deob;
 
+import com.jagex.game.runetek5.client.config.LaunchConfig;
+
 import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboElementsArrayBuffer;
 
 import org.openrs2.deob.annotation.OriginalArg;
@@ -15,9 +17,7 @@ import com.jagex.game.runetek5.graphics.model.particle.ParticleNode;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.deob.RuntimeException_Sub1;
 import com.jagex.game.runetek5.graphics.JavaBillboardAttributes;
-import com.jagex.game.runetek5.config.material.texture.operation.TextureOpColorGradient;
 import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
-import com.jagex.game.runetek5.deob.Class186;
 import com.jagex.game.runetek5.config.item.ItemType;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
 import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
@@ -46,7 +46,7 @@ public final class Static179 {
 		for (@Pc(10) int local10 = 0; local10 < 3; local10++) {
 			local8[local10] = (int) (Math.random() * 9.9999999E7D);
 		}
-		@Pc(30) Packet local30 = new Packet(128);
+		@Pc(30) Packet local30 = new Packet(132);
 		local30.method2551(10);
 		local30.method2524((arg3 ? 4 : 0) | (arg1 ? 2 : 0) | (arg4 ? 1 : 0));
 		local30.method2504(arg7);
@@ -60,7 +60,7 @@ public final class Static179 {
 		local30.method2524(arg5);
 		local30.method2524(arg6);
 		local30.method2531(local8[3]);
-		local30.method2522(TextureOpColorGradient.aBigInteger1, Class186.aBigInteger2);
+		local30.method2522(LaunchConfig.rsaExponent(), LaunchConfig.rsaModulus());
 		@Pc(120) Packet local120 = new Packet(350);
 		local120.method2518(arg8);
 		@Pc(134) int local134 = 8 - JavaBillboardAttributes.method3856(arg8) % 8;

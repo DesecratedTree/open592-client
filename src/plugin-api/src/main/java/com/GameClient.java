@@ -1,5 +1,6 @@
 package com;
 
+import com.jagex.game.runetek5.client.render.hd.HdSettings;
 import net.runelite.client.RuneLite;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.Point;
@@ -15,6 +16,7 @@ import java.net.URL;
 import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
+import java.util.function.IntPredicate;
 
 public abstract class GameClient extends Applet {
 
@@ -137,6 +139,21 @@ public abstract class GameClient extends Applet {
     public abstract void setAnimationSmoothingEnabled(boolean state);
 
     public abstract boolean isAnimationSmoothingEnabled();
+
+    /**
+     * Installs RuneLite's animation interpolation filter. A null filter turns
+     * smoothing off; a non-null filter enables it for the animation ids the
+     * predicate accepts. Backs the Animation Smoothing plugin.
+     */
+    public void setAnimationInterpolationFilter(IntPredicate filter)
+    {
+    }
+
+    /** The installed animation interpolation filter, or null while smoothing is off. */
+    public IntPredicate getAnimationInterpolationFilter()
+    {
+        return null;
+    }
 
     /** Turns the detached renderer (DetachedRenderer) on or off. Backs the experimental renderer plugin. */
     public abstract void setDetachedRendererEnabled(boolean enabled);
@@ -282,6 +299,42 @@ public abstract class GameClient extends Applet {
 
     /** Re-requests the current map region so the client runs its scene rebuild. Backs the force-rebuild action. */
     public abstract void forceSceneRebuild();
+
+    /**
+     * Publishes 117 HD settings requested by the plugin. Safe from any thread: the values are
+     * stored as an immutable request and applied on the render thread at the next frame boundary.
+     */
+    public void requestHdSettings(boolean enabled, boolean terrainShading, boolean modelShading,
+            boolean water, boolean shadows, int sunStrength, int ambientStrength)
+    {
+        requestHdSettings(new HdSettings(enabled, terrainShading, modelShading, water, shadows,
+            sunStrength, ambientStrength));
+    }
+
+    public void requestHdSettings(HdSettings settings)
+    {
+    }
+
+    /** Register the GPU config writer while the plugin owns Alt-scroll. */
+    public void setGpuDistanceWriter(java.util.function.IntConsumer writer)
+    {
+    }
+
+    public void requestGpuSettings(com.jagex.game.runetek5.client.render.gpu.GpuSettings settings)
+    {
+    }
+
+    /** One-line 117 HD state: off, active, or the reason it is unavailable. */
+    public String getHdStatus()
+    {
+        return "off";
+    }
+
+    /** True while 117 HD is applied to rendering. */
+    public boolean isHdActive()
+    {
+        return false;
+    }
 
     /**
      * Re-requests the vanilla scene size, so the horizon and fog shrink back to the default view

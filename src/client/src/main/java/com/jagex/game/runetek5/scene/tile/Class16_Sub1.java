@@ -123,6 +123,9 @@ public abstract class Class16_Sub1 extends Class16 {
 			}
 		}
 		@Pc(145) boolean local145 = FileWorker.aClass65Array3 == Class16_Sub1_Sub6.aClass65Array4;
+		com.jagex.game.runetek5.client.render.hd.HdController.selectTiles(local145, arg1, arg2, arg3,
+				MusicPatchPcmStream.anInt6251, RemoteFileWorker.anInt4487,
+				Static105.anInt2325, Class30.anInt775, Class149.anInt4530, Class4_Sub1_Sub11.anInt3087);
 		for (local14 = MusicPatchPcmStream.anInt6251; local14 < RemoteFileWorker.anInt4487; local14++) {
 			@Pc(161) float local161 = local145 ? 251.5F : 201.5F - (float) local14 * 50.0F - 0.5F;
 			if (Class95_Sub3.aClass19_37.method4243() && local14 >= arg2 && arg1 != null) {

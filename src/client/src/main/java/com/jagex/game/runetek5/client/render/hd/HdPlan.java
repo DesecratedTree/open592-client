@@ -1,0 +1,156 @@
+package com.jagex.game.runetek5.client.render.hd;
+
+/**
+ * Pure gating result: which requested features can run on the current context.
+ *
+ * <p>Disabled requests always produce {@link #NONE}; a capability failure only
+ * turns off the affected effect, never the whole renderer.</p>
+ */
+public final class HdPlan {
+
+	// Terrain, models, bounded native point lights, water and the directional
+	// depth-map shadow pass are implemented.
+	private static final boolean TERRAIN_IMPLEMENTED = true;
+	private static final boolean MODELS_IMPLEMENTED = true;
+	private static final boolean WATER_IMPLEMENTED = true;
+	private static final boolean SHADOWS_IMPLEMENTED = true;
+	private static final boolean LIGHTS_IMPLEMENTED = true;
+
+	public static final HdPlan NONE = new HdPlan(false, false, false, false, false, false);
+
+	private final boolean terrain;
+
+	private final boolean models;
+
+	private final boolean water;
+
+	private final boolean shadows;
+
+	private final boolean lights;
+	private final boolean post;
+
+	private HdPlan(boolean terrain, boolean models, boolean water, boolean shadows, boolean lights, boolean post) {
+		this.post = post;
+		this.terrain = terrain;
+		this.models = models;
+		this.water = water;
+		this.shadows = shadows;
+		this.lights = lights;
+	}
+
+	public static HdPlan plan(HdSettings settings, HdCapabilities capabilities) {
+		if (settings == null || capabilities == null || !settings.isEnabled()) {
+			return NONE;
+		}
+		boolean terrain = TERRAIN_IMPLEMENTED && settings.isTerrainShading()
+				&& capabilities.supports(HdFeature.TERRAIN);
+		boolean models = MODELS_IMPLEMENTED && settings.isModelShading()
+				&& capabilities.supports(HdFeature.MODELS);
+		boolean water = WATER_IMPLEMENTED && settings.isWater()
+				&& capabilities.supports(HdFeature.WATER);
+		boolean shadows = SHADOWS_IMPLEMENTED && settings.isShadows()
+				&& capabilities.supports(HdFeature.SHADOWS) && (terrain || models);
+		boolean lights = LIGHTS_IMPLEMENTED && settings.usePointLights()
+				&& capabilities.supports(HdFeature.LIGHTS) && (terrain || models || water);
+		boolean post = settings.postProcessing() && capabilities.supportsGpuShaders()
+				&& capabilities.getMajorVersion() >= 3 && capabilities.isFramebufferObject();
+		return new HdPlan(terrain, models, water, shadows, lights, post);
+	}
+
+	public boolean isTerrain() {
+		return this.terrain;
+	}
+
+	public boolean isModels() {
+		return this.models;
+	}
+
+	HdPlan withoutWater() {
+		return new HdPlan(terrain, models, false, shadows, lights && (terrain || models), post);
+	}
+
+	public boolean isWater() {
+		return this.water;
+	}
+
+	public boolean isShadows() {
+		return this.shadows;
+	}
+
+	public boolean isLights() {
+		return this.lights;
+	}
+
+	/** Same plan with the directional shadow pass turned off. */
+	public HdPlan withoutShadows() {
+		if (!this.shadows) {
+			return this;
+		}
+		return new HdPlan(this.terrain, this.models, this.water, false, this.lights, post);
+	}
+
+	boolean postProcessing() {
+		return post;
+	}
+
+	HdPlan withoutPost() {
+		return new HdPlan(terrain, models, water, shadows, lights, false);
+	}
+
+	public boolean isAnyEnabled() {
+		return this.terrain || this.models || this.water || this.shadows || this.lights || post;
+	}
+
+	public String describe() {
+		StringBuilder builder = new StringBuilder();
+		append(builder, "terrain", this.terrain);
+		append(builder, "models", this.models);
+		append(builder, "water", this.water);
+		append(builder, "shadows", this.shadows);
+		append(builder, "lights", this.lights);
+		append(builder, "post", post);
+		return builder.toString();
+	}
+
+	private static void append(StringBuilder builder, String name, boolean enabled) {
+		if (!enabled) {
+			return;
+		}
+		if (builder.length() > 0) {
+			builder.append(',');
+		}
+		builder.append(name);
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof HdPlan)) {
+			return false;
+		}
+		HdPlan that = (HdPlan) other;
+		return this.terrain == that.terrain
+				&& this.models == that.models
+				&& this.water == that.water
+				&& this.shadows == that.shadows
+				&& this.lights == that.lights
+				&& this.post == that.post;
+	}
+
+	@Override
+	public int hashCode() {
+		int result = this.terrain ? 1 : 0;
+		result = 31 * result + (this.models ? 1 : 0);
+		result = 31 * result + (this.water ? 1 : 0);
+		result = 31 * result + (this.shadows ? 1 : 0);
+		result = 31 * result + (this.lights ? 1 : 0);
+		return 31 * result + (post ? 1 : 0);
+	}
+
+	@Override
+	public String toString() {
+		return "HdPlan{" + this.describe() + "}";
+	}
+}

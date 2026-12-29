@@ -5,29 +5,45 @@ rootProject { project ->
         def classes = project.layout.buildDirectory.dir('phase5/classes')
         def compile = project.tasks.register('compilePhaseFiveCheck', JavaCompile) {
             source project.file('tools/verify/PhaseFiveCheck.java')
+            source project.file('tools/verify/HdActivationCheck.java')
+            source project.file('tools/verify/HdSurfaceCheck.java')
+            source project.file('tools/verify/HdLiveLightCheck.java')
+            source project.file('tools/verify/HdPostCheck.java')
+            source project.file('tools/verify/OverlayGpuCheck.java')
             classpath = client.runtimeClasspath
             destinationDirectory.set(classes)
             options.compilerArgs.add('-proc:none')
             javaCompiler = project.javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(8) }
         }
-        def previous = null
-        ['vanilla', 'runelite'].each { mode ->
-            def earlier = previous
-            previous = project.tasks.register("checkPhaseFive${mode.capitalize()}", JavaExec) {
-                dependsOn compile
-                if (earlier != null) {
-                    dependsOn earlier
+        // Real jaggl context and packaged shaders, no server or cache required.
+        project.tasks.register('checkHdActivation', JavaExec) {
+            dependsOn compile
+            classpath = project.files(classes, client.runtimeClasspath)
+            mainClass = 'com.jagex.game.runetek5.client.render.hd.HdActivationCheck'
+            javaLauncher = project.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+            jvmArgs '-Dsun.java2d.noddraw=true'
+            timeout = java.time.Duration.ofMinutes(1)
+            doFirst {
+                if (System.getProperty('os.name').startsWith('Windows')) {
+                    def bin = javaLauncher.get().metadata.installationPath.dir('jre/bin')
+                    environment 'PATH', bin.asFile.absolutePath + File.pathSeparator + System.getenv('PATH')
                 }
+            }
+        }
+        def registerCheck = { String name, List<String> runArgs, String extraCheck ->
+            project.tasks.register(name, JavaExec) {
+                dependsOn compile
                 classpath = project.files(classes, client.runtimeClasspath)
                 mainClass = 'com.jagex.game.runetek5.client.script.opcode.PhaseFiveCheck'
                 javaLauncher = project.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
-                args "--${mode}"
+                args runArgs
                 jvmArgs '-Xmx800m', '-Dsun.java2d.noddraw=true', '-Dopen592.server.host=127.0.0.1'
+                if (name == 'checkHdServerInstance') systemProperty 'open592.server.port', '43621'
                 timeout = java.time.Duration.ofMinutes(3)
                 def logs = new ByteArrayOutputStream()
                 standardOutput = logs
                 doFirst {
-                    def home = project.layout.buildDirectory.dir("phase5/${mode}").get().asFile
+                    def home = project.layout.buildDirectory.dir("phase5/${name}").get().asFile
                     home.mkdirs()
                     systemProperty 'user.home', home.absolutePath
                     if (System.getProperty('os.name').startsWith('Windows')) {
@@ -38,13 +54,29 @@ rootProject { project ->
                 doLast {
                     def output = logs.toString()
                     println output
-                    if (!output.contains('Phase 5 checks passed') || !output.contains('Canvas listeners released') ||
-                            !output.contains('Shutdown complete - clean:true')) {
-                        throw new GradleException("Incomplete ${mode} verification")
+                    def complete = output.contains('Phase 5 checks passed') && output.contains('Canvas listeners released') &&
+                            output.contains('Shutdown complete - clean:true')
+                    if (extraCheck != null) {
+                        complete = complete && output.contains(extraCheck)
+                    }
+                    if (!complete) {
+                        throw new GradleException("Incomplete ${name} verification")
                     }
                 }
             }
         }
-        project.tasks.register('verifyPhaseFive') { dependsOn previous }
+        def vanilla = registerCheck('checkPhaseFiveVanilla', ['--vanilla'], null)
+        registerCheck('checkHdCombat', ['--runelite', '--hd-combat'], 'HD combat passed')
+        registerCheck('checkHdBridge', ['--runelite', '--hd-bridge'], 'HD bridge route passed')
+        registerCheck('checkHdGameplay', ['--runelite', '--hd-gameplay'], 'HD gameplay sweep passed')
+        registerCheck('checkHdServerInstance', ['--runelite', '--hd-server-instance'], 'HD server instance passed')
+        registerCheck('checkHdInstance', ['--runelite', '--hd-instance'], 'HD instance lighting passed')
+        registerCheck('checkHdShadows', ['--runelite', '--hd-shadows'], 'HD shadows crowd check passed')
+        registerCheck('checkGpuGameplay', ['--runelite', '--gpu-gameplay'], 'GPU gameplay passed')
+        def runelite = registerCheck('checkPhaseFiveRunelite', ['--runelite'], null)
+        runelite.configure { dependsOn vanilla }
+        // Opt-in deterministic fixture check; runs only the RuneLite shell with --hd-fixture.
+        registerCheck('checkPhaseFiveFixture', ['--runelite', '--hd-fixture'], '117 HD fixture')
+        project.tasks.register('verifyPhaseFive') { dependsOn runelite }
     }
 }

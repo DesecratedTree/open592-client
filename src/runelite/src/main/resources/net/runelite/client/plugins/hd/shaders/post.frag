@@ -1,0 +1,84 @@
+#version 120
+uniform sampler2D scene;
+uniform sampler2D halo;
+uniform vec2 stepUV;
+uniform int stage;
+uniform int bloom;
+uniform int grade;
+uniform int fxaa;
+varying vec2 uv;
+
+float luma(vec3 c) {
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+// Estimate the edge tangent from diagonal luminance. Keep samples inside
+// the local contrast range to avoid dark lines around small details.
+vec3 smoothEdge(vec3 centre) {
+	vec2 d = stepUV;
+	float a = luma(texture2D(scene, uv - d).rgb);
+	float b = luma(texture2D(scene, uv + vec2(d.x, -d.y)).rgb);
+	float c = luma(texture2D(scene, uv + vec2(-d.x, d.y)).rgb);
+	float e = luma(texture2D(scene, uv + d).rgb);
+	float lo = min(luma(centre), min(min(a,b), min(c,e)));
+	float hi = max(luma(centre), max(max(a,b), max(c,e)));
+	if (hi - lo < max(0.03125, hi * 0.125)) return centre;
+	vec2 dir = vec2(c + e - a - b, a + c - b - e);
+	float noise = max((a+b+c+e) / 32.0, 0.0078125);
+	dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + noise), -6.0, 6.0) * d;
+	vec3 inner = 0.5 * (texture2D(scene, uv - dir / 6.0).rgb + texture2D(scene, uv + dir / 6.0).rgb);
+	vec3 outer = inner * 0.5 + 0.25 * (texture2D(scene, uv - dir * 0.5).rgb + texture2D(scene, uv + dir * 0.5).rgb);
+	float value = luma(outer);
+	return value < lo || value > hi ? inner : outer;
+}
+
+vec3 highlight(vec2 p) {
+	vec3 c = texture2D(scene, p).rgb;
+	return c * smoothstep(0.68, 0.96, luma(c));
+}
+
+uniform int colorMode;
+uniform float intensity;
+
+// Factor the LMS projection error into a dot product and two correction
+// coefficients per mode. This avoids inverting a matrix per fragment.
+vec3 compensate(vec3 rgb) {
+	if (colorMode == 0) return rgb;
+	vec3 axis = vec3(10.965764, -10.965693, 0.0000148313);
+	vec2 gain = vec2(0.04641258, 0.05629582);
+	if (colorMode == 2) {
+		axis = vec3(-5.419351, 5.419371, 0.00000396);
+		gain = vec2(-0.03733376, -0.09547470);
+	} else if (colorMode == 3) {
+		axis = vec3(4.341479, -4.341537, -0.00000644);
+		gain = vec2(-0.03190996, 0.77521615);
+	}
+	return rgb + vec3(0.0, gain * (intensity * dot(axis, rgb)));
+}
+
+void main() {
+	if (stage == 1) {
+		vec2 d = stepUV * 0.25;
+		vec2 r = vec2(d.x, -d.y);
+		gl_FragColor = vec4((highlight(uv-d) + highlight(uv+d) + highlight(uv-r) + highlight(uv+r)) * 0.25, 1.0);
+		return;
+	}
+	if (stage == 2) {
+		vec2 p = stepUV * 1.384615;
+		vec2 q = stepUV * 3.230769;
+		vec3 blur = texture2D(scene, uv).rgb * 0.227027;
+		blur += (texture2D(scene, uv+p).rgb + texture2D(scene, uv-p).rgb) * 0.316216;
+		blur += (texture2D(scene, uv+q).rgb + texture2D(scene, uv-q).rgb) * 0.070270;
+		gl_FragColor = vec4(blur, 1.0);
+		return;
+	}
+	vec4 raw = texture2D(scene, uv);
+	vec3 c = raw.rgb;
+	if (fxaa != 0) c = smoothEdge(c);
+	if (bloom != 0) c += texture2D(halo, uv).rgb * 0.25 * (1.0 - c);
+	if (grade != 0) {
+		c = mix(vec3(luma(c)), c, 1.09);
+		c += 0.18 * c * (1.0 - c) * (2.0 * c - 1.0);
+	}
+	gl_FragColor = vec4(compensate(c), raw.a);
+}

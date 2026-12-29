@@ -28,6 +28,7 @@ import com.jagex.game.runetek5.client.runelite.OverlayCompositor;
 import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.client.camera.CameraZoom;
+import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
@@ -249,6 +250,9 @@ public final class Skybox {
 	public static int anInt6719 = 0;
 @OriginalMember(owner = "client!un", name = "a", descriptor = "(IBIZII)V")
 	public static void method5247(@OriginalArg(0) int arg0, @OriginalArg(2) int arg1, @OriginalArg(3) boolean arg2, @OriginalArg(4) int arg3, @OriginalArg(5) int arg4) {
+		// Not part of the original client: apply pending 117 HD settings on the
+		// render thread at the frame boundary, before any scene geometry is drawn.
+		HdController.beginFrame(MonoStereoData.aClass19_16);
 		if (Class70.aClass164ArrayArrayArray5 == null) {
 			MonoStereoData.aClass19_16.method4293(arg0, arg1, arg3, -16777216, arg4);
 		} else if (Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 >= 0 && GLBillowTextureData.anInt5666 * 128 > Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 && Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 >= 0 && Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 < Static283.anInt5187 * 128) {
@@ -352,9 +356,11 @@ public final class Skybox {
 			MonoStereoData.aClass19_16.H(local113 / 2 + local119, local117 + local115 / 2, AbstractFontRenderer.anInt6458 << 1, AbstractFontRenderer.anInt6458 << 1);
 			TextureOpIrregularBricks.method1772(AbstractFontRenderer.anInt6458 << 1, local113 / 2 + local119, local115 / 2 + local117, AbstractFontRenderer.anInt6458 << 1);
 			Class267.method5621(-FontMetrics.anInt2790 & 0x3FFF, -Class70_Sub1.anInt2070 & 0x3FFF, Class4_Sub23.anInt3197, Static145.anInt2906, -QuickChatPhrase.anInt7074 & 0x3FFF, TextureOpIrregularBricks.anInt2024);
+			HdController.beginScene(MonoStereoData.aClass19_16, local119, local117, local113, local115);
 			@Pc(548) byte local548 = TextureOpBrightness.aClass50_Sub1_1.method2858(Packet.anInt2973) == 2 ? (byte) Class79_Sub1.anInt6264 : 1;
 			Class62.method1610(MonoStereoData.aClass19_16, Shadow.anInt5323, TextureType.anInt4043, Class3_Sub3.aClass31_1, Class4_Sub23.anInt3197, TextureOpIrregularBricks.anInt2024, Static145.anInt2906, Class10.aByteArrayArrayArray1, Class183.anIntArray360, QuickchatMessageType.DYNAMIC_CORNER_WALL_SIDE_MASKS, MapSpriteTypeList.anIntArray549, Class190.anIntArray376, Class38.anIntArray53, Static1.aClass16_Sub1_Sub5_Sub1_1.aByte82 + 1, local548, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6893 >> 7, Static1.aClass16_Sub1_Sub5_Sub1_1.anInt6892 >> 7, !TextureOpBrightness.aClass50_Sub1_1.aBoolean295);
 			CubeMapSpecularEffect.method2701();
+			HdController.finishScene(local119, local117, local113, local115);
 			// ABOVE_SCENE: the scene is complete on the frame and the overheads have
 			// not been drawn yet, so these overlays sit on the world and under
 			// everything the game draws over it.

@@ -176,6 +176,31 @@ class OverlayCompositorTest {
 	}
 
 	@Test
+	@DisplayName("the overlay quad draws without scene fog, which would fill every overlay with the fog colour")
+	void blit_shouldDisableSceneFog()
+	{
+		// GL_FOG is left enabled by the world; the quad is drawn with an identity
+		// model view at eye z = 0, so linear fog would replace its texels with the
+		// fog colour and every overlay would become a solid pale box.
+		assertEquals(0x0B60, OverlayCompositor.fogEnable(), "GL_FOG (2912)");
+	}
+
+	@Test
+	@DisplayName("the overlay quad switches off the other fixed-function texture units")
+	void textureUnitCount_shouldClampTheUnitsItTouches()
+	{
+		// The client can leave extra texture units enabled, and fixed-function
+		// combining then fills the overlay quad with their texture. The draw turns
+		// them off, but unit 0 must stay on and a bad driver limit must be clamped.
+		assertAll(
+			() -> assertEquals(1, OverlayCompositor.textureUnitCount(0), "a zero limit touches no other unit"),
+			() -> assertEquals(1, OverlayCompositor.textureUnitCount(1), "one unit means unit 0 only"),
+			() -> assertEquals(4, OverlayCompositor.textureUnitCount(4), "four units switch off units 1 to 3"),
+			() -> assertEquals(16, OverlayCompositor.textureUnitCount(4096), "an absurd limit is capped")
+		);
+	}
+
+	@Test
 	@DisplayName("an upload forces tightly packed rows, whatever the client left set")
 	void tightUnpackState_shouldPackRows()
 	{
@@ -190,9 +215,9 @@ class OverlayCompositorTest {
 			() -> assertEquals(8, state.length, "four {pname, value} pairs"),
 			() -> assertEquals(0x0CF2, state[0], "GL_UNPACK_ROW_LENGTH"),
 			() -> assertEquals(0, state[1], "no row stride"),
-			() -> assertEquals(0x0CF4, state[2], "GL_UNPACK_SKIP_ROWS"),
+			() -> assertEquals(0x0CF3, state[2], "GL_UNPACK_SKIP_ROWS"),
 			() -> assertEquals(0, state[3], "no skipped rows"),
-			() -> assertEquals(0x0CF6, state[4], "GL_UNPACK_SKIP_PIXELS"),
+			() -> assertEquals(0x0CF4, state[4], "GL_UNPACK_SKIP_PIXELS"),
 			() -> assertEquals(0, state[5], "no skipped pixels"),
 			() -> assertEquals(0x0CF5, state[6], "GL_UNPACK_ALIGNMENT"),
 			() -> assertEquals(4, state[7], "four-byte aligned rows")

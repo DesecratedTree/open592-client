@@ -1,4 +1,7 @@
 package com.jagex.game.runetek5.config.material.texture.operation;
+
+import com.jagex.game.runetek5.client.config.LaunchConfig;
+import com.jagex.game.runetek5.client.network.ArchiveLayout;
 import com.jagex.game.runetek5.client.window.Static458;
 import com.jagex.game.runetek5.graphics.texture.Class4_Sub10;
 import com.jagex.game.runetek5.graphics.texture.water.Static267;
@@ -243,7 +246,7 @@ public final class Class4_Sub6_Sub37 extends TextureOperation {
 				local185.method2531(local188[3]);
 				local185.method2504(Class4_Sub6_Sub7.method1684(Static2.aString1));
 				local185.method2518(Class4_Sub36.aString52);
-				local185.method2522(TextureOpColorGradient.aBigInteger1, Class186.aBigInteger2);
+				local185.method2522(LaunchConfig.rsaExponent(), LaunchConfig.rsaModulus());
 				ParticleNode.aClass4_Sub12_Sub1_5.currentPosition = 0;
 				if (VertexDeclarationComponent.anInt6667 == 40) {
 					ParticleNode.aClass4_Sub12_Sub1_5.method2551(Class4_Sub1_Sub11.aClass60_5.anInt1812);
@@ -296,7 +299,9 @@ public final class Class4_Sub6_Sub37 extends TextureOperation {
 				ParticleNode.aClass4_Sub12_Sub1_5.method2531(Class16_Sub1_Sub6.aClass76_98.method2111());
 				ParticleNode.aClass4_Sub12_Sub1_5.method2531(Class6_Sub2.aClass76_2.method2111());
 				ParticleNode.aClass4_Sub12_Sub1_5.method2531(Static366.aClass76_83.method2111());
-				ParticleNode.aClass4_Sub12_Sub1_5.method2531(Static366.aClass76_100.method2111());
+				if (ArchiveLayout.loginArchiveCount(LaunchConfig.majulaProtocol()) > ArchiveLayout.NATIVE_ARCHIVE) {
+					ParticleNode.aClass4_Sub12_Sub1_5.method2531(Static366.aClass76_100.method2111());
+				}
 				ParticleNode.aClass4_Sub12_Sub1_5.method2519(local185.buffer, local185.currentPosition);
 				ParticleNode.aClass4_Sub12_Sub1_5.method2547(ParticleNode.aClass4_Sub12_Sub1_5.currentPosition - local112);
 				QuickchatMessageTypeList.aClass11_5.method142(ParticleNode.aClass4_Sub12_Sub1_5.currentPosition, ParticleNode.aClass4_Sub12_Sub1_5.buffer);

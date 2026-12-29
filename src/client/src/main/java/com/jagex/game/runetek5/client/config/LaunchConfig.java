@@ -27,7 +27,7 @@ import com.jagex.game.runetek5.deob.Class186;
  * values are read verbatim and never unescaped, so a Windows path keeps its
  * backslashes and a literal backslash-u is just text. {@link LauncherProperties}
  * defines the grammar and mirrors the launcher's own parser; the client only
- * reads the four keys below. A file that cannot be decoded as UTF-8 is treated
+ * reads the keys below. A file that cannot be decoded as UTF-8 is treated
  * as absent, which leaves every stock default in place.
  */
 public final class LaunchConfig {
@@ -39,11 +39,13 @@ public final class LaunchConfig {
 	public static final int DEFAULT_PORT = 43594;
 
 	private static final String PROPERTY_CONFIG = "open592.config";
+	private static final String PROPERTY_PROTOCOL = "open592.server.protocol";
 	private static final String PROPERTY_HOST = "open592.server.host";
 	private static final String PROPERTY_PORT = "open592.server.port";
 	private static final String PROPERTY_MODULUS = "open592.rsa.modulus";
 	private static final String PROPERTY_EXPONENT = "open592.rsa.exponent";
 
+	private static final String KEY_PROTOCOL = "server.protocol";
 	private static final String KEY_HOST = "server.host";
 	private static final String KEY_PORT = "server.port";
 	private static final String KEY_MODULUS = "rsa.modulus";
@@ -57,6 +59,11 @@ public final class LaunchConfig {
 	/** The server host, without any port. */
 	public static String serverHost() {
 		return snapshot().host;
+	}
+
+	/** Selects Majula's stock 592 packet layout instead of Open592 custom layouts. */
+	public static boolean majulaProtocol() {
+		return snapshot().majula;
 	}
 
 	/** The game port, 1-65535. */
@@ -114,7 +121,8 @@ public final class LaunchConfig {
 		BigInteger exponent = parseKey(setting(KEY_EXPONENT, PROPERTY_EXPONENT, properties),
 			TextureOpColorGradient.aBigInteger1);
 
-		return new Snapshot(host, port, modulus, exponent);
+		boolean majula = "majula".equalsIgnoreCase(setting(KEY_PROTOCOL, PROPERTY_PROTOCOL, properties));
+		return new Snapshot(host, port, modulus, exponent, majula);
 	}
 
 	private static Map<String, String> loadProperties() {
@@ -210,12 +218,14 @@ public final class LaunchConfig {
 		final BigInteger modulus;
 
 		final BigInteger exponent;
+		final boolean majula;
 
-		Snapshot(String host, int port, BigInteger modulus, BigInteger exponent) {
+		Snapshot(String host, int port, BigInteger modulus, BigInteger exponent, boolean majula) {
 			this.host = host;
 			this.port = port;
 			this.modulus = modulus;
 			this.exponent = exponent;
+			this.majula = majula;
 		}
 	}
 }

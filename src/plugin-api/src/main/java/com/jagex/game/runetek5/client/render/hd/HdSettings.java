@@ -1,0 +1,187 @@
+package com.jagex.game.runetek5.client.render.hd;
+
+/**
+ * Immutable 117 HD settings requested by the plugin.
+ *
+ * <p>Requests are immutable so the plugin thread can publish them without a
+ * lock; the render thread copies the values into the active plan at the next
+ * frame boundary.</p>
+ */
+public final class HdSettings {
+
+	/** Lower-resolution bloom and a smaller shadow budget on slower hardware. */
+	public enum Quality {
+		PERFORMANCE(8, 128), BALANCED(4, 640), HIGH(2, 1024);
+
+		public final int bloomDivisor;
+		public final int casterBudget;
+
+		Quality(int bloomDivisor, int casterBudget) {
+			this.bloomDivisor = bloomDivisor;
+			this.casterBudget = casterBudget;
+		}
+	}
+
+	public enum PointLights { FOLLOW_SHADOWS, ON, OFF }
+
+	public final PointLights pointLights;
+	public final int pointLightStrength;
+	public final boolean groundTextures;
+	public final boolean bloom;
+	public final boolean colorGrading;
+	public final boolean fxaa;
+	public final Quality quality;
+
+	public static final int MIN_PERCENT = 0;
+
+	public static final int MAX_PERCENT = 200;
+
+	public static final HdSettings DISABLED = new HdSettings(false, true, false, false, false, 100, 100);
+
+	private final boolean enabled;
+
+	private final boolean terrainShading;
+
+	private final boolean modelShading;
+
+	private final boolean water;
+
+	private final boolean shadows;
+
+	private final int sunStrength;
+
+	private final int ambientStrength;
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				false, false, false, false, Quality.BALANCED);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, PointLights.FOLLOW_SHADOWS, 100);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength) {
+		this.pointLights = pointLights == null ? PointLights.FOLLOW_SHADOWS : pointLights;
+		this.pointLightStrength = clampPercent(pointLightStrength);
+		this.groundTextures = groundTextures;
+		this.bloom = bloom;
+		this.colorGrading = colorGrading;
+		this.fxaa = fxaa;
+		this.quality = quality == null ? Quality.BALANCED : quality;
+		this.enabled = enabled;
+		this.terrainShading = terrainShading;
+		this.modelShading = modelShading;
+		this.water = water;
+		this.shadows = shadows;
+		this.sunStrength = clampPercent(sunStrength);
+		this.ambientStrength = clampPercent(ambientStrength);
+	}
+
+	public static int clampPercent(int value) {
+		if (value < MIN_PERCENT) {
+			return MIN_PERCENT;
+		}
+		if (value > MAX_PERCENT) {
+			return MAX_PERCENT;
+		}
+		return value;
+	}
+
+	public boolean isEnabled() {
+		return this.enabled;
+	}
+
+	public boolean isTerrainShading() {
+		return this.terrainShading;
+	}
+
+	public boolean postProcessing() {
+		return enabled && (bloom || colorGrading || fxaa);
+	}
+
+	public boolean isModelShading() {
+		return this.modelShading;
+	}
+
+	public boolean isWater() {
+		return this.water;
+	}
+
+	public boolean isShadows() {
+		return this.shadows;
+	}
+
+	public boolean usePointLights() {
+		return pointLightStrength > 0 && (pointLights == PointLights.ON
+				|| pointLights == PointLights.FOLLOW_SHADOWS && shadows);
+	}
+
+	public int getSunStrength() {
+		return this.sunStrength;
+	}
+
+	public int getAmbientStrength() {
+		return this.ambientStrength;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof HdSettings)) {
+			return false;
+		}
+		HdSettings that = (HdSettings) other;
+		return this.enabled == that.enabled
+				&& groundTextures == that.groundTextures && bloom == that.bloom
+				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality
+				&& this.terrainShading == that.terrainShading
+				&& this.modelShading == that.modelShading
+				&& this.water == that.water
+				&& this.shadows == that.shadows
+				&& pointLights == that.pointLights && pointLightStrength == that.pointLightStrength
+				&& this.sunStrength == that.sunStrength
+				&& this.ambientStrength == that.ambientStrength;
+	}
+
+	@Override
+	public int hashCode() {
+		int result = this.enabled ? 1 : 0;
+		result = 31 * result + (groundTextures ? 1 : 0);
+		result = 31 * result + (bloom ? 1 : 0);
+		result = 31 * result + (colorGrading ? 1 : 0);
+		result = 31 * result + (fxaa ? 1 : 0);
+		result = 31 * result + quality.hashCode();
+		result = 31 * result + (this.terrainShading ? 1 : 0);
+		result = 31 * result + (this.modelShading ? 1 : 0);
+		result = 31 * result + (this.water ? 1 : 0);
+		result = 31 * result + (this.shadows ? 1 : 0);
+		result = 31 * result + pointLights.hashCode();
+		result = 31 * result + pointLightStrength;
+		result = 31 * result + this.sunStrength;
+		result = 31 * result + this.ambientStrength;
+		return result;
+	}
+
+	@Override
+	public String toString() {
+		return "HdSettings{enabled=" + this.enabled
+				+ ", terrain=" + this.terrainShading
+				+ ", models=" + this.modelShading
+				+ ", water=" + this.water
+				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength
+				+ ", groundTextures=" + groundTextures + ", bloom=" + bloom
+				+ ", grading=" + colorGrading + ", fxaa=" + fxaa + ", quality=" + quality
+				+ ", sun=" + this.sunStrength
+				+ ", ambient=" + this.ambientStrength + "}";
+	}
+}

@@ -52,7 +52,9 @@ public final class CameraZoomController {
 	 */
 	public static boolean tickFog(int wheelNotches, boolean altHeld, boolean controlHeld) {
 		if (wheelNotches != 0 && altHeld && !controlHeld) {
-			FogDistance.adjustTarget(wheelNotches);
+			if (!com.jagex.game.runetek5.client.render.gpu.GpuController.adjustDistance(wheelNotches, FogDistance.baseRadius())) {
+				FogDistance.adjustTarget(wheelNotches);
+			}
 			return true;
 		}
 		return false;
@@ -65,8 +67,9 @@ public final class CameraZoomController {
 	 * resolves to zoom; Ctrl+Shift and plain wheel pass through untouched.
 	 */
 	public static int routeWheel(int wheelNotches) {
+		int previousFog = FogDistance.getTargetFog();
 		if (tickFog(wheelNotches, KeyState.isHeld(JAGEX_KEY_ALT), KeyState.isHeld(JAGEX_KEY_CTRL))) {
-			CameraPreferences.save();
+			if (previousFog != FogDistance.getTargetFog()) CameraPreferences.save();
 			return 0;
 		}
 		if (tick(wheelNotches, KeyState.isHeld(JAGEX_KEY_CTRL), KeyState.isHeld(JAGEX_KEY_SHIFT))) {

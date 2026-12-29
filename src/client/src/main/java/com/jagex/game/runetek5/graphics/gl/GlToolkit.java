@@ -35,6 +35,8 @@ import com.jagex.game.runetek5.cache.node.MemoryPool;
 import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.client.camera.FogDistance;
 import com.jagex.game.runetek5.client.render.RendererInfo;
+import com.jagex.game.runetek5.client.render.hd.HdController;
+import com.jagex.game.runetek5.client.render.gpu.GpuController;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
 import com.jagex.game.runetek5.deob.Class145_Sub1;
@@ -548,6 +550,16 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 
 	@OriginalMember(owner = "client!fd", name = "je", descriptor = "I")
 	public final int multiSamplesPreference;
+	private final int nativeSamples;
+
+	public int nativeSamples() {
+		return nativeSamples;
+	}
+
+	public void refreshGpuView() {
+		refreshFog();
+		updateFog();
+	}
 
 	@OriginalMember(owner = "client!fd", name = "P", descriptor = "Lclient!jaggl/OpenGL;")
 	private OpenGL anOpenGL1;
@@ -649,7 +661,8 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 		this.farClipDistance = 3584.0F;
 		this.anInt2283 = 0;
 		this.aCanvas2 = this.aCanvas3 = arg1;
-		this.multiSamplesPreference = arg3;
+		this.nativeSamples = arg3;
+		this.multiSamplesPreference = GpuController.samples(arg3);
 		try {
 			if (Static179.aBoolean288 == null || !Static179.aBoolean288) {
 				// jaclib is still extracted from JS5 index 30 for the running platform
@@ -1760,6 +1773,18 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 		OpenGL.glMatrixMode(5888);
 	}
 
+	// New for the opt-in 117 HD terrain blend: bind the role buffer as
+	// texture coordinate 1 while the caller has selected that client unit.
+	public void bindHdRoleCoordinates(Class177 role) {
+		if (role == null || role.anInterface11_7 == null) {
+			return;
+		}
+		this.method1944(role.anInterface11_7);
+		OpenGL.glTexCoordPointer(role.aByte56, role.aShort68, this.glBinding.method5182(),
+				this.glBinding.getAddress() + (long) role.aByte55);
+		OpenGL.glEnableClientState(32888);
+	}
+
 	@OriginalMember(owner = "client!fd", name = "a", descriptor = "(Lclient!pc;ILclient!pc;Lclient!pc;Lclient!pc;)V")
 	public void method1934(@OriginalArg(0) Class177 arg0, @OriginalArg(2) Class177 arg1, @OriginalArg(3) Class177 arg2, @OriginalArg(4) Class177 arg3) {
 		if (arg3 == null) {
@@ -1802,6 +1827,30 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 		if (this.anInt2319 != 1) {
 			this.method1903();
 		}
+	}
+
+	// Not part of the original client: read-only snapshot for the opt-in 117 HD point-light pass.
+	public int snapshotHdPointLights(@OriginalArg(0) float[] arg0) {
+		int limit = Math.min(this.lastSceneLightCount, Math.min(this.aClass4_Sub21Array1.length, arg0.length / 7));
+		int count = 0;
+		for (int local7 = 0; local7 < limit; local7++) {
+			PointLight light = this.aClass4_Sub21Array1[local7];
+			if (light == null) {
+				continue;
+			}
+			int colour = light.method3162();
+			float scale = light.getIntensity() / 255.0F;
+			int offset = count * 7;
+			arg0[offset] = light.method3160();
+			arg0[offset + 1] = light.method3161();
+			arg0[offset + 2] = light.method3164();
+			arg0[offset + 3] = scale * (float) (colour >> 16 & 0xFF);
+			arg0[offset + 4] = scale * (float) (colour >> 8 & 0xFF);
+			arg0[offset + 5] = scale * (float) (colour & 0xFF);
+			arg0[offset + 6] = light.method3165();
+			count++;
+		}
+		return count;
 	}
 
 	@OriginalMember(owner = "client!fd", name = "a", descriptor = "(ZLclient!cp;)V")
@@ -2114,6 +2163,11 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 	@OriginalMember(owner = "client!fd", name = "c", descriptor = "()V")
 	@Override
 	protected void stop() {
+		// Not part of the original client: release 117 HD shader objects while the
+		// context is still current and before the toolkit disposes it.
+		HdController.onToolkitStopping(this);
+		GpuController.stopping(this);
+		com.jagex.game.runetek5.client.runelite.OverlayCompositor.onToolkitStopping(this);
 		for (@Pc(6) Country local6 = this.heapManager.method4140(); local6 != null; local6 = this.heapManager.method4144()) {
 			((GlMemoryPool) local6).deallocate();
 		}
@@ -2222,7 +2276,7 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 	@OriginalMember(owner = "client!fd", name = "ia", descriptor = "(II)V")
 	@Override
 	public void ia(@OriginalArg(0) int near, @OriginalArg(1) int far) {
-		int effectiveFar = FogDistance.scaleDistance(far);
+		int effectiveFar = GpuController.far(FogDistance.scaleDistance(far));
 		if (near == this.zNear && far == this.sceneFarPlane && effectiveFar == this.anInt2312) {
 			return;
 		}
@@ -2448,6 +2502,7 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 		} else {
 			this.aFloat76 = (float) (this.anInt2312 - this.anInt2282) - this.aFloat57;
 			this.aFloat59 = this.aFloat76 - (float) this.anInt2315 * this.aFloat71;
+			this.aFloat59 = GpuController.fogStart(this.aFloat59, this.aFloat76);
 			if ((float) this.zNear > this.aFloat59) {
 				this.aFloat59 = this.zNear;
 			}

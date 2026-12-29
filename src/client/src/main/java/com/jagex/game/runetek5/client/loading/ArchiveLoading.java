@@ -54,6 +54,8 @@ import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.graphics.map.worldmap.WorldMapElement;
 import com.jagex.game.runetek5.graphics.texture.water.GLBillowTextureData;
 import com.jagex.game.runetek5.js5.request.RequestManager;
+import com.jagex.game.runetek5.client.config.LaunchConfig;
+import com.jagex.game.runetek5.client.network.ArchiveLayout;
 import com.jagex.game.runetek5.scene.CollisionMap;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.tools.Isaac;
@@ -131,7 +133,13 @@ final class ArchiveLoading {
 			Class16_Sub1_Sub6.aClass76_98 = RequestManager.method3820(false, 27, true);
 			Class6_Sub2.aClass76_2 = RequestManager.method3820(true, 28, true);
 			Static366.aClass76_83 = RequestManager.method3820(false, 29, true);
-			Static366.aClass76_100 = RequestManager.method3820(false, 30, true);
+			if (ArchiveLayout.optionalMissing(ArchiveLayout.NATIVE_ARCHIVE,
+					Class64_Sub1.aClass159_1.archiveCount(), LaunchConfig.majulaProtocol())) {
+				Static366.aClass76_100 = null;
+				Class16_Sub4_Sub2.aClass143_Sub1Array1[ArchiveLayout.NATIVE_ARCHIVE] = null;
+			} else {
+				Static366.aClass76_100 = RequestManager.method3820(false, ArchiveLayout.NATIVE_ARCHIVE, true);
+			}
 			Shadow.aString53 = Class191.aClass83_117.method2267(NativeBillboardFace.anInt3423);
 			GlFramebuffer.anInt4590 = 15;
 			Static1.anInt5 = 25;
@@ -161,8 +169,10 @@ final class ArchiveLoading {
 
 	static void checkUpdates() {
 		int percent = 0;
-		for (int archive = 0; archive < 31; archive++) {
-			percent += Class16_Sub4_Sub2.aClass143_Sub1Array1[archive].indexLoadPercentage() * BasType.anIntArray307[archive] / 100;
+		for (int archive = 0; archive < ArchiveLayout.DESKTOP_ARCHIVE_COUNT; archive++) {
+			boolean omitted = ArchiveLayout.optionalMissing(archive, Class64_Sub1.aClass159_1.archiveCount(), LaunchConfig.majulaProtocol());
+			int progress = omitted ? 100 : Class16_Sub4_Sub2.aClass143_Sub1Array1[archive].indexLoadPercentage();
+			percent += ArchiveLayout.weightedProgress(progress, BasType.anIntArray307[archive]);
 		}
 		if (percent == 100) {
 			Shadow.aString53 = Class16_Sub5.aClass83_135.method2267(NativeBillboardFace.anInt3423);

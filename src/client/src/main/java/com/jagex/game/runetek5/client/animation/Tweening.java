@@ -13,10 +13,11 @@ import com.jagex.game.runetek5.deob.OutputStream_Sub1;
  * <p>The renderers ask {@code OutputStream_Sub1.aBoolean244} on every animation
  * lookup, and stock only sets that flag from the dev console's {@code tween}
  * command, so a fresh client plays every sequence frame-by-frame until someone
- * types it. This class owns the value instead: tweening is on by default, the
- * console toggles through here so its messages and the flag cannot drift, and
- * the choice is remembered in a local properties file so a player who prefers
- * stepped animation keeps it across restarts.
+ * types it. This class owns the value instead: tweening is off by default so
+ * stock behavior is unchanged. RuneLite's Animation Smoothing plugin enables
+ * per-animation smoothing through {@link AnimationSmoothing}; the console still
+ * toggles the global force here so its messages and the flag cannot drift, and
+ * the choice is remembered in a local properties file.
  *
  * <p>Sequences that already ask to tween are unaffected — this only forces the
  * ones that would otherwise step.
@@ -27,8 +28,8 @@ public final class Tweening {
 
 	private static final String KEY_ENABLED = "tweening";
 
-	/** On by default: the smoother animation is what the renderers are built for. */
-	public static final boolean DEFAULT_ENABLED = true;
+	/** Off by default: stock behavior. The RuneLite Animation Smoothing plugin opts in. */
+	public static final boolean DEFAULT_ENABLED = false;
 
 	private static boolean enabled = DEFAULT_ENABLED;
 

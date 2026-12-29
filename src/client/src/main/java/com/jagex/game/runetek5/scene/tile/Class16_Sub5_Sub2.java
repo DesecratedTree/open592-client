@@ -79,6 +79,14 @@ public final class Class16_Sub5_Sub2 extends Class16_Sub5 implements GameObject 
 	@OriginalMember(owner = "client!rj", name = "D", descriptor = "Lclient!t;")
 	public Model aClass110_6;
 
+	public int hdBaseHeight() {
+		return anInt6554;
+	}
+
+	public void collectHd(com.jagex.game.runetek5.client.render.hd.HdStaticScene scene, boolean visible) {
+		scene.add(aClass110_6, anInt6550, anInt6554, anInt6552, visible);
+	}
+
 	@OriginalMember(owner = "client!rj", name = "<init>", descriptor = "(Lclient!ya;Lclient!rd;IIIIZIIZ)V")
 	public Class16_Sub5_Sub2(@OriginalArg(0) com.jagex.game.runetek5.graphics.Toolkit arg0, @OriginalArg(1) LocType arg1, @OriginalArg(2) int arg2, @OriginalArg(3) int arg3, @OriginalArg(4) int arg4, @OriginalArg(5) int arg5, @OriginalArg(6) boolean arg6, @OriginalArg(7) int arg7, @OriginalArg(8) int arg8, @OriginalArg(9) boolean arg9) {
 		super(arg3, arg4, arg5, Class4_Sub1_Sub9.method2570(arg7, arg8));

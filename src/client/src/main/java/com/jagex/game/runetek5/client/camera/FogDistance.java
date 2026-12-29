@@ -140,12 +140,13 @@ public final class FogDistance {
 		baseTileRadius = radius;
 	}
 
-	/**
-	 * Current scene tile radius: base radius scaled by the smoothed fog
-	 * level, clamped to at least 1 so the scene never collapses.
-	 */
+	static int baseRadius() {
+		return baseTileRadius;
+	}
+
 	public static int scaledTileRadius() {
-		return Math.max(1, scaleDistance(baseTileRadius));
+		return com.jagex.game.runetek5.client.render.gpu.GpuController.radius(
+				Math.max(1, scaleDistance(baseTileRadius)), maxTileRadius(baseTileRadius));
 	}
 
 	/**

@@ -62,6 +62,12 @@ public final class NativeLibraries {
 		if (prepared) {
 			return true;
 		}
+		if (Static366.aClass76_100 == null) {
+			// No native archive was advertised: use an existing cached native or
+			// the normal library-path/software-renderer fallback, without waiting.
+			prepared = true;
+			return true;
+		}
 		long now = System.currentTimeMillis();
 		if (prepareDeadline == 0L) {
 			prepareDeadline = now + PREPARE_TIMEOUT;
@@ -148,6 +154,9 @@ public final class NativeLibraries {
 		File file = cachedFile(library);
 		if (isNativeFile(file) || path == null) {
 			return file;
+		}
+		if (Static366.aClass76_100 == null) {
+			return null;
 		}
 		long deadline = System.currentTimeMillis() + 5000L;
 		while (true) {

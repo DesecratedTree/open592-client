@@ -16,10 +16,12 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntPredicate;
 
 import com.GameClient;
 import com.jagex.game.runetek5.cache.node.GpuPointLight;
 import com.jagex.game.runetek5.Terrain;
+import com.jagex.game.runetek5.client.animation.AnimationSmoothing;
 import com.jagex.game.runetek5.client.animation.Tweening;
 import com.jagex.game.runetek5.client.projection.CameraProjection;
 import com.jagex.game.runetek5.config.item.ItemType;
@@ -204,12 +206,26 @@ public final class DeobGameClient extends GameClient {
 
 	@Override
 	public void setAnimationSmoothingEnabled(boolean state) {
-		Tweening.setEnabled(state);
+		if (!state) {
+			AnimationSmoothing.setFilter(null);
+		} else if (AnimationSmoothing.getFilter() == null) {
+			AnimationSmoothing.setFilter(animationId -> true);
+		}
 	}
 
 	@Override
 	public boolean isAnimationSmoothingEnabled() {
-		return Tweening.isEnabled();
+		return AnimationSmoothing.getFilter() != null;
+	}
+
+	@Override
+	public void setAnimationInterpolationFilter(IntPredicate filter) {
+		AnimationSmoothing.setFilter(filter);
+	}
+
+	@Override
+	public IntPredicate getAnimationInterpolationFilter() {
+		return AnimationSmoothing.getFilter();
 	}
 
 	@Override
@@ -666,5 +682,33 @@ public final class DeobGameClient extends GameClient {
 
 	@Override
 	public void forceSceneRebuild() {
+	}
+
+	// --- 117 HD settings and status. The plugin publishes an immutable request;
+	// the frame boundary in Skybox.method5247 applies it on the render thread.
+
+	@Override
+	public void setGpuDistanceWriter(java.util.function.IntConsumer writer) {
+		com.jagex.game.runetek5.client.render.gpu.GpuController.setDistanceWriter(writer);
+	}
+
+	@Override
+	public void requestGpuSettings(com.jagex.game.runetek5.client.render.gpu.GpuSettings settings) {
+		com.jagex.game.runetek5.client.render.gpu.GpuController.request(settings);
+	}
+
+	@Override
+	public void requestHdSettings(com.jagex.game.runetek5.client.render.hd.HdSettings settings) {
+		com.jagex.game.runetek5.client.render.hd.HdController.request(settings);
+	}
+
+	@Override
+	public String getHdStatus() {
+		return com.jagex.game.runetek5.client.render.hd.HdController.statusDescription();
+	}
+
+	@Override
+	public boolean isHdActive() {
+		return com.jagex.game.runetek5.client.render.hd.HdController.isActive();
 	}
 }

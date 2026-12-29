@@ -13,9 +13,13 @@ import com.jagex.game.runetek5.Country;
 import com.jagex.game.runetek5.buffer.ElementsBufferGL;
 import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.MaterialType;
+import com.jagex.game.runetek5.client.render.hd.HdWaterLevels;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
+import com.jagex.game.runetek5.client.render.hd.HdController;
+import com.jagex.game.runetek5.client.render.gpu.GpuTerrain;
+import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 
 import com.jagex.game.runetek5.HelveticaFont;
@@ -63,6 +67,19 @@ public final class GlGroundLayer extends Country {
 	@OriginalMember(owner = "client!dw", name = "I", descriptor = "Lclient!eo;")
 	private final Class64_Sub1 aClass64_Sub1_1;
 
+	// New for the opt-in 117 HD terrain blend: bit 1 underlay, bit 2 overlay.
+	public byte hdRoleMask;
+	public int hdOrder;
+	public HdWaterLevels hdWaterLevels;
+
+	public boolean hasNativeLights() {
+		return glGround.hasNativeLights();
+	}
+
+	public int hdPlane() {
+		return glGround.hdPlane;
+	}
+
 	@OriginalMember(owner = "client!dw", name = "<init>", descriptor = "(Lclient!oq;IIIII)V")
 	public GlGroundLayer(@OriginalArg(0) GlGround glGround, @OriginalArg(1) int arg1, @OriginalArg(2) int textureScale, @OriginalArg(3) int arg3, @OriginalArg(4) int waterDepth, @OriginalArg(5) int waterIntensity) {
 		this.glGround = glGround;
@@ -87,6 +104,46 @@ public final class GlGroundLayer extends Country {
 
 	@OriginalMember(owner = "client!dw", name = "a", descriptor = "([III)V")
 	public void method1462(@OriginalArg(0) int[] arg0, @OriginalArg(1) int arg1) {
+		drawVisible(arg0, arg1, null, 0);
+	}
+
+	public void drawVisible(int[] arg0, int arg1, GpuTerrain terrain, int layerIndex) {
+		if (hdWaterLevels != null && HdController.isActive()) hdWaterLevels.select(arg0, arg1);
+		if (terrain == null) {
+			buildIndices(arg0, arg1);
+			int local7 = PcmPlayerThread.aClass4_Sub12_7.currentPosition / 2;
+			if (local7 <= 0) return;
+			this.aClass64_Sub1_1.method3657(PcmPlayerThread.aClass4_Sub12_7.buffer, PcmPlayerThread.aClass4_Sub12_7.currentPosition);
+			drawIndices(this.aClass64_Sub1_1, local7);
+			return;
+		}
+		GpuTerrain.Batch batch = terrain.layer(layerIndex);
+		int zones = terrain.zoneCount();
+		if (terrain.unchanged()) {
+			// Stationary frames reuse one packed zone buffer per layer, so the
+			// shader/uniform setup runs once instead of once per zone.
+			if (!batch.hasMerged()) batch.uploadMerged(this.aClass19_Sub2_11);
+			int total = batch.mergedCount();
+			if (total > 0) drawIndices(batch.mergedIndices(), total);
+			return;
+		}
+		for (@Pc(10) int zone = 0; zone < zones; zone++) {
+			if (!terrain.layerDirty(zone, this.tileTriangleMasks)) continue;
+			int total = buildIndices(terrain.zoneTiles(zone), terrain.zoneTileCount(zone));
+			batch.uploadZone(this.aClass19_Sub2_11, zone, PcmPlayerThread.aClass4_Sub12_7.buffer,
+					PcmPlayerThread.aClass4_Sub12_7.currentPosition, total);
+		}
+		if (batch.hasMerged()) {
+			if (batch.mergedCount() > 0) drawIndices(batch.mergedIndices(), batch.mergedCount());
+			return;
+		}
+		for (@Pc(10) int zone = 0; zone < zones; zone++) {
+			int total = batch.count(zone);
+			if (total > 0) drawIndices(batch.indices(zone), total);
+		}
+	}
+
+	private int buildIndices(int[] arg0, int arg1) {
 		@Pc(7) int local7 = 0;
 		@Pc(9) Packet local9 = PcmPlayerThread.aClass4_Sub12_7;
 		local9.currentPosition = 0;
@@ -141,10 +198,10 @@ public final class GlGroundLayer extends Country {
 				}
 			}
 		}
-		if (local7 <= 0) {
-			return;
-		}
-		this.aClass64_Sub1_1.method3657(local9.buffer, local9.currentPosition);
+		return local9.currentPosition / 2;
+	}
+
+	private void drawIndices(ArrayBufferGL indices, int count) {
 		this.aClass19_Sub2_11.method1934(this.colourDrawBuffer, this.glGround.aClass177_16, this.glGround.aClass177_14, this.glGround.aClass177_15);
 		this.aClass19_Sub2_11.method1926((this.glGround.featureFlags & 0x7) != 0, this.anInt1647, (this.glGround.featureFlags & 0x8) != 0);
 		if (this.aClass19_Sub2_11.aBoolean192) {
@@ -155,7 +212,13 @@ public final class GlGroundLayer extends Country {
 		OpenGL.glScalef(1.0F / this.textureScale, 1.0F / this.textureScale, 1.0F);
 		OpenGL.glMatrixMode(5888);
 		this.aClass19_Sub2_11.method1934(this.colourDrawBuffer, this.glGround.aClass177_16, this.glGround.aClass177_14, this.glGround.aClass177_15);
-		this.aClass19_Sub2_11.method1967(0, local7, this.aClass64_Sub1_1);
+		// Not part of the original client: let the opt-in 117 HD terrain pass shade
+		// this layer when it is active and eligible; otherwise keep the stock draw.
+		if (!HdController.drawTerrain(this, this.aClass19_Sub2_11, 0, count, indices,
+				this.colourDrawBuffer, this.glGround.aClass177_16, this.glGround.aClass177_14,
+				this.glGround.aClass177_15, this.glGround.hdRoleCoordinates())) {
+			this.aClass19_Sub2_11.method1967(0, count, indices);
+		}
 		OpenGL.glMatrixMode(5890);
 		OpenGL.glPopMatrix();
 		OpenGL.glMatrixMode(5888);
@@ -239,6 +302,12 @@ public final class GlGroundLayer extends Country {
 
 	@OriginalMember(owner = "client!dw", name = "b", descriptor = "(II)V")
 	public void initColours(@OriginalArg(1) int arg0) {
+		if (anInt1647 >= 0 && aClass19_Sub2_11.materialProvider != null) {
+			MaterialType m = aClass19_Sub2_11.materialProvider.getMetrics(anInt1647);
+			if (m != null && (m.aByte89 == 4 || m.aByte89 == 8 || m.aByte89 == 9)) {
+				hdWaterLevels = new HdWaterLevels(tileTriangleMasks.length);
+			}
+		}
 		this.aNativeBuffer1 = this.aClass19_Sub2_11.aNativeHeap2.a(arg0 * 4);
 		this.aNativeStream1 = new Stream(this.aNativeBuffer1);
 	}

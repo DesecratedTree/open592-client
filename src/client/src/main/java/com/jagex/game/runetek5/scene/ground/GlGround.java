@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.scene.ground;
+import com.jagex.game.runetek5.client.render.gpu.GpuTerrain;
+import com.jagex.game.runetek5.client.render.hd.HdGroundRoles;
 import com.jagex.game.runetek5.scene.Class4_Sub37;
 import com.jagex.game.runetek5.graphics.texture.water.Static267;
 
@@ -101,6 +103,14 @@ public final class GlGround extends Class65 {
 
 	@OriginalMember(owner = "client!oq", name = "ib", descriptor = "[Lclient!dw;")
 	private GlGroundLayer[] layers;
+	private GpuTerrain gpuTerrain;
+	private HdGroundRoles hdRoles;
+	// Source plane survives bridge linking and changes to the player's plane.
+	public int hdPlane;
+
+	public boolean hasNativeLights() {
+		return !lights.method4147();
+	}
 
 	@OriginalMember(owner = "client!oq", name = "F", descriptor = "Lclient!pk;")
 	private final Class183 lights = new Class183();
@@ -172,6 +182,7 @@ public final class GlGround extends Class65 {
 		this.tileFlags = new byte[width][length];
 		this.featureFlags = featureFlags;
 		this.quarterTileUnits = 0x1 << this.quarterTileScale;
+		this.hdRoles = new HdGroundRoles(width, length);
 		this.tileLayers = new GlGroundLayer[width][length][];
 		this.anIntArrayArrayArray8 = new int[width][length][];
 		this.anIntArrayArrayArray11 = new int[width][length][];
@@ -481,6 +492,18 @@ public final class GlGround extends Class65 {
 		return this.anIntArrayArray44[arg0][arg1];
 	}
 
+	// New for the opt-in 117 HD terrain blend: Terrain marks overlay corners
+	// before calling B; the next B consumes them for this tile.
+	public void hdCornerRoles(int[] roles) {
+		if (this.hdRoles != null) {
+			this.hdRoles.setCornerRoles(roles);
+		}
+	}
+
+	public Class177 hdRoleCoordinates() {
+		return this.hdRoles == null ? null : this.hdRoles.coordinates();
+	}
+
 	@OriginalMember(owner = "client!oq", name = "B", descriptor = "(II[I[I[I[I[I[I[I[IIIIZ)V")
 	@Override
 	public void B(@OriginalArg(0) int arg0, @OriginalArg(1) int arg1, @OriginalArg(2) int[] arg2, @OriginalArg(3) int[] arg3, @OriginalArg(4) int[] arg4, @OriginalArg(5) int[] arg5, @OriginalArg(6) int[] arg6, @OriginalArg(7) int[] arg7, @OriginalArg(8) int[] arg8, @OriginalArg(9) int[] arg9, @OriginalArg(10) int arg10, @OriginalArg(11) int arg11, @OriginalArg(12) int arg12, @OriginalArg(13) boolean arg13) {
@@ -502,6 +525,7 @@ public final class GlGround extends Class65 {
 		}
 		@Pc(88) GlGroundLayer[] local88 = this.tileLayers[arg0][arg1] = new GlGroundLayer[arg6.length];
 		for (@Pc(90) int local90 = 0; local90 < arg6.length; local90++) {
+			boolean hdOverlay = this.hdRoles != null && this.hdRoles.cornerOverlay(local90);
 			@Pc(119) long local119 = (long) arg10 << 28 | (long) arg12 << 48 | (long) arg11 << 42 | (long) (arg9[local90] << 14) | (long) arg8[local90];
 			@Pc(125) Country local125;
 			for (local125 = this.aClass102_27.method2700(local119); local125 != null; local125 = this.aClass102_27.method2697()) {
@@ -516,6 +540,11 @@ public final class GlGround extends Class65 {
 			} else {
 				local88[local90] = (GlGroundLayer) local125;
 			}
+			local88[local90].hdRoleMask |= hdOverlay ? (byte) 2 : (byte) 1;
+		}
+		if (this.hdRoles != null) {
+			this.hdRoles.storeTileRoles(arg0, arg1);
+			this.hdRoles.clearCornerRoles();
 		}
 		if (arg13) {
 			this.tileFlags[arg0][arg1] = (byte) (this.tileFlags[arg0][arg1] | 0x1);
@@ -544,6 +573,9 @@ public final class GlGround extends Class65 {
 	@OriginalMember(owner = "client!oq", name = "ca", descriptor = "()V")
 	@Override
 	public void ca() {
+		if (this.hdRoles != null) {
+			this.hdRoles.beginVertices(this.anInt5288);
+		}
 		if (this.anInt5288 <= 0) {
 			this.shadowMap = null;
 		} else {
@@ -574,6 +606,7 @@ public final class GlGround extends Class65 {
 				local179 = 1;
 			}
 			@Pc(189) CubeMapSpecularEffect local189 = new CubeMapSpecularEffect(local179);
+			int[] waterY = new int[3];
 			@Pc(193) GlGroundLayer[] local193 = new GlGroundLayer[this.anInt5287];
 			@Pc(199) int local199;
 			for (@Pc(195) int local195 = 0; super.anInt5262 > local195; local195++) {
@@ -625,6 +658,14 @@ public final class GlGround extends Class65 {
 							@Pc(510) int local510 = local243[local431];
 							@Pc(514) int local514 = local236[local431];
 							@Pc(522) int local522 = local255 == null ? 0 : local255[local431];
+							if (local215[local431].hdWaterLevels != null) {
+								waterY[local431 % 3] = this.a(local487, local496) + local522;
+								if (local431 % 3 == 2 && local215[local431 - 2] == local215[local431]
+										&& local215[local431 - 1] == local215[local431]) {
+									local215[local431].hdWaterLevels.record(local199 * super.anInt5262 + local195,
+											waterY[0], waterY[1], waterY[2]);
+								}
+							}
 							@Pc(540) long local540 = (long) local506 | (long) local510 << 32 | (long) local514 << 48 | (long) (local501 << 16);
 							@Pc(544) int local544 = local222[local431];
 							@Pc(548) int local548 = local229[local431];
@@ -771,12 +812,18 @@ public final class GlGround extends Class65 {
 								if (local510 != -1) {
 									local172[local1229] = local215[local431];
 								}
+								if (this.hdRoles != null) {
+									this.hdRoles.setVertex(local1229, this.hdRoles.tileOverlay(local195, local199, local431));
+								}
 								local189.method2703(local540, new Class4_Sub31(local473[local431]));
 							} else {
 								local473[local431] = ((Class4_Sub31) local861).aShort62;
 								local1229 = local473[local431] & 0xFFFF;
 								if (local510 != -1 && local172[local1229].aLong224 > local215[local431].aLong224) {
 									local172[local1229] = local215[local431];
+									if (this.hdRoles != null) {
+										this.hdRoles.setVertex(local1229, this.hdRoles.tileOverlay(local195, local199, local431));
+									}
 								}
 							}
 							for (local894 = 0; local894 < local421; local894++) {
@@ -863,6 +910,9 @@ public final class GlGround extends Class65 {
 				local1595.finishColours(this.anInt5280);
 			}
 			Class191.method4335(this.layers, local1586);
+			if (this.hdRoles != null) {
+				this.hdRoles.finishVertices(this.glToolkit, this.anInt5280, local172, this.layers);
+			}
 			if (this.shadowMap != null) {
 				this.shadowMap.initializeShadowTiles();
 			}
@@ -923,9 +973,18 @@ public final class GlGround extends Class65 {
 		}
 		this.glToolkit.method1904();
 		this.glToolkit.method1906((this.featureFlags & 0x7) != 0);
-		for (@Pc(194) int local194 = 0; local194 < this.layers.length; local194++) {
-			this.layers[local194].method1462(Class16_Sub5_Sub1.anIntArray239, LegacyMouseManager.anInt6220);
+		long terrainStart = GpuTerrain.startPass();
+		if (GpuTerrain.enabled()) {
+			if (gpuTerrain == null) gpuTerrain = new GpuTerrain(layers.length, super.anInt5262, super.anInt5258);
+		} else {
+			gpuTerrain = null;
 		}
+		if (gpuTerrain != null) gpuTerrain.begin(Class16_Sub5_Sub1.anIntArray239, LegacyMouseManager.anInt6220);
+		for (@Pc(194) int local194 = 0; local194 < this.layers.length; local194++) {
+			this.layers[local194].drawVisible(Class16_Sub5_Sub1.anIntArray239, LegacyMouseManager.anInt6220,
+					gpuTerrain, local194);
+		}
+		GpuTerrain.endPass(terrainStart);
 		if (!this.lights.method4147()) {
 			local130 = this.glToolkit.anInt2302;
 			@Pc(227) int local227 = this.glToolkit.anInt2315;

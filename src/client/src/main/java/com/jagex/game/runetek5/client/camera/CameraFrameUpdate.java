@@ -29,7 +29,8 @@ public final class CameraFrameUpdate {
 		int delta = CameraEasing.clampDelta(deltaMillis);
 		CameraZoom.smoothStep(delta);
 		int fog = FogDistance.smoothStep(delta);
-		if (fog != lastAppliedFog) {
+		boolean gpuMoved = com.jagex.game.runetek5.client.render.gpu.GpuController.stepDistance(delta);
+		if (gpuMoved || fog != lastAppliedFog) {
 			lastAppliedFog = fog;
 			FileOnDisk.anInt4431 = FogDistance.scaledTileRadius();
 			if (MonoStereoData.aClass19_16 != null) {

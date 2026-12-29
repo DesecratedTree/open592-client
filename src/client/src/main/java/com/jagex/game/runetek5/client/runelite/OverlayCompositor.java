@@ -8,14 +8,18 @@ import java.awt.image.DataBufferInt;
 import java.awt.image.DirectColorModel;
 import java.awt.image.Raster;
 import java.awt.image.WritableRaster;
-import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.function.Consumer;
 
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL21;
+import org.lwjgl.opengl.GL33;
 
 import jaggl.OpenGL;
 import org.lwjgl.opengl.EXTFramebufferObject;
@@ -64,6 +68,17 @@ public final class OverlayCompositor {
 
 	/** The GL texture the overlay image is uploaded to, or -1 before the first frame. */
 	private static int texture = -1;
+	private static GlToolkit owner;
+
+	/** Called while the owning context is still current, even on same-size switches. */
+	public static void onToolkitStopping(GlToolkit toolkit) {
+		if (owner == toolkit) {
+			if (texture != -1) GL11.glDeleteTextures(texture);
+			texture = -1;
+			owner = null;
+			failed = false;
+		}
+	}
 
 	/** Holds one pass' painted region while it is uploaded, reused across passes. */
 	private static int[] scratch;
@@ -86,11 +101,11 @@ public final class OverlayCompositor {
 	/** {@code GL_TEXTURE0}. */
 	private static final int TEXTURE_UNIT_0 = 33984;
 
-	/** {@code GL_BLEND_SRC}: the source factor the blend equation is set to. */
-	private static final int BLEND_SRC = 0x0BE1;
+	/** {@code GL_MAX_TEXTURE_UNITS}: how many fixed-function texture units the GL has. */
+	private static final int MAX_TEXTURE_UNITS = 0x84E2;
 
-	/** {@code GL_BLEND_DST}: the destination factor the blend equation is set to. */
-	private static final int BLEND_DST = 0x0BE0;
+	/** Upper bound on the units the compositor touches, so a bogus limit cannot loop forever. */
+	private static final int MAX_UNITS = 16;
 
 	/** {@code GL_VERTEX_PROGRAM_ARB}. */
 	private static final int VERTEX_PROGRAM_ARB = 0x8620;
@@ -111,10 +126,10 @@ public final class OverlayCompositor {
 	private static final int UNPACK_ROW_LENGTH = 0x0CF2;
 
 	/** {@code GL_UNPACK_SKIP_ROWS}: rows to step over before the first one read. */
-	private static final int UNPACK_SKIP_ROWS = 0x0CF4;
+	private static final int UNPACK_SKIP_ROWS = 0x0CF3;
 
 	/** {@code GL_UNPACK_SKIP_PIXELS}: texels to step over before the first one read. */
-	private static final int UNPACK_SKIP_PIXELS = 0x0CF6;
+	private static final int UNPACK_SKIP_PIXELS = 0x0CF4;
 
 	/** {@code GL_UNPACK_ALIGNMENT}: the row alignment GL reads a row with. */
 	private static final int UNPACK_ALIGNMENT = 0x0CF5;
@@ -176,7 +191,7 @@ public final class OverlayCompositor {
 	 *                         toolkit the end-of-frame pass paints those layers too
 	 */
 	private static void composePass(Toolkit toolkit, Consumer<Graphics2D> painter, boolean softwareFallback) {
-		if (!RuneLiteBootstrap.isRunning() || !ShellCallbacks.isInstalled() || failed) {
+		if (!RuneLiteBootstrap.isRunning() || !ShellCallbacks.isInstalled()) {
 			return;
 		}
 		Canvas canvas = Class164.aCanvas5;
@@ -189,6 +204,14 @@ public final class OverlayCompositor {
 			}
 			return;
 		}
+		if (owner != toolkit) {
+			// A numeric name can already belong to a scene texture in a new context.
+			// Never upload to or delete the previous context's name here.
+			owner = (GlToolkit) toolkit;
+			texture = -1;
+			failed = false;
+		}
+		if (failed) return;
 		int frameWidth = canvas.getWidth() > 0 ? canvas.getWidth() : GpuPointLight.anInt2881;
 		int frameHeight = canvas.getHeight() > 0 ? canvas.getHeight() : EffectiveVertex.anInt5346;
 		if (frameWidth <= 0 || frameHeight <= 0) {
@@ -323,6 +346,25 @@ public final class OverlayCompositor {
 	 * immediately after this.
 	 */
 	private static void blit(int frameWidth, int frameHeight, int[] painted) {
+		boolean samplers = GL.getCapabilities().OpenGL33 || GL.getCapabilities().GL_ARB_sampler_objects;
+		int sampler = samplers ? GL30.glGetIntegeri(GL33.GL_SAMPLER_BINDING, 0) : 0;
+		int unpack = GL.getCapabilities().OpenGL21 ? GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING) : 0;
+		int matrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
+		GL11.glPushAttrib(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
+		try {
+			if (sampler != 0) GL33.glBindSampler(0, 0);
+			if (unpack != 0) GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, 0);
+			GL14.glBlendEquation(GL14.GL_FUNC_ADD);
+			drawOverlay(frameWidth, frameHeight, painted);
+		} finally {
+			GL11.glPopAttrib();
+			GL11.glMatrixMode(matrixMode);
+			if (unpack != 0) GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, unpack);
+			if (sampler != 0) GL33.glBindSampler(0, sampler);
+		}
+	}
+
+	private static void drawOverlay(int frameWidth, int frameHeight, int[] painted) {
 		int left = painted[0];
 		int top = painted[1];
 		int regionWidth = painted[2] - left + 1;
@@ -332,39 +374,19 @@ public final class OverlayCompositor {
 		boolean scissorTest = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
 		boolean alphaTest = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
 		boolean stencilTest = GL11.glIsEnabled(GL11.GL_STENCIL_TEST);
-		boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
-		boolean vertexArray = GL11.glIsEnabled(GL11.GL_VERTEX_ARRAY);
-		boolean texCoordArray = GL11.glIsEnabled(GL11.GL_TEXTURE_COORD_ARRAY);
-		// The quad supplies its own pixels and coordinates: a write mask the client
-		// left partly off, a logic op, or generated coordinates would all drop or
-		// replace exactly what it is drawing.
-		boolean colorLogicOp = GL11.glIsEnabled(GL11.GL_COLOR_LOGIC_OP);
+		// Scene fog is enabled while the world draws. With the identity model view
+		// the quad sits at eye z = 0, so linear fog replaces every overlay pixel with
+		// the scene fog colour: a tooltip, and every other overlay, becomes a solid
+		// pale box. Fog is put back after the draw, like the rest of the state.
+		boolean fog = GL11.glIsEnabled(fogEnable());
 		// The client's water and particle effects bind and enable ARB programs. A
 		// live vertex program transforms this quad with its own matrix and a live
-		// fragment program shades it, so both are unbound for the draw and put back
-		// afterwards, exactly like the rest of the client's state.
+		// fragment program shades it. Disable both without changing their bindings.
 		boolean vertexProgram = GL11.glIsEnabled(VERTEX_PROGRAM_ARB);
 		boolean fragmentProgram = GL11.glIsEnabled(FRAGMENT_PROGRAM_ARB);
-		int boundVertexProgram = GL11.glGetInteger(VERTEX_PROGRAM_ARB);
-		int boundFragmentProgram = GL11.glGetInteger(FRAGMENT_PROGRAM_ARB);
-		boolean[] colorMask = new boolean[4];
-		ByteBuffer colorMaskBuffer = BufferUtils.createByteBuffer(4);
-		GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, colorMaskBuffer);
-		for (int channel = 0; channel < 4; channel++) {
-			colorMask[channel] = colorMaskBuffer.get(channel) != 0;
-		}
 		int oldProgram = GL11.glGetInteger(CURRENT_PROGRAM);
 		int oldActiveTexture = GL11.glGetInteger(ACTIVE_TEXTURE);
-		// The quad carries the overlay image's own transparency, so it has to be
-		// blended, not written straight over the frame: the image is the region's
-		// bounding box, and most of that box is transparent (the gap between two
-		// overlays, the area inside a hull, the space beside a tooltip).
-		int previousBlendSrc = GL11.glGetInteger(BLEND_SRC);
-		int previousBlendDst = GL11.glGetInteger(BLEND_DST);
-
-		// The client draws on whichever unit it last selected, so unit 0 is
-		// selected before its state is read. Unit 1 needs no pin: once unit 0 is
-		// REPLACE, nothing from the mask unit can reach the result.
+		// Select unit zero before reading its fixed-function state.
 		OpenGL.glActiveTexture(TEXTURE_UNIT_0);
 		boolean texturing = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
 		// A unit samples through whichever texture target it has enabled. The
@@ -380,8 +402,19 @@ public final class OverlayCompositor {
 		boolean cubeMap = GL11.glIsEnabled(TEXTURE_CUBE_MAP);
 		boolean texGenS = GL11.glIsEnabled(GL11.GL_TEXTURE_GEN_S);
 		boolean texGenT = GL11.glIsEnabled(GL11.GL_TEXTURE_GEN_T);
+		boolean texGenQ = GL11.glIsEnabled(GL11.GL_TEXTURE_GEN_Q);
 		int boundTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 		int textureMode = GL11.glGetTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE);
+		// Fixed-function texturing combines every enabled unit, not only unit 0. The
+		// client can leave other units enabled (scrolling textures, shadows, the
+		// sky cube), and their texture or combiner then replaces or mixes into the
+		// overlay quad, so the overlay shows a game texture. Those units are
+		// switched off for the draw and put back exactly as they were.
+		int unitCount = textureUnitCount(GL11.glGetInteger(MAX_TEXTURE_UNITS));
+		boolean[][] otherUnitTargets = new boolean[unitCount - 1][];
+		for (int unit = 1; unit < unitCount; unit++) {
+			otherUnitTargets[unit - 1] = new boolean[targetCapabilities.length];
+		}
 
 		// The overlays belong on the window, not wherever the frame was drawn: the
 		// client may leave a framebuffer object bound and the viewport set to a
@@ -406,7 +439,26 @@ public final class OverlayCompositor {
 		GL11.glPushMatrix();
 		GL11.glMatrixMode(GL11.GL_MODELVIEW);
 		GL11.glPushMatrix();
+		// The quad's texture coordinates are already the overlay's own pixels. A
+		// texture matrix the client left translated or scaled would sample the wrong
+		// texels, so the texture matrix is saved and set to identity for the draw.
+		GL11.glMatrixMode(GL11.GL_TEXTURE);
+		GL11.glPushMatrix();
+		GL11.glLoadIdentity();
+		GL11.glMatrixMode(GL11.GL_MODELVIEW);
 		try {
+			for (int unit = 1; unit < unitCount; unit++) {
+				OpenGL.glActiveTexture(TEXTURE_UNIT_0 + unit);
+				boolean[] targets = otherUnitTargets[unit - 1];
+				for (int target = 0; target < targetCapabilities.length; target++) {
+					int capability = targetCapabilities[target];
+					targets[target] = GL11.glIsEnabled(capability);
+					if (targets[target]) {
+						GL11.glDisable(capability);
+					}
+				}
+			}
+			OpenGL.glActiveTexture(TEXTURE_UNIT_0);
 			if (texture == -1) {
 				texture = GL11.glGenTextures();
 				OpenGL.glBindTexture(GL11.GL_TEXTURE_2D, texture);
@@ -435,12 +487,8 @@ public final class OverlayCompositor {
 			}
 
 			OpenGL.glUseProgramObjectARB(0L);
-			OpenGL.glBindProgramARB(VERTEX_PROGRAM_ARB, 0);
-			OpenGL.glBindProgramARB(FRAGMENT_PROGRAM_ARB, 0);
 			GL11.glDisable(VERTEX_PROGRAM_ARB);
 			GL11.glDisable(FRAGMENT_PROGRAM_ARB);
-			GL11.glDisable(GL11.GL_VERTEX_ARRAY);
-			GL11.glDisable(GL11.GL_TEXTURE_COORD_ARRAY);
 
 			GL11.glMatrixMode(GL11.GL_PROJECTION);
 			GL11.glLoadIdentity();
@@ -452,6 +500,7 @@ public final class OverlayCompositor {
 			GL11.glDisable(GL11.GL_SCISSOR_TEST);
 			GL11.glDisable(GL11.GL_ALPHA_TEST);
 			GL11.glDisable(GL11.GL_STENCIL_TEST);
+			GL11.glDisable(fogEnable());
 			// The uploaded pixels are straight (not premultiplied) ARGB, so the
 			// texture's alpha is the coverage to blend with.
 			GL11.glEnable(GL11.GL_BLEND);
@@ -460,6 +509,7 @@ public final class OverlayCompositor {
 			GL11.glColorMask(true, true, true, true);
 			GL11.glDisable(GL11.GL_TEXTURE_GEN_S);
 			GL11.glDisable(GL11.GL_TEXTURE_GEN_T);
+			GL11.glDisable(GL11.GL_TEXTURE_GEN_Q);
 			GL11.glDisable(TEXTURE_RECTANGLE);
 			GL11.glDisable(TEXTURE_3D);
 			GL11.glDisable(TEXTURE_CUBE_MAP);
@@ -487,11 +537,11 @@ public final class OverlayCompositor {
 			GL11.glEnd();
 		} finally {
 			OpenGL.glUseProgramObjectARB(oldProgram);
-			OpenGL.glBindProgramARB(VERTEX_PROGRAM_ARB, boundVertexProgram);
-			OpenGL.glBindProgramARB(FRAGMENT_PROGRAM_ARB, boundFragmentProgram);
 			setEnabled(VERTEX_PROGRAM_ARB, vertexProgram);
 			setEnabled(FRAGMENT_PROGRAM_ARB, fragmentProgram);
 			GL11.glMatrixMode(GL11.GL_MODELVIEW);
+			GL11.glPopMatrix();
+			GL11.glMatrixMode(GL11.GL_TEXTURE);
 			GL11.glPopMatrix();
 			GL11.glMatrixMode(GL11.GL_PROJECTION);
 			GL11.glPopMatrix();
@@ -507,20 +557,25 @@ public final class OverlayCompositor {
 			setEnabled(GL11.GL_SCISSOR_TEST, scissorTest);
 			setEnabled(GL11.GL_ALPHA_TEST, alphaTest);
 			setEnabled(GL11.GL_STENCIL_TEST, stencilTest);
-			setEnabled(GL11.GL_BLEND, blend);
-			GL11.glBlendFunc(previousBlendSrc, previousBlendDst);
-			setEnabled(GL11.GL_COLOR_LOGIC_OP, colorLogicOp);
-			GL11.glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
+			setEnabled(fogEnable(), fog);
 			setEnabled(GL11.GL_TEXTURE_GEN_S, texGenS);
 			setEnabled(GL11.GL_TEXTURE_GEN_T, texGenT);
+			setEnabled(GL11.GL_TEXTURE_GEN_Q, texGenQ);
 			setEnabled(GL11.GL_TEXTURE_2D, texturing);
 			setEnabled(TEXTURE_RECTANGLE, rectangleTexture);
 			setEnabled(TEXTURE_3D, texture3d);
 			setEnabled(TEXTURE_CUBE_MAP, cubeMap);
-			setEnabled(GL11.GL_VERTEX_ARRAY, vertexArray);
-			setEnabled(GL11.GL_TEXTURE_COORD_ARRAY, texCoordArray);
 			GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, textureMode);
 			OpenGL.glBindTexture(GL11.GL_TEXTURE_2D, boundTexture);
+			for (int unit = 1; unit < unitCount; unit++) {
+				OpenGL.glActiveTexture(TEXTURE_UNIT_0 + unit);
+				boolean[] targets = otherUnitTargets[unit - 1];
+				for (int target = 0; target < targetCapabilities.length; target++) {
+					if (targets[target]) {
+						GL11.glEnable(targetCapabilities[target]);
+					}
+				}
+			}
 			OpenGL.glActiveTexture(oldActiveTexture);
 		}
 	}
@@ -540,6 +595,26 @@ public final class OverlayCompositor {
 	 */
 	static int textureWrapMode() {
 		return GL12.GL_CLAMP_TO_EDGE;
+	}
+
+	/** The texture targets an overlay draw switches off on the other texture units. */
+	private static final int[] targetCapabilities = {
+		GL11.GL_TEXTURE_1D, GL11.GL_TEXTURE_2D, TEXTURE_RECTANGLE, TEXTURE_3D, TEXTURE_CUBE_MAP,
+	};
+
+	/** The scene fog enable the overlay quad must draw without. */
+	static int fogEnable() {
+		return GL11.GL_FOG;
+	}
+
+	/**
+	 * How many fixed-function texture units to switch off for an overlay draw.
+	 * Unit 0 always stays on for the overlay's own texture; a driver reporting
+	 * nothing sensible falls back to one unit, and the count is capped so a bad
+	 * value cannot spin the loop.
+	 */
+	static int textureUnitCount(int maxTextureUnits) {
+		return Math.max(1, Math.min(MAX_UNITS, maxTextureUnits));
 	}
 
 	/**
@@ -646,6 +721,11 @@ public final class OverlayCompositor {
 		} finally {
 			graphics.dispose();
 		}
+	}
+
+	/** Draws a prepared overlay pass into the current frame; for GPU checks. */
+	static void blitForTest(int frameWidth, int frameHeight, int[] painted) {
+		blit(frameWidth, frameHeight, painted);
 	}
 
 	/** The composited image, or null before the first frame. */

@@ -42,6 +42,234 @@ when adding a setting that affects the canvas.
    for priority and reset, and `CanvasInputTest` for replacement. The desktop
    check uses a JS5 sprite on the RuneLite canvas at the login screen.
 
+## Menu Entry Swapper
+
+Enable **Menu Entry Swapper** in the RuneLite plugin list. The
+[upstream source](https://github.com/runelite/runelite/tree/188cf9ea33a66a2e47582f8c0ff746c28b57e7a9/runelite-client/src/main/java/net/runelite/client/plugins/menuentryswapper)
+supplies the ordered swap rules, config defaults and modes. The plugin starts
+disabled. Bank takes precedence over Talk-to when the Bank setting is on.
+
+Hold Shift and right-click an NPC, object or item. Below the game actions,
+choose a Left-click or Shift-click row for the highest-priority supported
+target. Repeat to reset that choice. The flat menu only adds rows that fit
+the canvas. It skips Attack, Examine and deprioritized combat actions.
+Item settings follow the item across backpack slots. NPC and object choices
+follow definition IDs. A choice is only applied when that action is available.
+
+- `MenuSelection` posts `PostMenuSort` after native sorting. The adapter
+  validates a permutation and moves the original nodes, keeping packed keys,
+  cursor IDs and operation arguments. A promoted action takes precedence over
+  the native Shift alternate. Opening a menu freezes its order for row clicks.
+- `MenuOpened` runs before measuring the menu. Local configuration rows use
+  `RUNELITE_SWAP` and never issue a game action. Per-target choices are
+  stored as 592 action names in the menuentryswapper config group.
+- Bank quantities use the labels present in 592. Upstream OSRS-only content,
+  nested submenus and item-variation mappings have no equivalent here.
+  The NPC bridge does not expose death or hint-arrow state, so the dead-NPC
+  filter and automatic hint-arrow exception are unavailable.
+
+## GPU (opt-in)
+
+Enable **GPU** in RuneLite for cached OpenGL terrain draws. It can run alone
+or alongside **117 HD**. Switching from software or changing MSAA reloads the
+renderer. Disable GPU to restore the prior renderer, native multisampling,
+camera distance, fog and frame limit. The plugin leaves game ticks alone.
+
+The default settings request 50 tiles, 2× MSAA, 1× filtering and 60 FPS
+with VSync off. Draw distance is limited to the allocated scene radius.
+While GPU is active, Alt + wheel adjusts the plugin's Draw distance and
+saves the tile count. Scroll up for a shorter view and down for a longer
+one. One notch moves 5% of the base radius rounded to whole tiles, with
+a minimum of one tile. The camera eases to the new radius and updates
+the far plane. Alt + Ctrl still zooms. Disabling GPU restores the vanilla
+distance preference.
+Zero fog depth preserves the native fade. Anisotropic filtering is capped
+at the driver limit. The Windows VSync modes use WGL when available.
+Unlocked rendering uses the FPS target if synchronization is unavailable.
+Background throttling still applies. The colour correction modes run
+before overlays on OpenGL 3+ and share the 117 HD composition pass when
+it is already enabled.
+
+This is a 592 adaptation of [RuneLite's GPU plugin](https://github.com/runelite/runelite/tree/master/runelite-client/src/main/java/net/runelite/client/plugins/gpu).
+It retains existing scene meshes and caches index buffers per ground layer
+and per 16×16 tile zone. A stationary frame reuses every zone and packs the
+cached zone bytes into one buffer per layer, so it draws once per layer
+instead of once per zone. When visibility changes, each material compares the
+ordered tiles that contribute triangles inside each changed zone. Unchanged
+layers retain their packed buffer even during movement. The summary log
+reports `zonesReused`, `zonesRebuilt`, `zoneUploads`, `layerReuses` and
+`mergedUploads` beside the upload byte counters. The
+OSRS zone uploader, expanded map loading, unrelated map hiding, UI scaling
+filters, colour banding option, vertex snapping option and worker-count
+setting are not ported.
+
+## 117 HD (opt-in)
+
+Enable **117 HD** in the RuneLite plugin list. The plugin starts disabled. Its
+settings cross `GameClient.requestHdSettings` as an immutable
+`client.render.hd.HdSettings` request; `HdController.beginFrame` applies it on
+the render thread at the `Skybox.method5247` frame boundary and logs each
+status change once. `HdCapabilities` probes GLSL/ARB shader objects per effect;
+unsupported contexts, missing shader resources and compile failures leave stock
+rendering in charge.
+
+On OpenGL 3 or newer, **HD ground textures** uses four upstream CC0 colour
+and normal pairs for selected opaque gravel, rock and concrete. Disable the
+option to compare with the original tiles. Selected grass and dirt underlays
+follow the pinned upstream groups: GRASS_1 and the three-entry VARIED_DIRT
+layout. Each uses three views of the native image. A lookup table uses the
+upstream world tile and plane seed modulo group size, and the shader blends
+the three vertex weights across each triangle for both grass and dirt.
+Mapped layers use the layer's native texture scale, so area overrides such
+as 256 or 192 keep their native repeat density; the draw summary reports
+`scaled` draws. Grass keeps the mesh normal and stays matte. Dirt,
+gravel, rock and concrete use material-specific highlights that respond to
+the camera and lights; dirt uses the upstream 0.13/18 gloss.
+Terrain repeat offsets follow the world origin, including 192-unit
+textures. Each mesh selects variants from its source plane, so a change to
+the player’s plane leaves the surface below a bridge alone.
+Each corner carries its overlay or underlay role and its material's draw
+order. Opaque terrain uses the upstream `clamp(2O - 1, 0, 1)` overlay
+curve and normalizes the materials within each group. A material can
+appear in both groups. A triangle with a missing or unsupported owner
+keeps native alpha. The draw summary reports `roleLayers` and `overlayLayers`.
+Smooth terrain normals come from the ground mesh when
+available. Layers with lighting baked into vertex colours use a smaller
+directional term. Other plain opaque layers retain their own texture.
+Translucent, animated and special-effect materials keep their native draw unless
+the water pass below applies. See [texture credits](THIRD_PARTY_NOTICES.md).
+
+**Bloom**, **Color grading** and **Anti-aliasing (FXAA)** are independent
+and off by default. They run on OpenGL 3+ after the world draw and before
+overlays and interfaces. Native MSAA remains available. **Rendering quality**
+sets the bloom scale per axis and the previous frame's shadow caster budget.
+Performance uses 1/8 and 128, Balanced (default) uses 1/4 and 640, and High
+uses 1/2 and 1024. Post-processing skips views exceeding 64 MiB of colour targets.
+
+Enable **Water** for irregular moving ripples, shoreline foam, sun highlights and transparent
+water. The shader uses the native depth coordinate for surface effects 4, 8
+and 9. Effect 2 flat water uses IDs 1, 137 and 174; effect 4 without a depth
+coordinate uses IDs 669, 651 and 671. Those flat surfaces keep depth writes,
+use a measured native tile tint and take alpha from vertex coverage. Reflective
+materials use the bound sky cube when available. Other surfaces use a
+fog-to-sky gradient. Non-flat water lights its procedural ripple slopes from
+the sun direction, so wave crests stay visible from overhead views that have no
+sky cube to distort. Underwater layers, waterfalls and unrecognized flat
+surfaces use their existing effects. The water pass preserves depth testing,
+pauses depth writes except for flat water and restores the previous shader and
+blend state. OpenGL 3 depth water takes one colour and depth snapshot
+of the world rectangle before water renders. Ripples displace submerged
+colour and a short screen-space ray tests for visible geometry. Screen
+edges, missed rays, flat water and unsupported targets keep the sky
+fallback. Refraction fades as the submerged floor approaches the waterline.
+The snapshot supports 16- and 24-bit depth buffers and up to 8,388,608
+pixels (64 MiB for colour and depth).
+
+Two 384×384 atlas regions reflect nearby walls, scenery and streamed opaque
+models at up to two flat water heights. The mirrored camera rejects objects
+outside its view and below the surface. Animated reflections use the previous
+frame's pose because water draws first. Additional levels retain screen-space
+and sky reflections. Cutouts are excluded from the planar pass. Switching between
+native underwater and surface passes invalidates the previous snapshot
+and reflection.
+
+**Hardware and limits.** GLSL or ARB shader objects are required for terrain,
+models, water and lights; shadows also need framebuffer objects, and ground
+textures and post-processing need OpenGL 3 or newer. Unsupported contexts,
+missing resources and compile failures fall back to stock rendering per effect.
+The shadow map is one 1024x1024 packed-depth target covering 64 tiles around
+the camera, with filtered 3x3 sampling, up to 1024 casters from the previous
+frame, and no separate depth-texture sampler. The shader uses the native 592
+tiles and measured flat-water tints; it does not use upstream JSON environment
+or material tables or
+upstream grass and dirt replacement images. The client logs each status change
+once and keeps 117 HD off by default.
+
+Enable **Model shading** to light opaque model batches with vertex normals
+and a recorded material ID. The draw hook in `GlModel.method2797` keeps
+translucent batches in their native order.
+`HdEnvironment` selects lighting each frame from the native 592 region and
+plane state (sun direction, sun brightness, underwater flag and plane), flips
+forward-scene sun vectors upward, and leaves `gl_Fog`/`FogDistance` scaling
+untouched. The desktop check logs the environment, snapshots the modelview and
+texture matrices before and after HD terrain/model draws, enables models after
+the terrain check, captures `build/hd-verify/hd-on-models.png`, then enables
+the native point-light pass (`hd-on-lights.png`), checks the combined effects
+in hd7-post.png and restores the off baseline.
+
+**Point lights** follow shadows by default. Choose **ON** or **OFF** to
+control them separately. **Point light strength** scales HD contributions
+from 0 to 200% with 100% as the default. On OpenGL 3+, terrain and water
+use up to four lights in each 8×8 zone within a moving 40×40 tile window.
+Terrain, water and models blend neighboring selections within one tile
+of each zone edge. Models keep their native assignments and combine
+shared emitters before filling the remaining slots. Older contexts use
+the four-light plane selection for terrain and water. Static cardinal
+walls that block projectiles allow HD light over their measured top.
+Models use their vertical midpoint for visibility. Unmeasured walls,
+intervening projectile-solid scenery and missing instance chunks block
+light conservatively.
+A native lamp takes priority over a decorative emitter at the same spot.
+The HD contribution fades out at the light radius.
+Native additive ground lighting remains under the client's own control.
+
+The same setting controls local light from selected Lumbridge candles,
+lanterns, torches, ranges, fireplaces and furnaces. Fire, water and earth
+spell graphics use the existing 117HD profiles. Air, binding, god spells
+and Storm of Armadyl use locally tuned profiles. The client uses the
+actual 592 effect position and the source plane of each bridge tile.
+In crowded areas, a light already selected has a half-tile advantage over
+a competitor. Departing lights dim before their slots are reused. Models
+keep their native light assignments and can use spare slots for nearby
+emitters. Turning point lights off clears the HD selection immediately.
+
+**Shadows** enables one directional 1024x1024 depth-map shadow pass (`HdShadowMap`,
+`HdShadowCaster`, `HdShadowPass`). It replays the previous scene before
+new uploads. Opaque untextured models with normals keep their native
+colour and contribute depth. The renderer also collects opaque batches
+from resident models that reach the camera cull but intersect the light
+volume. A separate pass over tiles within 20 tiles of the player collects
+opaque static walls and scenery before the camera rejects them, including
+linked bridge surfaces. Roof masks still apply. Visible multi-tile objects
+stay on the regular shadow path. At most four extra models are uploaded
+per collection.
+Terrain and nearby geometry have priority
+when the budget fills. Up to 64 streamed position uploads of at most
+128 KiB each are retained in reusable buffers. Larger uploads remain
+subject to revision checks. The shadow map is
+sampled on texture unit 2. A world-aligned texel grid keeps edges stable
+as the camera moves. A shared 3×3 filter blends depth comparisons and fades
+shadows near the projection boundary. Only direct sunlight is attenuated. Failures degrade through
+`HdPlan.withoutShadows()`. An opt-in fixed fixture (`HdFixture` and
+`checkPhaseFiveFixture`, which passes `--hd-fixture` to `PhaseFiveCheck`) draws
+fixed terrain and model quads with and without one warm point light and with a
+pair of overlapping shadow casters into an offscreen target, checks point-light and
+shadow-only darkening plus repeat determinism, and writes
+`build/hd-verify/hd-fixture-*.png` (including `*-shadowed.png`). `PhaseFiveCheck` verifies plugin discovery, matched off/on
+terrain pixels, GL state restore and the GL → software → GL fallback on the
+title/login screen, and re-records the floor-overlay material tiles in
+`build/hd-verify/materials`. The opt-in `checkHdShadows` task loads the
+dungeon base 3560,9728 and checks indoor lights, shadows and quality toggles;
+the gameplay crowd sweep checks that PERFORMANCE caps casters at 128 while
+HIGH keeps the full Lumbridge crowd with no stale casters. The draw summary
+reports `shadowBudget` for the active quality, `offscreenDraws` for replayed
+camera rejects and `waterCaptures` for world snapshots. `checkHdBridge`
+walks a disposable localhost character across Lumbridge bridge and compares
+the same view before and after the scene origin shifts. It also samples frame intervals with
+`FrameTiming` and logs median, p95 and maximum frame time for HD off and on.
+Captures live in `build/hd-verify`. See
+[the 117 HD plan](117HD_PLAN.md) and `client/render/hd` tests.
+
+## Animation Smoothing (opt-in)
+
+Enable **Animation Smoothing** in the RuneLite plugin list. The plugin starts
+disabled. It is the upstream RuneLite plugin with the same 24 excluded animation
+ids, using numeric values because the 592 port has no generated `AnimationID`.
+Starting it installs the interpolation filter through
+`GameClient.setAnimationInterpolationFilter`; stopping it clears the filter.
+Tweening itself defaults off, so stock launch behavior is unchanged. The
+`tween` console command still forces all animations on for debugging.
+
 ## Reading client state
 
 Use `cycle.GameState.current()` for the live state code and `input.keyboard.KeyState`

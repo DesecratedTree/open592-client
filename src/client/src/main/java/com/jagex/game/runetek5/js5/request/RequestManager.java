@@ -76,6 +76,11 @@ public final class RequestManager {
 		return this.method3821(arg1, arg2, arg0);
 	}
 
+	/** Number of archive entries advertised by the server's JS5 master index. */
+	public int archiveCount() {
+		return this.aClass143_Sub1Array2 == null ? 0 : this.aClass143_Sub1Array2.length;
+	}
+
 	@OriginalMember(owner = "client!nj", name = "b", descriptor = "(I)V")
 	public void method3819() {
 		if (this.aClass143_Sub1Array2 == null) {
@@ -96,11 +101,11 @@ public final class RequestManager {
 	@OriginalMember(owner = "client!nj", name = "a", descriptor = "(Lclient!st;ZBILclient!st;)Lclient!lv;")
 	private RemoteFileWorker method3821(@OriginalArg(0) Class222 arg0, @OriginalArg(3) int arg1, @OriginalArg(4) Class222 arg2) {
 		if (this.aClass4_Sub12_5 == null) {
-			throw new RuntimeException();
+			throw new IllegalStateException("JS5 master index is not loaded");
 		}
 		this.aClass4_Sub12_5.currentPosition = arg1 * 8 + 5;
-		if (this.aClass4_Sub12_5.buffer.length <= this.aClass4_Sub12_5.currentPosition) {
-			throw new RuntimeException();
+		if (arg1 < 0 || arg1 >= archiveCount()) {
+			throw new IllegalStateException("JS5 archive " + arg1 + " not advertised (archive count " + archiveCount() + ")");
 		} else if (this.aClass143_Sub1Array2[arg1] == null) {
 			@Pc(45) int local45 = this.aClass4_Sub12_5.method2529();
 			@Pc(50) int local50 = this.aClass4_Sub12_5.method2529();

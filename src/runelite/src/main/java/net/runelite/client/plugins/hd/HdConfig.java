@@ -1,0 +1,130 @@
+package net.runelite.client.plugins.hd;
+
+import com.jagex.game.runetek5.client.render.hd.HdSettings;
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Range;
+
+/** Settings for the opt-in 117 HD renderer port. */
+@ConfigGroup(HdConfig.GROUP)
+public interface HdConfig extends Config
+{
+	String GROUP = "hd";
+
+	@ConfigItem(
+		keyName = "terrainShading",
+		name = "Terrain shading",
+		description = "Shade opaque terrain layers with directional sunlight and ambient light.",
+		position = 0
+	)
+	default boolean terrainShading()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "modelShading",
+		name = "Model shading",
+		description = "Shade textured opaque models with verified 592 materials; unknown models stay native.",
+		position = 1
+	)
+	default boolean modelShading()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "water",
+		name = "Water",
+		description = "Animate water with sky reflections, shoreline foam and depth-based transparency.",
+		position = 2
+	)
+	default boolean water()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "shadows",
+		name = "Shadows",
+		description = "Enable directional shadows. Point lights follow this switch by default.",
+		position = 3
+	)
+	default boolean shadows()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "sunStrength",
+		name = "Sun strength (percent)",
+		description = "Directional light strength from 0 to 200 percent.",
+		position = 4
+	)
+	default int sunStrength()
+	{
+		return 100;
+	}
+
+	@ConfigItem(
+		keyName = "ambientStrength",
+		name = "Ambient strength (percent)",
+		description = "Ambient fill light from 0 to 200 percent.",
+		position = 5
+	)
+	default int ambientStrength()
+	{
+		return 100;
+	}
+
+	@ConfigItem(keyName = "groundTextures", name = "HD ground textures", position = 6,
+		description = "Use the upstream gravel, rock and concrete maps on matching terrain layers.")
+	default boolean groundTextures()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "bloom", name = "Bloom", position = 7,
+		description = "Add a soft glow around bright highlights in the world.")
+	default boolean bloom()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "colorGrading", name = "Color grading", position = 8,
+		description = "Apply gentle contrast and saturation to the world.")
+	default boolean colorGrading()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "fxaa", name = "Anti-aliasing (FXAA)", position = 9,
+		description = "Smooth high-contrast world edges. Works alongside native MSAA.")
+	default boolean fxaa()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "pointLights", name = "Point lights", position = 11,
+		description = "Use nearby scene lights, independently or with shadows.")
+	default HdSettings.PointLights pointLights()
+	{
+		return HdSettings.PointLights.FOLLOW_SHADOWS;
+	}
+
+	@Range(min = 0, max = 200)
+	@ConfigItem(keyName = "pointLightStrength", name = "Point light strength", position = 12,
+		description = "HD local light intensity in percent. Zero disables the HD contribution.")
+	default int pointLightStrength()
+	{
+		return 100;
+	}
+
+	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
+		description = "Adjust bloom resolution and the shadow caster limit.")
+	default HdSettings.Quality quality()
+	{
+		return HdSettings.Quality.BALANCED;
+	}
+}

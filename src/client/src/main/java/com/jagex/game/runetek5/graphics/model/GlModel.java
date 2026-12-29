@@ -20,6 +20,7 @@ import com.jagex.game.runetek5.cache.node.lru.Shadow;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.deob.Class196;
+import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.deob.Class230;
 import com.jagex.game.runetek5.deob.Class50_Sub1;
 import com.jagex.game.runetek5.deob.Class65;
@@ -2035,7 +2036,14 @@ public final class GlModel extends Model {
 						local96 = -1;
 					}
 					this.glToolkit.method1938(local96, this.normalsBuffer != null);
-					this.glToolkit.method1967(local82 * 3, (local89 - local82) * 3, this.aClass230_1.anInterface1_5);
+					// Not part of the original client: let the opt-in 117 HD model pass shade
+					// this batch when it is active and eligible; otherwise keep the stock draw.
+					if (!HdController.drawModel(this.glToolkit, local96, local82 * 3, (local89 - local82) * 3,
+							this.aClass230_1.anInterface1_5, this.normalsBuffer != null,
+							this.aByteArray38 != null, this.colorsBuffer, this.normalsBuffer,
+							this.aClass177_9, this.vertexBuffer)) {
+						this.glToolkit.method1967(local82 * 3, (local89 - local82) * 3, this.aClass230_1.anInterface1_5);
+					}
 				}
 			}
 		}
@@ -2380,6 +2388,10 @@ public final class GlModel extends Model {
 				this.anInterface11_4.method5184(SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, local106, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer);
 			}
 			local1410 = this.anInterface11_4;
+			if (local38 && this.normalsBuffer != null && this.aByteArray38 == null && HdController.isActive()) {
+				HdController.retainPositions(this.glToolkit, local1410, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer,
+						SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, local106);
+			}
 			this.renderState = 0;
 		} else {
 			local1410 = this.glToolkit.method1960(SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer, false, local106);
@@ -3565,6 +3577,32 @@ public final class GlModel extends Model {
 		this.boundsCalculated = false;
 	}
 
+	public void collectHd(com.jagex.game.runetek5.client.render.hd.HdStaticScene scene,
+			int x, int y, int z, boolean visible) {
+		if (renderState != 0 || vertexBuffer == null || aClass230_1 == null || normalsBuffer == null
+				|| colorsBuffer == null || aByteArray38 != null || anIntArray215 == null
+				|| aShortArray107 == null || renderedFaceCount <= 0 || numNormals <= 0) return;
+		if (vertexBuffer.anInterface11_7 == null || aClass230_1.anInterface1_5 == null) {
+			if (visible || !scene.reserveUpload()) return;
+			uploadToGpu();
+		}
+		if (vertexBuffer.anInterface11_7 == null || aClass230_1.anInterface1_5 == null) return;
+		if (!boundsCalculated) method2804();
+		scene.batch(vertexBuffer, colorsBuffer, aClass230_1.anInterface1_5, anIntArray215, aShortArray107,
+				x, y, z, aShort26, lb, aShort28, visible);
+	}
+
+	// A camera rejection does not imply a light-space rejection. Never build
+	// or stream a new mesh here, or use the shared matrix after the call.
+	private void recordOffscreenShadow(JavaMatrix transform) {
+		if (!HdController.isActive() || renderState != 0 || vertexBuffer == null
+				|| vertexBuffer.anInterface11_7 == null || aClass230_1 == null
+				|| aClass230_1.anInterface1_5 == null || normalsBuffer == null || aByteArray38 != null
+				|| anIntArray215 == null || aShortArray107 == null) return;
+		HdController.offscreenModel(glToolkit, vertexBuffer, aClass230_1.anInterface1_5,
+				transform.method5161(), aShort26, lb, aShort28, anIntArray215, aShortArray107);
+	}
+
 	@OriginalMember(owner = "client!ip", name = "a", descriptor = "(Lclient!c;Lclient!mi;I)V")
 	@Override
 	public void render(@OriginalArg(0) Ground arg0, @OriginalArg(1) BoundingBoxPolygon cylinder, @OriginalArg(2) int flags) {
@@ -3591,6 +3629,7 @@ public final class GlModel extends Model {
 			local98 = (float) -this.aShort26 + local73;
 		}
 		if (this.glToolkit.projectedFarClipDistance <= local98 || local91 <= (float) this.glToolkit.zNear) {
+			recordOffscreenShadow(local16);
 			return;
 		}
 		Class145_Sub1.aFloat222 = local13.aFloat202 * local16.aFloat209 + local13.aFloat207 * local16.aFloat205 + local16.aFloat198 * local13.aFloat208 + local13.aFloat209;
@@ -3607,6 +3646,7 @@ public final class GlModel extends Model {
 			local209 = (local182 + (float) this.aShort26) * (float) this.glToolkit.anInt2309;
 		}
 		if (this.glToolkit.aFloat64 <= local198 / local91 || local209 / local91 <= this.glToolkit.aFloat75) {
+			recordOffscreenShadow(local16);
 			return;
 		}
 		CursorTypeList.aFloat163 = local13.aFloat204 * local16.aFloat204 + local13.aFloat200 * local16.aFloat207 + local13.aFloat201 * local16.aFloat203;
@@ -3623,6 +3663,7 @@ public final class GlModel extends Model {
 			local322 = (local307 + (float) this.aShort26) * (float) this.glToolkit.anInt2294;
 		}
 		if (this.glToolkit.aFloat68 <= local334 / local91 || local322 / local91 <= this.glToolkit.aFloat62) {
+			recordOffscreenShadow(local16);
 			return;
 		}
 		if (cylinder != null || this.aClass115Array1 != null) {
@@ -3689,7 +3730,17 @@ public final class GlModel extends Model {
 		}
 		this.glToolkit.method1904();
 		this.glToolkit.method1948(local16);
-		this.method2797();
+		// Not part of the original client: publish the model transform for 117 HD shadow casters.
+		if (HdController.isActive()) {
+			HdController.setModelTransform(local16.method5161(), this.aShort26, this.lb, this.aShort28);
+			try {
+				this.method2797();
+			} finally {
+				HdController.clearModelTransform();
+			}
+		} else {
+			this.method2797();
+		}
 		this.glToolkit.method1916();
 		this.method2801();
 	}

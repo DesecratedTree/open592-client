@@ -40,7 +40,7 @@ import com.jagex.game.runetek5.scene.Class3_Sub3;
 import com.jagex.game.runetek5.toolkit.opengl.effect.Class9;
 import com.jagex.game.runetek5.deob.Class38;
 import com.jagex.game.runetek5.deob.TileMessage;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
+import com.jagex.game.runetek5.client.animation.AnimationSmoothing;
 import com.jagex.game.runetek5.deob.Class4_Sub36;
 import com.jagex.game.runetek5.deob.Huffman;
 import com.jagex.game.runetek5.deob.Class4_Sub17;
@@ -308,7 +308,7 @@ public final class NPCType {
 						local71 |= Class25.aClass4_Sub1_Sub17Array3[local80].method4215(local135);
 						local69 |= local98.lights;
 					}
-					if ((local98.tweened || OutputStream_Sub1.aBoolean244) && local117 != -1 && local98.durations.length > local117) {
+					if (AnimationSmoothing.shouldInterpolate(local98) && local117 != -1 && local98.durations.length > local117) {
 						Class208.anIntArray419[local80] = local98.frames[local112];
 						Class56.anIntArray137[local80] = arg10[local80].anInt5142;
 						@Pc(212) int local212 = local98.durations[local117];
@@ -353,7 +353,7 @@ public final class NPCType {
 					local71 |= local294.method4215(local288);
 					local69 |= arg1.lights;
 				}
-				if ((arg1.tweened || OutputStream_Sub1.aBoolean244) && arg3 != -1 && arg3 < arg1.durations.length) {
+				if (AnimationSmoothing.shouldInterpolate(arg1) && arg3 != -1 && arg3 < arg1.durations.length) {
 					local112 = arg1.durations[arg3];
 					local117 = arg1.frames[arg8];
 					local387 = local112 >>> 16;
@@ -382,7 +382,7 @@ public final class NPCType {
 					local71 |= local304.method4215(local298);
 					local69 |= arg11.lights;
 				}
-				if ((arg11.tweened || OutputStream_Sub1.aBoolean244) && arg9 != -1 && arg9 < arg11.durations.length) {
+				if (AnimationSmoothing.shouldInterpolate(arg11) && arg9 != -1 && arg9 < arg11.durations.length) {
 					local300 = arg11.durations[arg9];
 					local302 = arg11.frames[arg6];
 					local387 = local300 >>> 16;

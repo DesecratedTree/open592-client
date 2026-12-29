@@ -29,14 +29,14 @@ class ClientFeaturePreferencesTest {
 			Tweening.reset();
 			ClientFeatures.loadPreferences();
 			assertTrue(CursorSettings.isEnabled());
-			assertTrue(Tweening.isEnabled());
+			assertFalse(Tweening.isEnabled());
 			assertEquals(CameraZoom.ZOOM_DEFAULT, CameraZoom.getCurrentZoom());
 			assertEquals(FogDistance.FOG_DEFAULT, FogDistance.getCurrentFog());
 
 			CameraZoom.setTarget(CameraZoom.ZOOM_MIN);
 			FogDistance.setTarget(FogDistance.FOG_MAX);
 			CursorSettings.setEnabled(false);
-			Tweening.setEnabled(false);
+			Tweening.setEnabled(true);
 			DebugOverlay.setFpsVisible(true);
 			ClientFeatures.savePreferences();
 
@@ -49,8 +49,8 @@ class ClientFeaturePreferencesTest {
 			assertEquals(CameraZoom.ZOOM_MIN, CameraZoom.getCurrentZoom());
 			assertEquals(FogDistance.FOG_MAX, FogDistance.getCurrentFog());
 			assertFalse(CursorSettings.isEnabled());
-			assertFalse(Tweening.isEnabled());
-			assertFalse(OutputStream_Sub1.aBoolean244);
+			assertTrue(Tweening.isEnabled());
+			assertTrue(OutputStream_Sub1.aBoolean244);
 			assertFalse(DebugOverlay.isFpsVisible());
 		} finally {
 			if (previousHome == null) {

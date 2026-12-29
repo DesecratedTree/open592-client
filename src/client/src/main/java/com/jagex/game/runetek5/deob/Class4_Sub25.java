@@ -24,7 +24,7 @@ import com.jagex.game.runetek5.deob.*;
 import com.jagex.game.runetek5.deob.Class133;
 import com.jagex.game.runetek5.config.objtype.ObjTypeList;
 import com.jagex.game.runetek5.Terrain;
-import com.jagex.game.runetek5.deob.OutputStream_Sub1;
+import com.jagex.game.runetek5.client.animation.AnimationSmoothing;
 import com.jagex.game.runetek5.entity.gameobject.SceneLocEntity;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.deob.Class177;
@@ -84,7 +84,7 @@ public final class Class4_Sub25 extends Country {
 				local85 = local93.method4215(local87) | false;
 				local78 = arg2.lights | false;
 			}
-			if ((arg2.tweened || OutputStream_Sub1.aBoolean244) && arg1 != -1 && arg2.durations.length > arg1) {
+			if (AnimationSmoothing.shouldInterpolate(arg2) && arg1 != -1 && arg2.durations.length > arg1) {
 				local89 = arg2.durations[arg1];
 				local91 = arg2.frames[arg6];
 				@Pc(176) int local176 = local89 >>> 16;

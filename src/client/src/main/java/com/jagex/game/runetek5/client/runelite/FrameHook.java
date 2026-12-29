@@ -20,11 +20,13 @@ public final class FrameHook {
 
 	/** Runs once per frame, on the game thread, before the frame is drawn. */
 	public static void beginFrame() {
+		FrameTiming.onFrame();
 		if (!RuneLiteBootstrap.isRunning()) {
 			return;
 		}
 		ClientThreadBridge.markClientThread();
 		ClientThreadBridge.drain();
+		com.jagex.game.runetek5.client.render.gpu.GpuController.beginFrame();
 		ShellCallbacks.clientMainLoop();
 	}
 }

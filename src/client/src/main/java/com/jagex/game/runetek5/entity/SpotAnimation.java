@@ -35,6 +35,8 @@ import com.jagex.game.runetek5.deob.Class4_Sub1_Sub2;
 import com.jagex.game.runetek5.config.material.texture.operation.TextureOpMandelbrot;
 @OriginalClass("client!dd")
 public final class SpotAnimation extends Class16_Sub1 {
+	public int effectId() { return id; }
+
 
 	@OriginalMember(owner = "client!dd", name = "X", descriptor = "Lclient!ao;")
 	private ParticleSystem aClass3_Sub2_2;

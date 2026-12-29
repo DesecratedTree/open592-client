@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.graphics.shadow;
 import com.jagex.game.runetek5.graphics.texture.OpenGl2DTexture;
+import com.jagex.game.runetek5.client.render.hd.HdController;
+import com.jagex.game.runetek5.client.render.hd.HdShadowTile;
 
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -19,6 +21,7 @@ import com.jagex.game.runetek5.scene.ground.GlGround;
 import com.jagex.game.runetek5.js5.request.local.LocalRequester;
 @OriginalClass("client!kh")
 public final class ShadowTileGL {
+	private HdShadowTile hdCoverage;
 
 	@OriginalMember(owner = "client!kh", name = "i", descriptor = "Z")
 	public boolean needsTextureRegeneration = true;
@@ -130,7 +133,9 @@ public final class ShadowTileGL {
 			}
 			local34 += local24 - 128;
 		}
-		if (this.cachedTexture != null && local20 == this.lastModifiedPixelCount) {
+		// A horizontal move can leave every row count identical.
+		boolean hd = HdController.shadowsActive();
+		if (!hd && this.cachedTexture != null && local20 == this.lastModifiedPixelCount) {
 			this.needsTextureRegeneration = false;
 			return;
 		}
@@ -160,6 +165,12 @@ public final class ShadowTileGL {
 				local34++;
 			}
 			local34 += this.shadowMapper.width - 128;
+		}
+		if (hd) {
+			if (hdCoverage == null) hdCoverage = new HdShadowTile();
+			if (!hdCoverage.changed(local18) && this.cachedTexture != null) return;
+		} else {
+			hdCoverage = null;
 		}
 		if (this.cachedTexture == null) {
 			this.cachedTexture = new OpenGl2DTexture(this.toolkit, 3553, 6406, 128, 128, false, LocalRequester.aByteArray102, 6406, false);

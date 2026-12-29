@@ -295,6 +295,11 @@ tasks.register('runClient', JavaExec) {
     configureClientRun(it, 'Runs the 592 client loader from the isolated client output.')
 }
 
+tasks.register('runMajula', JavaExec) {
+    configureClientRun(it, 'Runs the client against the local revision-592 rs-majula world.')
+    systemProperty 'open592.config', file('config/majula.properties').absolutePath
+}
+
 // Runnable fat client jar (client classes + stub.jar) written to the project
 // root as client-current.jar, mirroring the server's single-artifact build.
 tasks.register('clientJar', Jar) {

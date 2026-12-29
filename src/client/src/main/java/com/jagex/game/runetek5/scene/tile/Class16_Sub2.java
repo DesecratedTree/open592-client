@@ -29,6 +29,8 @@ import com.jagex.game.runetek5.graphics.software.JavaFallbackSurface;
 import com.jagex.game.runetek5.graphics.gl.GlCubeTexture;
 @OriginalClass("client!ii")
 public abstract class Class16_Sub2 extends Class16 {
+	public final int worldY() { return anInt4559; }
+
 
 	@OriginalMember(owner = "client!ii", name = "k", descriptor = "I")
 	public int anInt4551;

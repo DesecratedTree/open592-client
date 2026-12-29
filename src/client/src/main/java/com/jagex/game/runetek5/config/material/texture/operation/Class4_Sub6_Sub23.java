@@ -151,7 +151,7 @@ public final class Class4_Sub6_Sub23 extends TextureOperation {
 		GpuFaceNormal.menuOpenWidth = arg0;
 		GlModel.anInt3361 = arg1;
 		FogDistance.setBaseTileRadius(arg2);
-		FileOnDisk.anInt4431 = FogDistance.scaleDistance(arg2);
+		FileOnDisk.anInt4431 = FogDistance.scaledTileRadius();
 		Static214.aClass164ArrayArrayArray4 = new Class164[4][GpuFaceNormal.menuOpenWidth][GlModel.anInt3361];
 		Class4_Sub6_Sub4.aClass65Array1 = new Class65[4];
 		if (arg3) {

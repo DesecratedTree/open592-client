@@ -84,7 +84,8 @@ public final class FramePacer extends Class36 {
 	 * @param focused a background window is throttled to the tick rate
 	 */
 	public void sleepToDeadline(int tickMs, boolean focused) {
-		int fps = FrameRateLimit.targetFps(FrameRateLimit.getConfiguredFps(), focused, tickMs);
+		int limit = com.jagex.game.runetek5.client.render.gpu.GpuController.fps(FrameRateLimit.getConfiguredFps());
+		int fps = FrameRateLimit.targetFps(limit, focused, tickMs);
 		this.sleeper.sleepToDeadline(fps, this.clock.nanos());
 	}
 
