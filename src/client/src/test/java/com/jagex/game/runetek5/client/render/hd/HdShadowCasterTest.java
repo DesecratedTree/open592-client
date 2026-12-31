@@ -159,6 +159,27 @@ class HdShadowCasterTest {
 		assertEquals(HdShadowStreams.SLOTS, reflections.active.size());
 	}
 
+	@Test void sceneryKeepsMaterialBoundariesAndRejectsStaleCutouts() {
+		HdStaticScene scene = new HdStaticScene();
+		Buffer positions = new Buffer(), colours = new Buffer(), uv = new Buffer();
+		Class177 texture = new Class177(uv, 5126, 2, 0);
+		scene.batch(new Class177(positions, 5126, 3, 0), new Class177(colours, 5121, 4, 0),
+				texture, false, new Buffer(), new int[]{0, 1, 2, 3, 4}, new short[]{-1, 900, 900, 901},
+				128, -32, 256, 60, -100, 0, true);
+		assertEquals(3, scene.objects.size());
+		HdShadowCaster fence = scene.objects.get(1);
+		assertTrue(fence.nativeOnly);
+		assertEquals(6, fence.count);
+		assertEquals(900, fence.material);
+		texture.anInterface11_7 = null;
+		assertTrue(fence.isCurrent());
+		uv.method5184(0, 0, null);
+		assertFalse(fence.isCurrent());
+		assertTrue(scene.objects.get(0).isCurrent());
+		colours.method5184(0, 0, null);
+		assertFalse(scene.objects.get(0).isCurrent());
+	}
+
 	private static final class Buffer implements ArrayBufferGL, ElementsBufferGL {
 		private long revision;
 

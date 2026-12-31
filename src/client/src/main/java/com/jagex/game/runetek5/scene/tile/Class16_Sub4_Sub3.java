@@ -32,6 +32,9 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.js5.request.FileWorker;
 @OriginalClass("client!jp")
 public final class Class16_Sub4_Sub3 extends Class16_Sub4 implements GameObject {
+	public void collectHd(com.jagex.game.runetek5.client.render.hd.HdStaticScene scene, boolean visible) {
+		scene.add(aClass110_4, anInt3646, anInt3648, anInt3647, visible);
+	}
 
 	@OriginalMember(owner = "client!jp", name = "x", descriptor = "Z")
 	private boolean aBoolean338;

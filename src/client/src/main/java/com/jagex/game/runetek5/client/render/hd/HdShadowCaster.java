@@ -26,7 +26,24 @@ final class HdShadowCaster {
 
 	final boolean terrain;
 	boolean offscreen, tileCulled;
-	Class177 colours;
+	Class177 colours, uv;
+	int material = -1;
+	boolean nativeOnly;
+	private long colourRevision, uvRevision;
+
+	void surface(Class177 colour, Class177 coordinates, int id) {
+		material = id;
+		colours = snapshot(colour);
+		colourRevision = colours.anInterface11_7.contentRevision();
+		if (id >= 0 && coordinates != null && coordinates.anInterface11_7 != null) {
+			uv = snapshot(coordinates);
+			uvRevision = uv.anInterface11_7.contentRevision();
+		}
+	}
+
+	private static Class177 snapshot(Class177 layout) {
+		return new Class177(layout.anInterface11_7, layout.aShort68, layout.aByte56, layout.aByte55);
+	}
 	final int radius, minY, maxY;
 
 	final float[] worldMatrix;
@@ -115,6 +132,8 @@ final class HdShadowCaster {
 	}
 
 	boolean isCurrent() {
-		return positionsCurrent() && indices.contentRevision() == indexRevision;
+		return positionsCurrent() && indices.contentRevision() == indexRevision
+				&& (colours == null || colours.anInterface11_7.contentRevision() == colourRevision)
+				&& (uv == null || uv.anInterface11_7.contentRevision() == uvRevision);
 	}
 }

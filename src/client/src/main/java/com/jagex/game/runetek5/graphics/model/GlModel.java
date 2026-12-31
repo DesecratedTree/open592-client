@@ -2393,7 +2393,7 @@ public final class GlModel extends Model {
 			}
 			local1410 = this.anInterface11_4;
 			if (local38 && this.normalsBuffer != null && this.aByteArray38 == null && HdController.isActive()
-					|| (local38 || local16) && HdController.entityReflectionsActive()) {
+					|| (local38 || local16) && HdController.replayActive()) {
 				HdController.retainPositions(this.glToolkit, local1410, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer,
 						SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, local106);
 			}
@@ -3584,8 +3584,8 @@ public final class GlModel extends Model {
 
 	public void collectHd(com.jagex.game.runetek5.client.render.hd.HdStaticScene scene,
 			int x, int y, int z, boolean visible) {
-		if (renderState != 0 || vertexBuffer == null || aClass230_1 == null || normalsBuffer == null
-				|| colorsBuffer == null || aByteArray38 != null || anIntArray215 == null
+		if (renderState != 0 || vertexBuffer == null || aClass230_1 == null
+				|| colorsBuffer == null || anIntArray215 == null
 				|| aShortArray107 == null || renderedFaceCount <= 0 || numNormals <= 0) return;
 		if (vertexBuffer.anInterface11_7 == null || aClass230_1.anInterface1_5 == null) {
 			if (visible || !scene.reserveUpload()) return;
@@ -3593,7 +3593,9 @@ public final class GlModel extends Model {
 		}
 		if (vertexBuffer.anInterface11_7 == null || aClass230_1.anInterface1_5 == null) return;
 		if (!boundsCalculated) method2804();
-		scene.batch(vertexBuffer, colorsBuffer, aClass230_1.anInterface1_5, anIntArray215, aShortArray107,
+		if (colorsBuffer.anInterface11_7 == null) return;
+		scene.batch(vertexBuffer, colorsBuffer, aClass177_9, normalsBuffer != null && aByteArray38 == null,
+				aClass230_1.anInterface1_5, anIntArray215, aShortArray107,
 				x, y, z, aShort26, lb, aShort28, visible);
 	}
 
@@ -4053,7 +4055,7 @@ public final class GlModel extends Model {
 				this.anInterface1_2.method3657(SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer, SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition);
 			}
 			this.aClass230_1.anInterface1_5 = this.anInterface1_2;
-			if (HdController.entityReflectionsActive()) {
+			if (HdController.replayActive()) {
 				HdController.retainEntityIndices(this.glToolkit, this.anInterface1_2,
 						SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer, SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition);
 			}

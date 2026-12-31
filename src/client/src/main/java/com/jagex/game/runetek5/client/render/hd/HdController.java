@@ -154,6 +154,8 @@ public final class HdController {
 		if (active) RENDERER.entityModels(drawing);
 	}
 
+	public static boolean replayActive() { return active && RENDERER.replayActive(); }
+
 	public static boolean entityReflectionsActive() { return active && RENDERER.entityReflectionsActive(); }
 
 	public static void retainEntityIndices(GlToolkit gl, ArrayBufferGL buffer, byte[] bytes, int size) {

@@ -306,7 +306,7 @@ public final class GlGroundLayer extends Country {
 	public void initColours(@OriginalArg(1) int arg0) {
 		if (anInt1647 >= 0 && aClass19_Sub2_11.materialProvider != null) {
 			MaterialType m = aClass19_Sub2_11.materialProvider.getMetrics(anInt1647);
-			if (m != null && (m.aByte89 == 4 || m.aByte89 == 8 || m.aByte89 == 9)) {
+			if (m != null && (m.aByte89 == 2 || m.aByte89 == 4 || m.aByte89 == 8 || m.aByte89 == 9)) {
 				hdWaterLevels = new HdWaterLevels(tileTriangleMasks.length);
 			}
 		}

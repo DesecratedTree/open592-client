@@ -6,6 +6,10 @@ uniform float shadowExtentX;
 uniform float shadowExtentY;
 uniform float shadowDepthRange;
 varying float vShadowDepth;
+uniform int surfaceMode;
+uniform sampler2D surfaceTexture;
+varying vec2 surfaceUV;
+varying float opacity;
 
 vec3 packDepth24(float depth) {
 	float scaled = clamp(depth, 0.0, 0.9999999) * 255.0;
@@ -16,5 +20,8 @@ vec3 packDepth24(float depth) {
 }
 
 void main() {
+	float alpha = surfaceMode == 0 ? 1.0 : opacity;
+	if (surfaceMode == 2) alpha *= texture2D(surfaceTexture, surfaceUV).a;
+	if (alpha < 0.5) discard;
 	gl_FragColor = vec4(packDepth24(vShadowDepth), 1.0);
 }

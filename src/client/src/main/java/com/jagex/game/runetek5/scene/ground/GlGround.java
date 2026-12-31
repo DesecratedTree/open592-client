@@ -83,6 +83,8 @@ public final class GlGround extends Class65 {
 	@OriginalMember(owner = "client!oq", name = "W", descriptor = "Lclient!pc;")
 	private Class177 layerTable;
 
+	public Class177 hdMirrorColours() { return layerTable; }
+
 	@OriginalMember(owner = "client!oq", name = "X", descriptor = "Lclient!pc;")
 	public Class177 aClass177_14;
 

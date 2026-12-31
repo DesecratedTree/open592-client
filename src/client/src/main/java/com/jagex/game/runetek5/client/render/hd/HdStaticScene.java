@@ -10,13 +10,41 @@ import java.util.List;
 
 /** Frame-local static objects, selected independently of the camera frustum. */
 public final class HdStaticScene {
-	static final int RADIUS = 20;
+	static final int RADIUS = 32;
+	final HdMirrorGround[] ground = {new HdMirrorGround(), new HdMirrorGround(), new HdMirrorGround(), new HdMirrorGround()};
+	boolean reflectScene;
+	private Runnable deferredMirror;
+
+	/** Avoid scanning the full draw area in dry scenes. A newly visible pool still gets this frame's scene. */
+	void select(boolean shadows, boolean water, boolean wasReflecting, Runnable collectTiles) {
+		reflectScene = water && wasReflecting;
+		if (shadows || reflectScene) collectTiles.run();
+		deferredMirror = water && !reflectScene ? collectTiles : null;
+	}
+
+	void prepareMirror() {
+		if (deferredMirror == null) return;
+		Runnable collectTiles = deferredMirror;
+		deferredMirror = null;
+		// The shadow queue already owns its casters. Preserve the frame's remaining upload allowance.
+		objects.clear();
+		links = 0;
+		reflectScene = true;
+		collectTiles.run();
+	}
 	final List<HdShadowCaster> objects = new ArrayList<>();
 	private int uploads;
 	int links;
 
+	void release() {
+		clear();
+		for (int p = 0; p < ground.length; p++) ground[p] = new HdMirrorGround();
+	}
+
 	void clear() {
+		deferredMirror = null;
 		objects.clear();
+		for (HdMirrorGround plane : ground) plane.begin();
 		uploads = links = 0;
 	}
 
@@ -30,6 +58,12 @@ public final class HdStaticScene {
 			int first, int limit, int minX, int maxX, int minZ, int maxZ) {
 		int left = Math.max(minX, x - RADIUS), bottom = Math.max(minZ, z - RADIUS);
 		int right = Math.min(maxX, x + RADIUS + 1), top = Math.min(maxZ, z + RADIUS + 1);
+		if (reflectScene) {
+			left = minX;
+			right = maxX;
+			bottom = minZ;
+			top = maxZ;
+		}
 		for (int p = first; p < limit; p++) {
 			Class164[][] tiles = planes[p];
 			for (int i = left; i < right; i++) {
@@ -38,6 +72,13 @@ public final class HdStaticScene {
 					if (tile == null || masks != null && p >= roofPlane && masks[p][i][j] == hidden) continue;
 					for (Class164 t = tile; t != null; t = t.aClass164_1) {
 						if (t != tile) links++;
+						// Bridges shift scene slots down while retaining their original ground plane.
+						int plane = t.aByte53 & 255;
+						if (reflectScene && plane < ground.length) ground[plane].add(i, j);
+						decoration(t.aClass16_Sub2_2, tile.aBoolean464);
+						decoration(t.aClass16_Sub2_3, tile.aBoolean464);
+						if (t.aClass16_Sub4_2 instanceof Class16_Sub4_Sub3)
+							((Class16_Sub4_Sub3) t.aClass16_Sub4_2).collectHd(this, tile.aBoolean464);
 						wall(t.aClass16_Sub5_2, tile.aBoolean464);
 						wall(t.aClass16_Sub5_3, tile.aBoolean464);
 						for (Class7 node = t.aClass7_3; node != null; node = node.aClass7_1) {
@@ -63,6 +104,10 @@ public final class HdStaticScene {
 		return false;
 	}
 
+	private void decoration(Class16_Sub2 decoration, boolean visible) {
+		if (decoration instanceof Class16_Sub2_Sub1) ((Class16_Sub2_Sub1) decoration).collectHd(this, visible);
+	}
+
 	private void wall(Class16_Sub5 wall, boolean visible) {
 		if (wall instanceof Class16_Sub5_Sub2) ((Class16_Sub5_Sub2) wall).collectHd(this, visible);
 	}
@@ -71,7 +116,8 @@ public final class HdStaticScene {
 		if (model instanceof GlModel) ((GlModel) model).collectHd(this, x, y, z, visible);
 	}
 
-	public void batch(Class177 vertices, Class177 colours, ArrayBufferGL indices, int[] ranges, short[] materials,
+	public void batch(Class177 vertices, Class177 colours, Class177 uv, boolean opaqueNormals,
+			ArrayBufferGL indices, int[] ranges, short[] materials,
 			int x, int y, int z, int radius, int minY, int maxY, boolean visible) {
 		float[] transform = null;
 		HdShadowCaster last = null;
@@ -79,17 +125,18 @@ public final class HdStaticScene {
 			int start = ranges[i - 1], end = ranges[i];
 			if (start < 0 || end <= start || end > materials.length) continue;
 			int material = materials[start] & 65535;
-			if (material != 65535 && !HdMaterialMap.isShadeableModel(material, true, false)) continue;
+			if (material == 65535) material = -1;
 			if (transform == null) {
 				transform = HdShadowMap.identity();
 				transform[12] = x;
 				transform[13] = y;
 				transform[14] = z;
 			}
-			if (last != null && last.append(vertices, indices, start * 3, (end - start) * 3, transform)) continue;
+			if (last != null && last.material == material && last.append(vertices, indices, start * 3, (end - start) * 3, transform)) continue;
 			last = new HdShadowCaster(vertices, indices, start * 3, (end - start) * 3, transform, radius, minY, maxY);
 			last.tileCulled = !visible;
-			last.colours = colours;
+			last.nativeOnly = !opaqueNormals || material >= 0 && !HdMaterialMap.isShadeableModel(material, true);
+			last.surface(colours, uv, material);
 			objects.add(last);
 		}
 	}

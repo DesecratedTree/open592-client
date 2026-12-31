@@ -28,6 +28,9 @@ import com.jagex.game.runetek5.buffer.Packet;
 import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub31;
 @OriginalClass("client!bh")
 public final class Class16_Sub2_Sub1 extends Class16_Sub2 implements GameObject {
+	public void collectHd(com.jagex.game.runetek5.client.render.hd.HdStaticScene scene, boolean visible) {
+		scene.add(aClass110_2, anInt4566 + anInt4550, anInt4559, anInt4552 + anInt4551, visible);
+	}
 
 	@OriginalMember(owner = "client!bh", name = "O", descriptor = "B")
 	private final byte aByte6;

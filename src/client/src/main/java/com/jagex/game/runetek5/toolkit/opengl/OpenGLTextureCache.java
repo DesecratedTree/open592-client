@@ -34,6 +34,11 @@ import com.jagex.game.runetek5.config.identitykit.IdkType;
 @OriginalClass("client!ee")
 public final class OpenGLTextureCache {
 
+	/** Secondary scene passes must not create textures or change the toolkit's active binding. */
+	public OpenGl2DTexture residentTexture(int material) {
+		return (OpenGl2DTexture) aClass68_7.method1787((long) material);
+	}
+
 	@OriginalMember(owner = "client!ee", name = "f", descriptor = "Lclient!fa;")
 	private final LRUCache aClass68_7 = new LRUCache(256);
 

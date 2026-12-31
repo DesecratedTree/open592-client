@@ -6,8 +6,12 @@ uniform float shadowExtentX;
 uniform float shadowExtentY;
 uniform float shadowDepthRange;
 varying float vShadowDepth;
+varying vec2 surfaceUV;
+varying float opacity;
 
 void main() {
+	surfaceUV = gl_MultiTexCoord0.xy;
+	opacity = gl_Color.a;
 	vec3 world = (gl_ModelViewMatrix * gl_Vertex).xyz;
 	vec3 rel = world - shadowCentre;
 	float u = dot(rel, shadowRight) / shadowExtentX * 0.5 + 0.5;

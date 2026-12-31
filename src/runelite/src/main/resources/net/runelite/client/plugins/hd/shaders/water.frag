@@ -114,8 +114,9 @@ void main() {
 	vec3 sky = mix(gl_Fog.color.rgb, vec3(0.29, 0.53, 0.79), clamp(-ray.y, 0.0, 1.0));
 	if (hasSky != 0) sky = textureCube(skyCube, ray).rgb;
 	bool resolved = waterRect.z > 0.0 && flatTint.r == 0.0;
-	if (resolved) {
-		// Keep the sky and screen-space result on other pools and slopes.
+	if (waterRect.z > 0.0) {
+		// Use screen-space hits only behind gaps in the planar view.
+		if (resolved) sky = reflectScene(sky, gl_NormalMatrix * ray);
 		vec2 separation = abs(vec2(waterPosition.y) - mirrorHeight);
 		if (min(separation.x, separation.y) < 1.0) {
 			vec2 uv = (gl_FragCoord.xy - waterViewport.xy) / waterViewport.zw;
@@ -129,7 +130,6 @@ void main() {
 				sky = sky * (1.0 - mirrored.a * 0.72) + mirrored.rgb * 0.72;
 			}
 		}
-		sky = reflectScene(sky, gl_NormalMatrix * ray);
 	}
 	float glint = pow(max(dot(ray, -sunDir), 0.0), 96.0);
 	bool flatSurface = flatTint.r > 0.0;

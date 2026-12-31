@@ -30,6 +30,7 @@ final class HdShadowPass {
 	private static final int PACK_ALIGNMENT = 0x0D05;
 
 	private final HdProgram program;
+	private final HdSilhouette silhouette;
 
 	private final int framebuffer;
 
@@ -40,6 +41,7 @@ final class HdShadowPass {
 	private HdShadowPass(HdProgram program, int framebuffer, int texture, int depthBuffer) {
 		this.depthBuffer = depthBuffer;
 		this.program = program;
+		silhouette = new HdSilhouette(program);
 		this.framebuffer = framebuffer;
 		this.texture = texture;
 	}
@@ -131,6 +133,7 @@ final class HdShadowPass {
 			beginShadowTarget();
 			this.program.bind();
 			this.program.setShadowPass(view);
+			silhouette.begin();
 			for (int index = 0; index < casters.size(); index++) {
 				HdShadowCaster caster = casters.get(index);
 				if (!caster.isCurrent()) {
@@ -138,7 +141,9 @@ final class HdShadowPass {
 				}
 				GL11.glMatrixMode(GL11.GL_MODELVIEW);
 				OpenGL.glLoadMatrixf(caster.worldMatrix, 0);
-				gl.method1934(null, null, null, caster.vertices);
+				if (caster.colours != null) GL11.glDisable(GL11.GL_CULL_FACE);
+				else GL11.glEnable(GL11.GL_CULL_FACE);
+				silhouette.bind(gl, caster);
 				gl.method1967(caster.index, caster.count, caster.indices);
 				rendered++;
 			}
@@ -175,6 +180,7 @@ final class HdShadowPass {
 			beginShadowTarget();
 			this.program.bind();
 			this.program.setShadowPass(view);
+			silhouette.begin();
 			GL11.glMatrixMode(GL11.GL_MODELVIEW);
 			GL11.glLoadIdentity();
 			GL11.glBegin(GL11.GL_QUADS);

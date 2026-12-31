@@ -1,6 +1,9 @@
 package com.jagex.game.runetek5.client.render.hd;
 
+import com.jagex.game.runetek5.deob.Class65;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
+import com.jagex.game.runetek5.scene.ground.GlGround;
+import com.jagex.game.runetek5.scene.tile.Class16_Sub1_Sub6;
 import java.io.IOException;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -11,10 +14,11 @@ import org.lwjgl.opengl.GL30;
 final class HdWaterMirror {
 	static final int SIZE = 384;
 	private final HdProgram program;
+	private final HdSilhouette silhouette;
 	private final int origin;
 	private int fbo, depth, texture, plane;
 	boolean ready;
-	int draws, hiddenDraws, animated, entities, culled, secondPasses;
+	int terrainTriangles, draws, hiddenDraws, animated, entities, culled, secondPasses;
 	private int first, second;
 	private final float[] projection = new float[16], view = new float[16];
 	private final float[] identity = HdShadowMap.identity();
@@ -23,7 +27,8 @@ final class HdWaterMirror {
 	HdWaterMirror() throws IOException, HdProgram.HdShaderException {
 		program = HdProgram.compile(HdShaderSource.load(HdShaderSource.MIRROR_VERTEX),
 				HdShaderSource.load(HdShaderSource.MIRROR_FRAGMENT));
-		origin = program.uniform("originAndPlane");
+		silhouette = new HdSilhouette(program);
+	origin = program.uniform("originAndPlane");
 	}
 
 	private void allocate() {
@@ -46,6 +51,7 @@ final class HdWaterMirror {
 	}
 
 	void render(HdWaterLevels levels, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation) {
+		scene.prepareMirror();
 		GL11.glGetFloatv(GL11.GL_PROJECTION_MATRIX, projection);
 		GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, view);
 		renderLevel(levels.first, gl, scene, animation);
@@ -56,6 +62,13 @@ final class HdWaterMirror {
 		if (height == HdWaterLevels.NONE || ready && (first == height || second != HdWaterLevels.NONE)) return;
 		frustum.set(projection, view, height);
 		render(height, () -> {
+			place(0, 0, 0);
+			Class65[] planes = Class16_Sub1_Sub6.aClass65Array4;
+			for (int p = 0; planes != null && p < planes.length && p < scene.ground.length; p++) {
+				if (planes[p] instanceof GlGround) {
+					terrainTriangles += scene.ground[p].draw(gl, (GlGround) planes[p]);
+				}
+			}
 			for (HdShadowCaster object : scene.objects) {
 				if (object.colours.anInterface11_7 == null || !object.isCurrent() || clipped(object)) continue;
 				float[] m = object.worldMatrix;
@@ -81,7 +94,7 @@ final class HdWaterMirror {
 	}
 
 	private void draw(GlToolkit gl, HdShadowCaster object) {
-		gl.method1934(object.colours, null, null, object.vertices);
+		silhouette.bind(gl, object);
 		gl.method1967(object.index, object.count, object.indices);
 		draws++;
 	}
@@ -120,6 +133,7 @@ final class HdWaterMirror {
 			GL11.glClearDepth(1);
 			GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
 			program.bind();
+			silhouette.begin();
 			program.setModelTransform(identity);
 			plane = height;
 			geometry.run();
