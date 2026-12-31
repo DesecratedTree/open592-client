@@ -16,6 +16,12 @@ For rs-majula, check `server.host` and `server.port` in [config/majula.propertie
 gradle runMajula
 ```
 
+## Ambient occlusion
+
+Open **117 HD → Ambient occlusion** and try **50** for contact shading around walls, steps, and scenery. Set it to **0** (the default) to turn it off. Rendering quality controls the number of depth samples. Performance uses 6, Balanced uses 10, and High uses 16.
+
+The effect runs before overlays and only uses geometry visible on screen. It skips frames with unsupported depth buffers or when the combined post-processing targets would exceed 64 MiB.
+
 ## Build and test
 
 ```sh

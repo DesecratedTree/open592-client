@@ -457,6 +457,11 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 	@OriginalMember(owner = "client!fd", name = "bf", descriptor = "[F")
 	private final float[] projectionMatrix;
 
+	/** Preserve the world projection for depth reconstruction even after a switch to 2D. */
+	public void copySceneProjection(float[] destination) {
+		System.arraycopy(projectionMatrix, 0, destination, 0, 16);
+	}
+
 	@OriginalMember(owner = "client!fd", name = "Qe", descriptor = "F")
 	private float aFloat57;
 

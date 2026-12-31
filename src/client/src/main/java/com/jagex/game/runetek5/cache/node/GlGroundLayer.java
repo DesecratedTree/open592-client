@@ -65,6 +65,8 @@ public final class GlGroundLayer extends Country {
 	@OriginalMember(owner = "client!dw", name = "A", descriptor = "[I")
 	private final int[] tileTriangleMasks;
 
+	public int hdTriangleMask(int tile) { return tileTriangleMasks[tile]; }
+
 	@OriginalMember(owner = "client!dw", name = "I", descriptor = "Lclient!eo;")
 	private final Class64_Sub1 aClass64_Sub1_1;
 

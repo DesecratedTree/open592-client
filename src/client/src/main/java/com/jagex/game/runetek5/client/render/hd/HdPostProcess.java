@@ -14,7 +14,9 @@ final class HdPostProcess {
 	private static final long MAX_BYTES = 64L * 1024 * 1024;
 	private final HdProgram program;
 	private final int scene, halo, stage, step, bloom, grade, fxaa;
-	private final int colorMode, intensity;
+	private final int colorMode, intensity, depthSampler, aoParams, aoPairs;
+	final float[] projection = new float[16];
+	private int occlusionFrames;
 	private final int maxSize;
 	private final int[] viewport = new int[4];
 	private Target world, ping, pong;
@@ -25,6 +27,9 @@ final class HdPostProcess {
 		maxSize = GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
 		program = HdProgram.compile(HdShaderSource.load(HdShaderSource.POST_VERTEX),
 				HdShaderSource.load(HdShaderSource.POST_FRAGMENT));
+		depthSampler = program.uniform("worldDepth");
+		aoParams = program.uniform("aoParams");
+		aoPairs = program.uniform("aoPairs");
 		scene = program.uniform("scene");
 		halo = program.uniform("halo");
 		stage = program.uniform("stage");
@@ -40,6 +45,11 @@ final class HdPostProcess {
 		long pixels = (long) width * height;
 		if (divisor > 0) pixels += 2L * reduced(width, divisor) * reduced(height, divisor);
 		return pixels * 4;
+	}
+
+	static boolean fitsDepth(int width, int height, int divisor) {
+		return fits(width, height, divisor, Integer.MAX_VALUE)
+				&& bytes(width, height, divisor) + 4L * width * height <= MAX_BYTES;
 	}
 
 	private static int reduced(int size, int divisor) {
@@ -64,6 +74,12 @@ final class HdPostProcess {
 		if (draw != 0 && GL30.glCheckFramebufferStatus(GL30.GL_DRAW_FRAMEBUFFER) != GL30.GL_FRAMEBUFFER_COMPLETE) {
 			return;
 		}
+		int depthFormat = 0;
+		if (options.isEnabled() && options.ambientOcclusion > 0 && HdAmbientOcclusion.perspective(projection)
+				&& fitsDepth(width, height, divisor)) {
+			depthFormat = HdAmbientOcclusion.depthFormat(GL11.glGetInteger(GL11.GL_DEPTH_BITS),
+					GL11.glGetInteger(GL11.GL_STENCIL_BITS));
+		}
 		int read = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
 		int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
 		int unit = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
@@ -83,11 +99,20 @@ final class HdPostProcess {
 			GL11.glColorMask(true, true, true, true);
 			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, draw);
 			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, world.fbo);
-			// Equal-size nearest blit resolves native MSAA without touching the depth buffer.
+			boolean ao = world.depth.prepare(width, height, depthFormat);
+			int mask = GL11.GL_COLOR_BUFFER_BIT | (ao ? GL11.GL_DEPTH_BUFFER_BIT : 0);
 			GL30.glBlitFramebuffer(left, bottom, left + width, bottom + height,
-					0, 0, width, height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+					0, 0, width, height, mask, GL11.GL_NEAREST);
 			program.bind();
 			program.uniform1i(scene, 0);
+			program.uniform1i(depthSampler, 2);
+			program.uniform1i(aoPairs, ao ? HdAmbientOcclusion.pairs(options.quality) : 0);
+			if (ao) {
+				world.depth.bind();
+				float focal = Math.abs(projection[5]) * viewport[3] * 0.5f;
+				program.uniform4f(aoParams, projection[10], projection[14], focal, options.ambientOcclusion * 0.01f);
+				occlusionFrames++;
+			}
 			program.uniform1i(halo, 1);
 			program.uniform1i(bloom, options.bloom ? 1 : 0);
 			program.uniform1i(grade, options.colorGrading ? 1 : 0);
@@ -147,8 +172,8 @@ final class HdPostProcess {
 	}
 
 	String summary() {
-		return "postFrames=" + frames + " targetsCreated=" + allocations + " targetBytes=" +
-				(world == null ? 0 : world.w * world.h * 4 + (ping == null ? 0 : ping.w * ping.h * 8));
+		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " targetsCreated=" + allocations + " targetBytes=" +
+				(world == null ? 0 : world.w * world.h * 4 + world.depth.bytes(world.w, world.h) + (ping == null ? 0 : ping.w * ping.h * 8));
 	}
 
 	private void releaseBlur() {
@@ -170,6 +195,7 @@ final class HdPostProcess {
 
 	private static final class Target {
 		final int w, h, texture, fbo;
+		final HdAmbientOcclusion depth = new HdAmbientOcclusion();
 
 		Target(int w, int h) {
 			this.w = w;
@@ -198,6 +224,7 @@ final class HdPostProcess {
 
 		void destroy() {
 			GL30.glDeleteFramebuffers(fbo);
+			depth.destroy();
 			GL11.glDeleteTextures(texture);
 		}
 	}

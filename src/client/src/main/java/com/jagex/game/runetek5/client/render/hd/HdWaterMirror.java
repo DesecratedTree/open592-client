@@ -15,6 +15,7 @@ final class HdWaterMirror {
 	static final int SIZE = 384;
 	private final HdProgram program;
 	private final HdSilhouette silhouette;
+	private final HdMirrorLighting lighting;
 	private final int origin;
 	private int fbo, depth, texture, plane;
 	boolean ready;
@@ -28,7 +29,8 @@ final class HdWaterMirror {
 		program = HdProgram.compile(HdShaderSource.load(HdShaderSource.MIRROR_VERTEX),
 				HdShaderSource.load(HdShaderSource.MIRROR_FRAGMENT));
 		silhouette = new HdSilhouette(program);
-	origin = program.uniform("originAndPlane");
+		lighting = new HdMirrorLighting(program);
+		origin = program.uniform("originAndPlane");
 	}
 
 	private void allocate() {
@@ -50,39 +52,58 @@ final class HdWaterMirror {
 				&& (levels.first != first || levels.second != HdWaterLevels.NONE);
 	}
 
-	void render(HdWaterLevels levels, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation) {
+	void render(HdWaterLevels levels, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation,
+			HdRenderer renderer, HdSettings settings, HdEnvironment environment, HdGroundTextures pack) {
 		scene.prepareMirror();
 		GL11.glGetFloatv(GL11.GL_PROJECTION_MATRIX, projection);
 		GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, view);
-		renderLevel(levels.first, gl, scene, animation);
-		renderLevel(levels.second, gl, scene, animation);
+		renderLevel(levels.first, gl, scene, animation, renderer, settings, environment, pack);
+		renderLevel(levels.second, gl, scene, animation, renderer, settings, environment, pack);
 	}
 
-	private void renderLevel(int height, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation) {
+	private void renderLevel(int height, GlToolkit gl, HdStaticScene scene, HdAnimatedReflections animation,
+			HdRenderer renderer, HdSettings settings, HdEnvironment environment, HdGroundTextures pack) {
 		if (height == HdWaterLevels.NONE || ready && (first == height || second != HdWaterLevels.NONE)) return;
 		frustum.set(projection, view, height);
 		render(height, () -> {
-			place(0, 0, 0);
+			renderer.prepareMirrorLighting(lighting);
 			Class65[] planes = Class16_Sub1_Sub6.aClass65Array4;
-			for (int p = 0; planes != null && p < planes.length && p < scene.ground.length; p++) {
-				if (planes[p] instanceof GlGround) {
-					terrainTriangles += scene.ground[p].draw(gl, (GlGround) planes[p]);
-				}
-			}
-			for (HdShadowCaster object : scene.objects) {
-				if (object.colours.anInterface11_7 == null || !object.isCurrent() || clipped(object)) continue;
-				float[] m = object.worldMatrix;
-				place(m[12], m[13], m[14]);
-				draw(gl, object);
-				if (object.tileCulled) hiddenDraws++;
-			}
-			place(0, 0, 0);
-			for (HdAnimatedReflections.Pose pose : animation.active) {
-				if (!pose.current() || clipped(pose.mesh)) continue;
-				transform(pose.mesh.worldMatrix);
-				draw(gl, pose.mesh);
-				animated++;
-				if (pose.entity) entities++;
+			int start = 0;
+			for (int p = 0; p < scene.ground.length; p++) {
+				int end = start;
+				while (end < scene.objects.size() && scene.objects.get(end).plane == p) end++;
+				final int planeIndex = p, from = start, to = end;
+				start = end;
+				boolean actors = p == environment.getPlane() && !animation.active.isEmpty();
+				if (from == to && scene.ground[p].size() == 0 && !actors) continue;
+				renderer.drawMirrorLayer(program, p, () -> {
+					transform(identity);
+					place(0, 0, 0);
+					if (planes != null && planeIndex < planes.length && planes[planeIndex] instanceof GlGround) {
+						GlGround ground = (GlGround) planes[planeIndex];
+						program.setSceneLighting(settings, environment, gl, ground.aClass177_16 == null);
+						terrainTriangles += scene.ground[planeIndex].draw(gl, ground, lighting, pack);
+					}
+					lighting.models();
+					program.setSceneLighting(settings, environment, gl, false);
+					for (int i = from; i < to; i++) {
+						HdShadowCaster object = scene.objects.get(i);
+						if (!object.isCurrent() || clipped(object)) continue;
+						float[] m = object.worldMatrix;
+						place(m[12], m[13], m[14]);
+						draw(gl, object);
+						if (object.tileCulled) hiddenDraws++;
+					}
+					if (!actors) return;
+					place(0, 0, 0);
+					for (HdAnimatedReflections.Pose pose : animation.active) {
+						if (!pose.current() || clipped(pose.mesh)) continue;
+						transform(pose.mesh.worldMatrix);
+						draw(gl, pose.mesh);
+						animated++;
+						if (pose.entity) entities++;
+					}
+				});
 			}
 		});
 	}
@@ -134,6 +155,7 @@ final class HdWaterMirror {
 			GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
 			program.bind();
 			silhouette.begin();
+			lighting.reset();
 			program.setModelTransform(identity);
 			plane = height;
 			geometry.run();

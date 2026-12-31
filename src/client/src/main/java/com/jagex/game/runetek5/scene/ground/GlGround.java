@@ -105,6 +105,8 @@ public final class GlGround extends Class65 {
 
 	@OriginalMember(owner = "client!oq", name = "ib", descriptor = "[Lclient!dw;")
 	private GlGroundLayer[] layers;
+
+	public GlGroundLayer[] hdMirrorLayers() { return layers; }
 	private GpuTerrain gpuTerrain;
 	private HdGroundRoles hdRoles;
 	// Source plane survives bridge linking and changes to the player's plane.

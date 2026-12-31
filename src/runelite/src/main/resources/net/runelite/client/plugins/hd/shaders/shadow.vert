@@ -6,11 +6,12 @@ uniform float shadowExtentX;
 uniform float shadowExtentY;
 uniform float shadowDepthRange;
 varying float vShadowDepth;
+uniform vec2 surfaceScroll;
 varying vec2 surfaceUV;
 varying float opacity;
 
 void main() {
-	surfaceUV = gl_MultiTexCoord0.xy;
+	surfaceUV = gl_MultiTexCoord0.xy + surfaceScroll;
 	opacity = gl_Color.a;
 	vec3 world = (gl_ModelViewMatrix * gl_Vertex).xyz;
 	vec3 rel = world - shadowCentre;

@@ -33,7 +33,7 @@ public final class HdStaticScene {
 		collectTiles.run();
 	}
 	final List<HdShadowCaster> objects = new ArrayList<>();
-	private int uploads;
+	private int uploads, scenePlane;
 	int links;
 
 	void release() {
@@ -65,6 +65,7 @@ public final class HdStaticScene {
 			top = maxZ;
 		}
 		for (int p = first; p < limit; p++) {
+			scenePlane = p;
 			Class164[][] tiles = planes[p];
 			for (int i = left; i < right; i++) {
 				for (int j = bottom; j < top; j++) {
@@ -134,6 +135,7 @@ public final class HdStaticScene {
 			}
 			if (last != null && last.material == material && last.append(vertices, indices, start * 3, (end - start) * 3, transform)) continue;
 			last = new HdShadowCaster(vertices, indices, start * 3, (end - start) * 3, transform, radius, minY, maxY);
+			last.plane = scenePlane;
 			last.tileCulled = !visible;
 			last.nativeOnly = !opaqueNormals || material >= 0 && !HdMaterialMap.isShadeableModel(material, true);
 			last.surface(colours, uv, material);

@@ -8,6 +8,47 @@ uniform int grade;
 uniform int fxaa;
 varying vec2 uv;
 
+uniform sampler2D worldDepth;
+uniform vec4 aoParams; // projection Z coefficients, focal length in pixels, strength
+uniform int aoPairs;
+
+float eyeDepth(float z) {
+	return aoParams.y / (2.0 * z - 1.0 + aoParams.x);
+}
+
+// Opposing horizon angles cancel on a tilted plane. Only a concave
+// neighbourhood darkens the receiver. Ignore distant foreground silhouettes.
+float horizon(vec2 at, float centre, float span) {
+	if (any(lessThan(at, vec2(0.0))) || any(greaterThanEqual(at, vec2(1.0)))) return 0.0;
+	float z = texture2D(worldDepth, at).r;
+	if (z >= 1.0) return 0.0;
+	float dz = centre - eyeDepth(z);
+	return dz * inversesqrt(span * span + dz * dz) * (1.0 - smoothstep(32.0, 96.0, abs(dz)));
+}
+
+float occlusion() {
+	float z = texture2D(worldDepth, uv).r;
+	if (z >= 1.0) return 1.0;
+	float centre = eyeDepth(z);
+	float pixels = aoParams.z / centre;
+	float radius = min(24.0, 56.0 * pixels);
+	if (radius < 1.0) return 1.0;
+	float sum = 0.0;
+	vec2 axis = vec2(1.0, 0.0);
+	for (int i = 0; i < 8; i++) {
+		if (i >= aoPairs) break;
+		float t = (float(i) + 0.5) / float(aoPairs);
+		vec2 tap = floor(axis * max(1.0, radius * t * t) + 0.5);
+		vec2 offset = tap * stepUV;
+		float span = max(0.01, length(tap) / pixels);
+		float bend = horizon(uv + offset, centre, span) + horizon(uv - offset, centre, span);
+		sum += max(0.0, bend - 0.08);
+		axis = mat2(0.362375, 0.932032, -0.932032, 0.362375) * axis;
+	}
+	float amount = min(0.6, sum / float(aoPairs));
+	return 1.0 - aoParams.w * smoothstep(1.0, 4.0, radius) * amount;
+}
+
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
@@ -75,6 +116,7 @@ void main() {
 	vec4 raw = texture2D(scene, uv);
 	vec3 c = raw.rgb;
 	if (fxaa != 0) c = smoothEdge(c);
+	if (aoPairs > 0) c *= occlusion();
 	if (bloom != 0) c += texture2D(halo, uv).rgb * 0.25 * (1.0 - c);
 	if (grade != 0) {
 		c = mix(vec3(luma(c)), c, 1.09);

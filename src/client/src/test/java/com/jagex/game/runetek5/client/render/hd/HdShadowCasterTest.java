@@ -73,7 +73,10 @@ class HdShadowCasterTest {
 				list.add(new HdShadowCaster(layout, buffer, 0, 3, matrix));
 			}
 			list.add(ground);
-			assertEquals(599, HdShadowCaster.limit(list, 3, 1000, 0));
+			HdShadowSelection selection = new HdShadowSelection();
+			selection.select(list, null, 3, 1000, 0);
+			assertEquals(1, selection.staleTerrain);
+			assertEquals(599, selection.dropped);
 			assertEquals(3, list.size());
 			assertSame(ground, list.get(0));
 			assertEquals(1000f, list.get(1).worldMatrix[12]);
@@ -178,6 +181,50 @@ class HdShadowCasterTest {
 		assertTrue(scene.objects.get(0).isCurrent());
 		colours.method5184(0, 0, null);
 		assertFalse(scene.objects.get(0).isCurrent());
+	}
+
+	@Test
+	void selectionMatchesStableSortAcrossBudgetsAndDenseTies() {
+		HdShadowSelection selection = new HdShadowSelection();
+		java.util.Random random = new java.util.Random(592);
+		Buffer buffer = new Buffer();
+		Class177 layout = new Class177(buffer, 5126, 3, 0);
+		for (int size : new int[] {17, 1400, 47, 800}) {
+			java.util.List<HdShadowCaster> scene = new java.util.ArrayList<>();
+			for (int i = 0; i < size; i++) {
+				float[] m = HdShadowMap.identity();
+				int range = i % 2 == 0 ? 1 : 100;
+				m[12] = random.nextBoolean() ? range : -range;
+				m[13] = random.nextInt(9) - 4;
+				m[14] = random.nextBoolean() ? range : -range;
+				scene.add(new HdShadowCaster(layout, buffer, 0, 3, i < 2 ? null : m));
+			}
+			java.util.List<HdShadowCaster> sorted = new java.util.ArrayList<>(scene);
+			sorted.sort((a, b) -> {
+				int cmp = Float.compare(a.distanceSquared(0, 0), b.distanceSquared(0, 0));
+				for (int axis = 12; axis <= 14 && cmp == 0; axis++)
+					cmp = Float.compare(a.worldMatrix[axis], b.worldMatrix[axis]);
+				return cmp;
+			});
+			for (int budget : new int[] {0, 1, 13, 640, size, size + 1}) {
+				java.util.List<HdShadowCaster> actual = new java.util.ArrayList<>(scene);
+				selection.select(actual, null, budget, 0, 0);
+				int kept = Math.min(budget, size);
+				assertEquals(size - kept, selection.dropped);
+				assertEquals(kept, actual.size());
+				assertEquals(new java.util.HashSet<>(sorted.subList(0, kept)), new java.util.HashSet<>(actual));
+				if (budget >= size) assertEquals(scene, actual);
+			}
+		}
+	}
+
+	@Test
+	void textureScrollMatchesNativeSizesAndWraps() {
+		assertEquals(0.5f, HdSilhouette.phase(1600, true));
+		assertEquals(0f, HdSilhouette.phase(3200, true));
+		assertEquals(0.5f, HdSilhouette.phase(3200, false));
+		assertEquals(0f, HdSilhouette.phase(6400, false));
+		assertEquals(-0.25f, HdSilhouette.phase(-1600, false));
 	}
 
 	private static final class Buffer implements ArrayBufferGL, ElementsBufferGL {

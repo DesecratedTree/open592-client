@@ -2,7 +2,6 @@ package com.jagex.game.runetek5.client.render.hd;
 
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.deob.Class177;
-import java.util.List;
 
 /**
  * Retained reference to one shaded batch for the next frame's shadow pass.
@@ -28,6 +27,7 @@ final class HdShadowCaster {
 	boolean offscreen, tileCulled;
 	Class177 colours, uv;
 	int material = -1;
+	int plane;
 	boolean nativeOnly;
 	private long colourRevision, uvRevision;
 
@@ -101,30 +101,11 @@ final class HdShadowCaster {
 		return true;
 	}
 
-	private float distanceSquared(float x, float z) {
+	float distanceSquared(float x, float z) {
 		if (terrain) return -1; // A single terrain layer spans the entire scene.
 		float dx = worldMatrix[12] - x;
 		float dz = worldMatrix[14] - z;
 		return dx * dx + dz * dz;
-	}
-
-	// Resolve equal distances spatially so rotating the camera cannot
-	// reorder neighbouring objects at the budget boundary.
-	private static int compare(HdShadowCaster a, HdShadowCaster b, float x, float z) {
-		int order = Float.compare(a.distanceSquared(x, z), b.distanceSquared(x, z));
-		for (int i = 12; order == 0 && i <= 14; i++) {
-			order = Float.compare(a.worldMatrix[i], b.worldMatrix[i]);
-		}
-		return order;
-	}
-
-	static int limit(List<HdShadowCaster> casters, int budget, float x, float z) {
-		casters.removeIf(caster -> !caster.isCurrent());
-		int excess = casters.size() - budget;
-		if (excess <= 0) return 0;
-		casters.sort((a, b) -> compare(a, b, x, z));
-		casters.subList(budget, casters.size()).clear();
-		return excess;
 	}
 
 	boolean positionsCurrent() {

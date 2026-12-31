@@ -121,8 +121,16 @@ public interface HdConfig extends Config
 		return 100;
 	}
 
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "ambientOcclusion", name = "Ambient occlusion", position = 13,
+		description = "Darken creases and contact points in the world. Try 50 for subtle shading. Zero disables it.")
+	default int ambientOcclusion()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
-		description = "Adjust bloom resolution and the shadow caster limit.")
+		description = "Adjust bloom resolution, ambient occlusion samples and the shadow caster limit.")
 	default HdSettings.Quality quality()
 	{
 		return HdSettings.Quality.BALANCED;

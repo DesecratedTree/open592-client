@@ -64,6 +64,7 @@ final class HdRenderer {
 	private HdProgram waterProgram;
 
 	private HdShadowPass shadowPass;
+	private final HdShadowSelection selection = new HdShadowSelection();
 
 	private HdShadowMap.ShadowView shadowView;
 
@@ -326,6 +327,7 @@ final class HdRenderer {
 		inScene = false;
 		if (post == null || !activePlan.postProcessing()) return;
 		try {
+			if (activeSettings.ambientOcclusion > 0) toolkit.copySceneProjection(post.projection);
 			post.render(x, y, width, height, activeSettings);
 		} catch (RuntimeException | LinkageError error) {
 			releasePost();
@@ -466,6 +468,23 @@ final class HdRenderer {
 		return activePlan.isLights() && !underwaterPass ? sceneLights.forPlane(plane) : HdPointLights.NONE;
 	}
 
+	void drawMirrorLayer(HdProgram program, int plane, Runnable geometry) {
+		if (activePlan.isLights()) {
+			sceneLights.forPlane(plane);
+			HdLightGrid grid = sceneLights.grid(plane);
+			if (grid != null && grid.populated > 0) {
+				drawLitLayer(program, plane, geometry);
+				return;
+			}
+		}
+		geometry.run();
+	}
+
+	void prepareMirrorLighting(HdMirrorLighting lighting) {
+		boolean shadows = activePlan.isShadows() && shadowReady && shadowPass != null && shadowView != null;
+		lighting.begin(shadows ? shadowView : null, shadows ? shadowPass.getTexture() : 0);
+	}
+
 	private void drawLitLayer(HdProgram program, int plane, Runnable geometry) {
 		HdLightGrid grid = sceneLights.grid(plane);
 		if (grid == null || underwaterPass || !activePlan.isLights() || capabilities.getMajorVersion() < 3) {
@@ -550,23 +569,15 @@ final class HdRenderer {
 					activeEnvironment.getRegionX(), activeEnvironment.getRegionY());
 			// Cull against this frame's actual light box before spending its draw budget.
 			int submitted = activeCasters.size();
-			activeCasters.removeIf(caster -> caster.outside(shadowView));
-			int recorded = activeCasters.size();
-			outsideShadow += submitted - recorded;
-			for (HdShadowCaster caster : activeCasters) {
-				if (!caster.isCurrent()) {
-					if (caster.terrain) staleTerrain++;
-					if (!caster.positionsCurrent()) stalePositions++;
-				}
-			}
-			int budget = activeSettings.quality.casterBudget;
-			if (recorded > budget) {
-				PlayerEntity player = SceneEntities.localPlayer();
-				// Match PlayerEntity's model translation, including asymmetric rebases.
-				float x = player == null ? shadowView.getCentreX() : player.anInt6893;
-				float z = player == null ? shadowView.getCentreZ() : player.anInt6892;
-				shadowBudgetDrops += HdShadowCaster.limit(activeCasters, budget, x, z);
-			}
+			PlayerEntity player = SceneEntities.localPlayer();
+			float x = player == null || GameState.current() != 30 ? shadowView.getCentreX() : player.anInt6893;
+			float z = player == null || GameState.current() != 30 ? shadowView.getCentreZ() : player.anInt6892;
+			selection.select(activeCasters, shadowView, activeSettings.quality.casterBudget, x, z);
+			int recorded = submitted - selection.outside;
+			outsideShadow += selection.outside;
+			staleTerrain += selection.staleTerrain;
+			stalePositions += selection.stalePositions;
+			shadowBudgetDrops += selection.dropped;
 			this.shadowCastersLast = this.shadowPass.render(this.activeCasters, this.shadowView, gl);
 			for (HdShadowCaster caster : activeCasters) {
 				if (caster.offscreen && caster.isCurrent()) offscreenDraws++;
@@ -689,7 +700,8 @@ final class HdRenderer {
 								&& (snapshot.mirror == null || snapshot.mirror.needs(layer.hdWaterLevels))) {
 							try {
 								if (snapshot.mirror == null) snapshot.mirror = new HdWaterMirror();
-								snapshot.mirror.render(layer.hdWaterLevels, gl, staticScene, animation);
+								snapshot.mirror.render(layer.hdWaterLevels, gl, staticScene, animation,
+										this, activeSettings, activeEnvironment, ground);
 							} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
 								mirrorFailed = true;
 								System.err.println("[117hd] planar reflections unavailable: " + error);

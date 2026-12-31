@@ -124,6 +124,8 @@ final class HdGroundTextures {
 		GL13.glActiveTexture(GL13.GL_TEXTURE0);
 	}
 
+	int colourTexture(Material material) { return textures[material.ordinal() * 2]; }
+
 	void bind(Material m) {
 		previousColour = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 		GL13.glActiveTexture(GL13.GL_TEXTURE1);

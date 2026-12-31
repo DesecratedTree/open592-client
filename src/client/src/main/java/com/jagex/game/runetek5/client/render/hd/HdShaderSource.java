@@ -57,7 +57,7 @@ public final class HdShaderSource {
 				source = source.replace("#include \"point_light.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/point_light.glsl"));
 			}
-			if (TERRAIN_FRAGMENT.equals(resource) || MODEL_FRAGMENT.equals(resource)) {
+			if (source.contains("#include \"shadow_filter.glsl\"")) {
 				String filter = load("net/runelite/client/plugins/hd/shaders/shadow_filter.glsl");
 				return source.replace("#include \"shadow_filter.glsl\"",
 						"#define SHADOW_SIZE " + HdShadowMap.SIZE + ".0\n" + filter);
