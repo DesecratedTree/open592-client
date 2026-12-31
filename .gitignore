@@ -12,3 +12,5 @@ launcher/src-tauri/gen/
 gradlew
 gradlew.bat
 /launcher
+/tools/verify
+*.md
