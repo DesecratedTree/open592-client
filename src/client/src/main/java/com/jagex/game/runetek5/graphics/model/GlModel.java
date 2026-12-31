@@ -2025,6 +2025,10 @@ public final class GlModel extends Model {
 				this.method2808((this.renderState & 0x10) != 0);
 			}
 			if (this.aClass230_1.anInterface1_5 != null) {
+				if (HdController.entityReflectionsActive()) {
+					HdController.recordEntityReflection(this.glToolkit, this.vertexBuffer, this.colorsBuffer,
+							this.aClass230_1.anInterface1_5, this.renderedFaceCount * 3);
+				}
 				this.glToolkit.method1906(this.normalsBuffer != null);
 				this.glToolkit.method1934(this.colorsBuffer, this.normalsBuffer, this.aClass177_9, this.vertexBuffer);
 				@Pc(73) int local73 = this.anIntArray215.length - 1;
@@ -2388,7 +2392,8 @@ public final class GlModel extends Model {
 				this.anInterface11_4.method5184(SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, local106, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer);
 			}
 			local1410 = this.anInterface11_4;
-			if (local38 && this.normalsBuffer != null && this.aByteArray38 == null && HdController.isActive()) {
+			if (local38 && this.normalsBuffer != null && this.aByteArray38 == null && HdController.isActive()
+					|| (local38 || local16) && HdController.entityReflectionsActive()) {
 				HdController.retainPositions(this.glToolkit, local1410, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer,
 						SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, local106);
 			}
@@ -4048,6 +4053,10 @@ public final class GlModel extends Model {
 				this.anInterface1_2.method3657(SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer, SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition);
 			}
 			this.aClass230_1.anInterface1_5 = this.anInterface1_2;
+			if (HdController.entityReflectionsActive()) {
+				HdController.retainEntityIndices(this.glToolkit, this.anInterface1_2,
+						SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer, SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition);
+			}
 		} else {
 			this.aClass230_1.anInterface1_5 = this.glToolkit.method1955(SpriteDrawQueue.aClass4_Sub12_Sub2_3.currentPosition, false, SpriteDrawQueue.aClass4_Sub12_Sub2_3.buffer);
 		}

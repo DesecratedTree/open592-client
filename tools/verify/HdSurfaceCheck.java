@@ -410,7 +410,7 @@ final class HdSurfaceCheck {
 				}
 				if (m == HdGroundTextures.Material.GRAVEL) save("grass-gravel", edge);
 				// Turn off the highlight alone, leaving the replacement and normal intact.
-				GL20.glUniform3f(terrain.uniform("materialParams"), m.gain, 0, m.gloss);
+				terrain.uniform3f(terrain.uniform("materialParams"), m.gain, 0, m.gloss);
 				quad(1, 1, false);
 				int[] matte = pixels();
 				int highlights = 0;
@@ -457,8 +457,8 @@ final class HdSurfaceCheck {
 	private static int[] worldPatch(HdProgram terrain, HdGroundTextures choices, int base, int player, int plane) {
 		HdEnvironment env = HdEnvironment.select(base, base, player, false, 1, null);
 		choices.bindChoices(env, plane);
-		GL20.glUniform2f(terrain.uniform("sceneBase"), base, base);
-		GL20.glUniform1f(terrain.uniform("terrainUvScale"), 192);
+		terrain.uniform2f(terrain.uniform("sceneBase"), base, base);
+		terrain.uniform1f(terrain.uniform("terrainUvScale"), 192);
 		int origin = (3216 - base) * 128;
 		GL11.glPushMatrix();
 		GL11.glTranslatef(-origin, 0, -origin);
@@ -484,8 +484,8 @@ final class HdSurfaceCheck {
 		ByteBuffer white = ByteBuffer.allocateDirect(4);
 		white.putInt(0, -1);
 		GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, 1, 1, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, white);
-		GL20.glUniform3f(terrain.uniform("ambientColor"), 1, 1, 1);
-		GL20.glUniform3f(terrain.uniform("sunColor"), 0, 0, 0);
+		terrain.uniform3f(terrain.uniform("ambientColor"), 1, 1, 1);
+		terrain.uniform3f(terrain.uniform("sunColor"), 0, 0, 0);
 		for (int mode = 0; mode < 3; mode++) {
 			for (int first = 0; first < 3; first++) {
 				for (int step = 1; step <= 2; step++) {

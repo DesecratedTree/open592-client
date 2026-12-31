@@ -87,13 +87,13 @@ final class HdPostProcess {
 			GL30.glBlitFramebuffer(left, bottom, left + width, bottom + height,
 					0, 0, width, height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
 			program.bind();
-			GL20.glUniform1i(scene, 0);
-			GL20.glUniform1i(halo, 1);
-			GL20.glUniform1i(bloom, options.bloom ? 1 : 0);
-			GL20.glUniform1i(grade, options.colorGrading ? 1 : 0);
-			GL20.glUniform1i(fxaa, options.fxaa ? 1 : 0);
-			GL20.glUniform1i(colorMode, mode);
-			GL20.glUniform1f(intensity, GpuController.intensity());
+			program.uniform1i(scene, 0);
+			program.uniform1i(halo, 1);
+			program.uniform1i(bloom, options.bloom ? 1 : 0);
+			program.uniform1i(grade, options.colorGrading ? 1 : 0);
+			program.uniform1i(fxaa, options.fxaa ? 1 : 0);
+			program.uniform1i(colorMode, mode);
+			program.uniform1f(intensity, GpuController.intensity());
 			if (options.bloom) {
 				GL11.glViewport(0, 0, ping.w, ping.h);
 				pass(world, ping.fbo, 1, 1f / ping.w, 1f / ping.h);
@@ -118,8 +118,8 @@ final class HdPostProcess {
 	private void pass(Target source, int target, int mode, float dx, float dy) {
 		GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, target);
 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, source.texture);
-		GL20.glUniform1i(stage, mode);
-		GL20.glUniform2f(step, dx, dy);
+		program.uniform1i(stage, mode);
+		program.uniform2f(step, dx, dy);
 		GL11.glBegin(GL11.GL_TRIANGLES);
 		GL11.glVertex2f(-1, -1);
 		GL11.glVertex2f(3, -1);

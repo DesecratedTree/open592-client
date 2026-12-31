@@ -109,6 +109,7 @@ final class HdRenderer {
 	private int shadowStale, shadowBudgetDrops, shadowMerged;
 	private int staleTerrain, stalePositions, solidCasters;
 	private boolean inScene;
+	private boolean entityModels;
 	private HdShadowStreams streams = new HdShadowStreams();
 	private HdShadowStreams spareStreams = new HdShadowStreams();
 	private final HdAnimatedReflections animation = new HdAnimatedReflections();
@@ -123,6 +124,7 @@ final class HdRenderer {
 
 	void apply(Toolkit candidate, HdSettings requested) {
 		inScene = false;
+		entityModels = false;
 		if (requested == null) {
 			requested = HdSettings.DISABLED;
 		}
@@ -341,6 +343,10 @@ final class HdRenderer {
 		return activePlan.isShadows();
 	}
 
+	boolean terrainBatchingActive() {
+		return activePlan.isTerrain() || activePlan.isWater();
+	}
+
 	String status() {
 		return this.status;
 	}
@@ -352,6 +358,7 @@ final class HdRenderer {
 			+ " underwaterTransitions=" + underwaterTransitions
 			+ " mirrorCulled=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.culled)
 			+ " animatedMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.animated)
+			+ " entityMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.entities)
 			+ " secondMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.secondPasses)
 			+ " mirrorDraws=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.draws)
 			+ " hiddenMirrors=" + (waterScene == null || waterScene.mirror == null ? 0 : waterScene.mirror.hiddenDraws)
@@ -373,9 +380,14 @@ final class HdRenderer {
 			+ " staleTerrain=" + staleTerrain + " stalePositions=" + stalePositions + " solids=" + solidCasters
 			+ " offscreenDraws=" + offscreenDraws + " streamed=" + streamedCasters
 			+ " outsideShadow=" + outsideShadow
+			+ " uniformWrites=" + (writes(terrainProgram) + writes(modelProgram) + writes(waterProgram))
+			+ " uniformReuses=" + (reuses(terrainProgram) + reuses(modelProgram) + reuses(waterProgram))
 			+ (ground == null ? "" : " groundDraws=" + ground.draws())
 			+ (post == null ? "" : " " + post.summary());
 	}
+
+	private static long writes(HdProgram program) { return program == null ? 0 : program.uniformWrites(); }
+	private static long reuses(HdProgram program) { return program == null ? 0 : program.uniformReuses(); }
 
 	String shadowSummary() {
 		return this.shadowView == null ? "off" : this.shadowView.describe()
@@ -384,7 +396,7 @@ final class HdRenderer {
 	}
 
 	void setModelTransform(float[] matrix, int radius, int minY, int maxY) {
-		if (this.activePlan.isModels() && matrix != null && matrix.length >= 16) {
+		if ((this.activePlan.isModels() || entityReflectionsActive()) && matrix != null && matrix.length >= 16) {
 			cachedModelLights = null;
 			modelRadius = radius;
 			modelMinY = minY;
@@ -402,9 +414,28 @@ final class HdRenderer {
 
 	void retainPositions(GlToolkit gl, ElementsBufferGL buffer, byte[] bytes, int size, int stride) {
 		if (inScene && gl == toolkit && !gl.aBoolean192 && modelTransform != null
-				&& !underwaterPass && (activePlan.isShadows() || activePlan.isWater()) && activePlan.isModels()) {
-			streams.capture(gl, buffer, bytes, size, stride);
+				&& !underwaterPass && (entityReflectionsActive()
+				|| (activePlan.isShadows() || activePlan.isWater()) && activePlan.isModels())) {
+			streams.capture(gl, buffer, bytes, size, stride, entityReflectionsActive());
 		}
+	}
+
+	void entityModels(boolean drawing) { entityModels = drawing; }
+
+	boolean entityReflectionsActive() {
+		// Terrain is submitted before actors. No visible planar water means no additional copies.
+		return entityModels && inScene && !underwaterPass && activePlan.isWater()
+				&& waterScene != null && waterScene.mirror != null && waterScene.mirror.ready;
+	}
+
+	void retainEntityIndices(GlToolkit gl, ArrayBufferGL buffer, byte[] bytes, int size) {
+		if (entityReflectionsActive() && gl == toolkit && modelTransform != null)
+			streams.captureIndices(gl, buffer, bytes, size);
+	}
+
+	void recordEntityReflection(GlToolkit gl, Class177 vertices, Class177 colours, ArrayBufferGL indices, int count) {
+		if (entityReflectionsActive() && gl == toolkit && modelTransform != null && !gl.aBoolean192)
+			animation.addEntity(streams, vertices, colours, indices, count, modelTransform, modelRadius, modelMinY, modelMaxY);
 	}
 
 	private HdPointLights readPointLights(GlToolkit gl) {
@@ -642,7 +673,6 @@ final class HdRenderer {
 					if (waterScene.capture(sceneX, sceneY, sceneWidth, sceneHeight)) {
 						snapshot = waterScene;
 						if (!mirrorFailed && layer.hdWaterLevels != null && layer.hdWaterLevels.first != HdWaterLevels.NONE
-								&& (!staticScene.objects.isEmpty() || !animation.active.isEmpty())
 								&& (snapshot.mirror == null || snapshot.mirror.needs(layer.hdWaterLevels))) {
 							try {
 								if (snapshot.mirror == null) snapshot.mirror = new HdWaterMirror();
@@ -698,7 +728,7 @@ final class HdRenderer {
 				&& layer.hdOrder >= 0 && layer.hdRoleMask != 0;
 		int previousProgram = GL11.glGetInteger(CURRENT_PROGRAM);
 		int previousActiveTexture = GL11.glGetInteger(ACTIVE_TEXTURE);
-		int previousClientActiveTexture = GL11.glGetInteger(GL13.GL_CLIENT_ACTIVE_TEXTURE);
+		int previousClientActiveTexture = roleData ? GL11.glGetInteger(GL13.GL_CLIENT_ACTIVE_TEXTURE) : GL13.GL_TEXTURE0;
 		boolean roleArrayTouched = false;
 		int previousUnit2Binding = 0;
 		boolean previousUnit2Enabled = false;
@@ -804,7 +834,7 @@ final class HdRenderer {
 		}
 		boolean shaded = HdMaterialMap.isShadeableModel(materialId, hasNormals, faceAlpha);
 		boolean solid = HdMaterialMap.castsUntextured(materialId, hasNormals, faceAlpha);
-		if (activePlan.isWater() && (shaded || solid)) {
+		if (!entityModels && activePlan.isWater() && (shaded || solid)) {
 			animation.add(streams, vertices, colors, buffer, index, count, modelTransform,
 					modelRadius, modelMinY, modelMaxY);
 		}

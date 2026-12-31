@@ -25,6 +25,7 @@ final class HdProgram {
 	private static final int INFO_LOG_LENGTH = 35716;
 
 	private final long handle;
+	private final HdUniformCache uniforms = new HdUniformCache();
 
 	private final int terrainTextureLocation;
 	private final int groundNormals, materialParams, nativeVariation, sceneBase, pathOverlay;
@@ -206,23 +207,46 @@ final class HdProgram {
 		return OpenGL.glGetUniformLocationARB(handle, name);
 	}
 
+	void uniform1i(int location, int x) {
+		if (uniforms.integer(location, x)) OpenGL.glUniform1iARB(location, x);
+	}
+
+	void uniform1f(int location, float x) {
+		if (uniforms.floats(location, 1, x, 0, 0, 0)) OpenGL.glUniform1fARB(location, x);
+	}
+
+	void uniform2f(int location, float x, float y) {
+		if (uniforms.floats(location, 2, x, y, 0, 0)) OpenGL.glUniform2fARB(location, x, y);
+	}
+
+	void uniform3f(int location, float x, float y, float z) {
+		if (uniforms.floats(location, 3, x, y, z, 0)) OpenGL.glUniform3fARB(location, x, y, z);
+	}
+
+	void uniform4f(int location, float x, float y, float z, float w) {
+		if (uniforms.floats(location, 4, x, y, z, w)) OpenGL.glUniform4fARB(location, x, y, z, w);
+	}
+
+	long uniformWrites() { return uniforms.submitted; }
+	long uniformReuses() { return uniforms.skipped; }
+
 	void bind() {
 		OpenGL.glUseProgramObjectARB(this.handle);
 		if (this.terrainTextureLocation >= 0) {
-			OpenGL.glUniform1iARB(this.terrainTextureLocation, 0);
+			uniform1i(this.terrainTextureLocation, 0);
 		}
 		if (this.shadowMapLocation >= 0) {
-			OpenGL.glUniform1iARB(this.shadowMapLocation, 2);
+			uniform1i(this.shadowMapLocation, 2);
 		}
 	}
 
 	void mirrorPlanes(float first, float second) {
-		OpenGL.glUniform2fARB(mirrorHeight, first, second);
+		uniform2f(mirrorHeight, first, second);
 	}
 
 	void waterBounds(int x, int y, int width, int height, int[] viewport) {
-		OpenGL.glUniform4fARB(waterRect, x, y, width, height);
-		OpenGL.glUniform4fARB(waterViewport, viewport[0], viewport[1], viewport[2], viewport[3]);
+		uniform4f(waterRect, x, y, width, height);
+		uniform4f(waterViewport, viewport[0], viewport[1], viewport[2], viewport[3]);
 	}
 
 	void setWater(long millis, boolean hasSky, boolean flat, int material) {
@@ -230,16 +254,16 @@ final class HdProgram {
 		// Use the measured native tile averages, without its repeating pattern.
 		int rgb = HdWater.flatTint(material);
 		float scale = flat ? 1f / 255f : 0f;
-		OpenGL.glUniform3fARB(flatTint, (rgb >> 16) * scale, (rgb >> 8 & 255) * scale, (rgb & 255) * scale);
-		OpenGL.glUniform4fARB(this.phaseLocation, HdWater.phase(millis, 28), HdWater.phase(millis, 24),
+		uniform3f(flatTint, (rgb >> 16) * scale, (rgb >> 8 & 255) * scale, (rgb & 255) * scale);
+		uniform4f(this.phaseLocation, HdWater.phase(millis, 28), HdWater.phase(millis, 24),
 				HdWater.phase(millis, 21), HdWater.phase(millis, 50));
-		OpenGL.glUniform1iARB(mirrorColour, 3);
+		uniform1i(mirrorColour, 3);
 		mirrorPlanes(-1000000f, -1000000f);
-		OpenGL.glUniform1iARB(sceneColour, 0);
-		OpenGL.glUniform1iARB(sceneDepth, 2);
-		OpenGL.glUniform4fARB(waterRect, 0, 0, 0, 0);
-		OpenGL.glUniform1iARB(this.skyLocation, 1);
-		OpenGL.glUniform1iARB(this.hasSkyLocation, hasSky ? 1 : 0);
+		uniform1i(sceneColour, 0);
+		uniform1i(sceneDepth, 2);
+		uniform4f(waterRect, 0, 0, 0, 0);
+		uniform1i(this.skyLocation, 1);
+		uniform1i(this.hasSkyLocation, hasSky ? 1 : 0);
 	}
 
 	void setTerrainMaterial(float normalStrength, float texelSize, boolean hasNormals) {
@@ -265,34 +289,34 @@ final class HdProgram {
 	void setTerrainMaterial(float normalStrength, float texelSize, boolean hasNormals,
 			HdGroundTextures.Material material, int variants, boolean path, boolean dirt, float uvScale,
 			int layerOrder, boolean roleData) {
-		OpenGL.glUniform1iARB(groundNormals, 1);
+		uniform1i(groundNormals, 1);
 		if (terrainUvScale >= 0) {
-			OpenGL.glUniform1fARB(terrainUvScale, HdTerrainMaterial.uvScale(uvScale));
+			uniform1f(terrainUvScale, HdTerrainMaterial.uvScale(uvScale));
 		}
 		if (terrainLayerOrder >= 0) {
-			OpenGL.glUniform1iARB(terrainLayerOrder, layerOrder);
+			uniform1i(terrainLayerOrder, layerOrder);
 		}
 		if (terrainRoleData >= 0) {
-			OpenGL.glUniform1iARB(terrainRoleData, roleData ? 1 : 0);
+			uniform1i(terrainRoleData, roleData ? 1 : 0);
 		}
 		// Both upstream dirt variants share the same gloss and reflectance.
 		if (material != null) {
-			OpenGL.glUniform3fARB(materialParams, material.gain, material.strength, material.gloss);
+			uniform3f(materialParams, material.gain, material.strength, material.gloss);
 		} else if (dirt) {
-			OpenGL.glUniform3fARB(materialParams, 0, 0.13F, 18);
+			uniform3f(materialParams, 0, 0.13F, 18);
 		} else {
-			OpenGL.glUniform3fARB(materialParams, 0, 0, 1);
+			uniform3f(materialParams, 0, 0, 1);
 		}
 		if (nativeVariation >= 0) {
-			OpenGL.glUniform1fARB(nativeVariation, variants);
-			OpenGL.glUniform1iARB(pathOverlay, path ? 1 : 0);
+			uniform1f(nativeVariation, variants);
+			uniform1i(pathOverlay, path ? 1 : 0);
 		}
-		OpenGL.glUniform1iARB(this.hasGroundNormalsLocation, hasNormals ? 1 : 0);
+		uniform1i(this.hasGroundNormalsLocation, hasNormals ? 1 : 0);
 		if (this.normalStrengthLocation >= 0) {
-			OpenGL.glUniform1fARB(this.normalStrengthLocation, normalStrength);
+			uniform1f(this.normalStrengthLocation, normalStrength);
 		}
 		if (this.texelSizeLocation >= 0) {
-			OpenGL.glUniform1fARB(this.texelSizeLocation, texelSize);
+			uniform1f(this.texelSizeLocation, texelSize);
 		}
 	}
 
@@ -313,32 +337,32 @@ final class HdProgram {
 
 	private void setLighting(HdSettings settings, HdEnvironment environment, float direct, float fill, float sign) {
 		HdEnvironment env = environment == null ? HdEnvironment.DEFAULT : environment;
-		if (sceneBase >= 0) OpenGL.glUniform2fARB(sceneBase, env.getRegionX(), env.getRegionY());
+		if (sceneBase >= 0) uniform2f(sceneBase, env.getRegionX(), env.getRegionY());
 		float sun = settings.getSunStrength() / 100.0F * direct * env.getEffectiveSunScale();
 		float ambient = settings.getAmbientStrength() / 100.0F * fill * env.getEffectiveAmbientScale();
 		if (this.modelSunLocation >= 0) {
-			OpenGL.glUniform3fARB(this.modelSunLocation, sign * env.getSunX(), sign * env.getSunY(), sign * env.getSunZ());
+			uniform3f(this.modelSunLocation, sign * env.getSunX(), sign * env.getSunY(), sign * env.getSunZ());
 		}
 		if (this.sunDirectionLocation >= 0) {
-			OpenGL.glUniform3fARB(this.sunDirectionLocation, env.getSunX(), env.getSunY(), env.getSunZ());
+			uniform3f(this.sunDirectionLocation, env.getSunX(), env.getSunY(), env.getSunZ());
 		}
 		if (this.sunColourLocation >= 0) {
-			OpenGL.glUniform3fARB(this.sunColourLocation, sun * env.getSunTintR(),
+			uniform3f(this.sunColourLocation, sun * env.getSunTintR(),
 				sun * env.getSunTintG(), sun * env.getSunTintB());
 		}
 		if (this.ambientColourLocation >= 0) {
-			OpenGL.glUniform3fARB(this.ambientColourLocation, ambient * env.getAmbientTintR(),
+			uniform3f(this.ambientColourLocation, ambient * env.getAmbientTintR(),
 				ambient * env.getAmbientTintG(), ambient * env.getAmbientTintB());
 		}
 	}
 
 	void setLightGrid(int x, int z, float gain) {
-		if (gridAtlas >= 0) OpenGL.glUniform1iARB(gridAtlas, 4);
-		if (gridOrigin >= 0) OpenGL.glUniform3fARB(gridOrigin, x, z, gain);
+		if (gridAtlas >= 0) uniform1i(gridAtlas, 4);
+		if (gridOrigin >= 0) uniform3f(gridOrigin, x, z, gain);
 	}
 
 	void setNativeLightPass(boolean enabled) {
-		if (nativeLightPass >= 0) OpenGL.glUniform1iARB(nativeLightPass, enabled ? 1 : 0);
+		if (nativeLightPass >= 0) uniform1i(nativeLightPass, enabled ? 1 : 0);
 	}
 
 	void setPointLights(HdPointLights lights) {
@@ -353,19 +377,19 @@ final class HdProgram {
 		float gain = strength * 0.01F;
 		int count = lights == null ? 0 : lights.getCount();
 		if (this.lightCountLocation >= 0) {
-			OpenGL.glUniform1iARB(this.lightCountLocation, count);
+			uniform1i(this.lightCountLocation, count);
 		}
 		// All three fragment programs gate each slot by hdLightCount.
 		for (int index = 0; index < count; index++) {
 			if (this.lightPositionLocation[index] >= 0) {
-				OpenGL.glUniform4fARB(this.lightPositionLocation[index],
+				uniform4f(this.lightPositionLocation[index],
 					lights.getX(index),
 					lights.getY(index),
 					lights.getZ(index),
 					lights.getRadius(index));
 			}
 			if (this.lightColourLocation[index] >= 0) {
-				OpenGL.glUniform3fARB(this.lightColourLocation[index],
+				uniform3f(this.lightColourLocation[index],
 					lights.getColourR(index) * gain,
 					lights.getColourG(index) * gain,
 					lights.getColourB(index) * gain);
@@ -376,64 +400,64 @@ final class HdProgram {
 	/** Sets the shadow sampling uniforms for a terrain or model draw. */
 	void setShadow(HdShadowMap.ShadowView view) {
 		if (this.shadowEnabledLocation >= 0) {
-			OpenGL.glUniform1iARB(this.shadowEnabledLocation, view == null ? 0 : 1);
+			uniform1i(this.shadowEnabledLocation, view == null ? 0 : 1);
 		}
 		if (view == null) {
 			return;
 		}
 		if (this.shadowRightLocation >= 0) {
-			OpenGL.glUniform3fARB(this.shadowRightLocation, view.getRightX(), view.getRightY(),
+			uniform3f(this.shadowRightLocation, view.getRightX(), view.getRightY(),
 					view.getRightZ());
 		}
 		if (this.shadowUpLocation >= 0) {
-			OpenGL.glUniform3fARB(this.shadowUpLocation, view.getUpX(), view.getUpY(), view.getUpZ());
+			uniform3f(this.shadowUpLocation, view.getUpX(), view.getUpY(), view.getUpZ());
 		}
 		if (this.shadowCentreLocation >= 0) {
-			OpenGL.glUniform3fARB(this.shadowCentreLocation, view.getCentreX(), view.getCentreY(),
+			uniform3f(this.shadowCentreLocation, view.getCentreX(), view.getCentreY(),
 					view.getCentreZ());
 		}
 		if (this.shadowExtentXLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowExtentXLocation, view.getExtentX());
+			uniform1f(this.shadowExtentXLocation, view.getExtentX());
 		}
 		if (this.shadowExtentYLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowExtentYLocation, view.getExtentY());
+			uniform1f(this.shadowExtentYLocation, view.getExtentY());
 		}
 		if (this.shadowDepthRangeLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowDepthRangeLocation, view.getDepthRange());
+			uniform1f(this.shadowDepthRangeLocation, view.getDepthRange());
 		}
 		if (this.shadowDepthBiasLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowDepthBiasLocation, HdShadowMap.DEPTH_BIAS);
+			uniform1f(this.shadowDepthBiasLocation, HdShadowMap.DEPTH_BIAS);
 		}
 		if (this.shadowStrengthLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowStrengthLocation, HdShadowMap.STRENGTH);
+			uniform1f(this.shadowStrengthLocation, HdShadowMap.STRENGTH);
 		}
 	}
 
 	/** Sets the shadow-map pass projection uniforms. */
 	void setShadowPass(HdShadowMap.ShadowView view) {
 		if (this.sunDirectionLocation >= 0) {
-			OpenGL.glUniform3fARB(this.sunDirectionLocation, view.getSunX(), view.getSunY(),
+			uniform3f(this.sunDirectionLocation, view.getSunX(), view.getSunY(),
 					view.getSunZ());
 		}
 		if (this.shadowRightLocation >= 0) {
-			OpenGL.glUniform3fARB(this.shadowRightLocation, view.getRightX(), view.getRightY(),
+			uniform3f(this.shadowRightLocation, view.getRightX(), view.getRightY(),
 					view.getRightZ());
 		}
 		if (this.shadowUpLocation >= 0) {
-			OpenGL.glUniform3fARB(this.shadowUpLocation, view.getUpX(), view.getUpY(), view.getUpZ());
+			uniform3f(this.shadowUpLocation, view.getUpX(), view.getUpY(), view.getUpZ());
 		}
 		if (this.shadowCentreLocation >= 0) {
-			OpenGL.glUniform3fARB(this.shadowCentreLocation, view.getCentreX(), view.getCentreY(),
+			uniform3f(this.shadowCentreLocation, view.getCentreX(), view.getCentreY(),
 					view.getCentreZ());
 		}
 		if (this.shadowExtentXLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowExtentXLocation, view.getExtentX());
+			uniform1f(this.shadowExtentXLocation, view.getExtentX());
 		}
 		if (this.shadowExtentYLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowExtentYLocation, view.getExtentY());
+			uniform1f(this.shadowExtentYLocation, view.getExtentY());
 		}
 		if (this.shadowDepthRangeLocation >= 0) {
-			OpenGL.glUniform1fARB(this.shadowDepthRangeLocation, view.getDepthRange());
+			uniform1f(this.shadowDepthRangeLocation, view.getDepthRange());
 		}
 	}
 
@@ -443,13 +467,13 @@ final class HdProgram {
 			return;
 		}
 		if (this.modelRow0Location >= 0) {
-			OpenGL.glUniform4fARB(this.modelRow0Location, matrix[0], matrix[4], matrix[8], matrix[12]);
+			uniform4f(this.modelRow0Location, matrix[0], matrix[4], matrix[8], matrix[12]);
 		}
 		if (this.modelRow1Location >= 0) {
-			OpenGL.glUniform4fARB(this.modelRow1Location, matrix[1], matrix[5], matrix[9], matrix[13]);
+			uniform4f(this.modelRow1Location, matrix[1], matrix[5], matrix[9], matrix[13]);
 		}
 		if (this.modelRow2Location >= 0) {
-			OpenGL.glUniform4fARB(this.modelRow2Location, matrix[2], matrix[6], matrix[10], matrix[14]);
+			uniform4f(this.modelRow2Location, matrix[2], matrix[6], matrix[10], matrix[14]);
 		}
 	}
 

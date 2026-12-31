@@ -77,6 +77,11 @@ public final class HdController {
 		return active && RENDERER.shadowsActive();
 	}
 
+	/** Render-thread query: post-only/model-only HD does not need merged terrain. */
+	public static boolean terrainBatchingActive() {
+		return active && RENDERER.terrainBatchingActive();
+	}
+
 	/** Applies pending settings; called once per frame while the context is current. */
 	public static void beginFrame(Toolkit toolkit) {
 		RENDERER.apply(toolkit, requested);
@@ -142,6 +147,21 @@ public final class HdController {
 
 	public static void retainPositions(GlToolkit gl, ElementsBufferGL buffer, byte[] bytes, int size, int stride) {
 		RENDERER.retainPositions(gl, buffer, bytes, size, stride);
+	}
+
+	/** Scope around native player/NPC model submissions, not their ground shadows or overheads. */
+	public static void entityModels(boolean drawing) {
+		if (active) RENDERER.entityModels(drawing);
+	}
+
+	public static boolean entityReflectionsActive() { return active && RENDERER.entityReflectionsActive(); }
+
+	public static void retainEntityIndices(GlToolkit gl, ArrayBufferGL buffer, byte[] bytes, int size) {
+		RENDERER.retainEntityIndices(gl, buffer, bytes, size);
+	}
+
+	public static void recordEntityReflection(GlToolkit gl, Class177 vertices, Class177 colours, ArrayBufferGL buffer, int count) {
+		RENDERER.recordEntityReflection(gl, vertices, colours, buffer, count);
 	}
 
 	/** Currently selected environment summary, used by verification. */

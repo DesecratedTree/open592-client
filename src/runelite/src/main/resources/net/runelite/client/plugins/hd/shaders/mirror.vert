@@ -3,7 +3,7 @@ uniform vec4 modelRow0;
 uniform vec4 modelRow1;
 uniform vec4 modelRow2;
 varying float above;
-varying vec3 colour;
+varying vec4 colour;
 void main() {
 	vec3 p = vec3(dot(modelRow0, gl_Vertex), dot(modelRow1, gl_Vertex),
 	              dot(modelRow2, gl_Vertex)) + originAndPlane.xyz;
@@ -11,5 +11,5 @@ void main() {
 	above = originAndPlane.w - p.y;
 	p.y = originAndPlane.w + above;
 	gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);
-	colour = gl_Color.rgb;
+	colour = gl_Color;
 }

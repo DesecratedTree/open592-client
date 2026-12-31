@@ -9,10 +9,16 @@ import java.util.List;
 final class HdAnimatedReflections {
 	static final class Pose {
 		final HdShadowCaster mesh;
+		final boolean entity;
 		private final long revision;
 
 		Pose(HdShadowCaster mesh, Class177 colour) {
+			this(mesh, colour, false);
+		}
+
+		Pose(HdShadowCaster mesh, Class177 colour, boolean entity) {
 			this.mesh = mesh;
+			this.entity = entity;
 			mesh.colours = new Class177(colour.anInterface11_7, colour.aShort68, colour.aByte56, colour.aByte55);
 			revision = colour.anInterface11_7.contentRevision();
 		}
@@ -47,5 +53,17 @@ final class HdAnimatedReflections {
 		Class177 colour = streams.retained(colours);
 		HdShadowCaster mesh = new HdShadowCaster(retained, indices, start, count, matrix, radius, minY, maxY);
 		pending.add(new Pose(mesh, colour));
+	}
+
+	/** One colour-only mirror draw for the entire submitted actor model, regardless of materials. */
+	void addEntity(HdShadowStreams streams, Class177 vertices, Class177 colours, ArrayBufferGL indices,
+			int count, float[] matrix, int radius, int minY, int maxY) {
+		if (vertices == null || vertices.anInterface11_7 == null || colours == null || colours.anInterface11_7 == null
+				|| indices == null || matrix == null || count <= 0 || pending.size() >= HdShadowStreams.SLOTS) return;
+		Class177 retained = streams.retained(vertices);
+		Class177 colour = streams.retained(colours);
+		HdShadowCaster mesh = new HdShadowCaster(retained, streams.retainedIndices(indices), 0, count,
+				matrix, radius, minY, maxY);
+		pending.add(new Pose(mesh, colour, true));
 	}
 }

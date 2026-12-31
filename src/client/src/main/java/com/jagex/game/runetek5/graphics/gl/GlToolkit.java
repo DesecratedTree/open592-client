@@ -2565,10 +2565,15 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 	@OriginalMember(owner = "client!fd", name = "a", descriptor = "([Lclient!t;Lclient!c;[Lclient!mi;I)V")
 	@Override
 	public void method4307(@OriginalArg(0) Model[] arg0, @OriginalArg(1) Ground arg1, @OriginalArg(2) BoundingBoxPolygon[] arg2, @OriginalArg(3) int arg3) {
-		for (@Pc(7) int local7 = 0; local7 < arg0.length; local7++) {
-			if (arg0[local7] != null) {
-				arg0[local7].render(arg1, arg2 == null ? null : arg2[local7], arg3);
+		HdController.entityModels(true);
+		try {
+			for (@Pc(7) int local7 = 0; local7 < arg0.length; local7++) {
+				if (arg0[local7] != null) {
+					arg0[local7].render(arg1, arg2 == null ? null : arg2[local7], arg3);
+				}
 			}
+		} finally {
+			HdController.entityModels(false);
 		}
 	}
 

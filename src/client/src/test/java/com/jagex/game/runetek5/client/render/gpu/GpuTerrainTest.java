@@ -143,6 +143,36 @@ class GpuTerrainTest {
 	}
 
 	@Test
+	void hdUsesMergedWhileMovingButGpuOnlyRetainsZoneDraws() {
+		assertFalse(GpuTerrain.preferMerged(false, false));
+		assertTrue(GpuTerrain.preferMerged(true, false));
+		assertTrue(GpuTerrain.preferMerged(false, true));
+		assertTrue(GpuTerrain.preferMerged(true, true));
+	}
+
+	@Test
+	void deferredZoneDataKeepsLatestIndicesAcrossMergedFrames() {
+		GpuTerrain.Batch batch = new GpuTerrain(1, 32, 32).layer(0);
+		batch.cacheZone(0, new byte[] {1, 2, 3, 4, 5, 6}, 6);
+		assertTrue(batch.zonePending(0));
+		assertEquals(3, batch.count(0));
+		assertEquals(6, batch.packMerged());
+		assertTrue(batch.zonePending(0));
+		batch.cacheZone(0, new byte[] {7, 8}, 2);
+		assertEquals(1, batch.count(0));
+		assertEquals(2, batch.packMerged());
+		assertArrayEquals(new byte[] {7, 8}, Arrays.copyOf(batch.packedBuffer(), 2));
+		batch.cacheZone(0, new byte[0], 0);
+		assertFalse(batch.zonePending(0));
+		assertEquals(0, batch.count(0));
+		assertEquals(0, batch.packMerged());
+		batch.cacheZone(0, new byte[] {9, 10}, 2);
+		assertTrue(batch.zonePending(0));
+		assertEquals(2, batch.packMerged());
+		assertArrayEquals(new byte[] {9, 10}, Arrays.copyOf(batch.packedBuffer(), 2));
+	}
+
+	@Test
 	void pluginOffPreservesNativeViewAndPacing() {
 		assertEquals(46, GpuController.radius(46, 54));
 		assertEquals(3900, GpuController.far(3900));

@@ -22,6 +22,12 @@ public final class GlVboArrayBuffer extends AbstractArbBufferGL implements Array
 	@OriginalMember(owner = "client!mq", name = "s", descriptor = "I")
 	private int _stride;
 
+	/** Used only by changing GPU terrain caches, not the native streaming path. */
+	public void replaceTerrainIndices(byte[] data, int size) {
+		this.replaceDynamicStore(data, size);
+		this._stride = 5123;
+	}
+
 	@OriginalMember(owner = "client!mq", name = "<init>", descriptor = "(Lclient!fd;I[BIZ)V")
 	public GlVboArrayBuffer(@OriginalArg(0) GlToolkit glToolkit, @OriginalArg(1) int _stride, @OriginalArg(2) byte[] arg2, @OriginalArg(3) int bufferSize, @OriginalArg(4) boolean streamDraw) {
 		super(glToolkit, 34963, arg2, bufferSize, streamDraw);

@@ -14,7 +14,7 @@ final class HdWaterMirror {
 	private final int origin;
 	private int fbo, depth, texture, plane;
 	boolean ready;
-	int draws, hiddenDraws, animated, culled, secondPasses;
+	int draws, hiddenDraws, animated, entities, culled, secondPasses;
 	private int first, second;
 	private final float[] projection = new float[16], view = new float[16];
 	private final float[] identity = HdShadowMap.identity();
@@ -69,6 +69,7 @@ final class HdWaterMirror {
 				transform(pose.mesh.worldMatrix);
 				draw(gl, pose.mesh);
 				animated++;
+				if (pose.entity) entities++;
 			}
 		});
 	}
@@ -90,7 +91,7 @@ final class HdWaterMirror {
 	}
 
 	void place(float x, float y, float z) {
-		GL20.glUniform4f(origin, x, y, z, plane);
+		program.uniform4f(origin, x, y, z, plane);
 	}
 
 	void render(int height, Runnable geometry) {

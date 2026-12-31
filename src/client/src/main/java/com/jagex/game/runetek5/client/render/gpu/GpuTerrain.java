@@ -2,6 +2,7 @@ package com.jagex.game.runetek5.client.render.gpu;
 
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
+import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboArrayBuffer;
 
 /**
  * Cache per immutable GlGround mesh, split into world-aligned tile zones.
@@ -41,6 +42,9 @@ public final class GpuTerrain {
 	}
 
 	public static boolean enabled() { return !bypass && GpuController.active(); }
+
+	/** HD sets up shaders and textures per draw; prefer one draw per material even while moving. */
+	public static boolean preferMerged(boolean unchanged, boolean hd) { return unchanged || hd; }
 
 	private int[] visibleTiles = new int[0];
 	private int size = -1;
@@ -167,6 +171,7 @@ public final class GpuTerrain {
 		private final int[] counts;
 		private final byte[][] zoneData;
 		private final int[] zoneLengths;
+		private final boolean[] zonePending;
 		private byte[] mergedScratch = new byte[0];
 		private ArrayBufferGL merged;
 		private int mergedCount;
@@ -177,43 +182,53 @@ public final class GpuTerrain {
 			counts = new int[zones];
 			zoneData = new byte[zones][];
 			zoneLengths = new int[zones];
+			zonePending = new boolean[zones];
 		}
 
-		public void uploadZone(GlToolkit gl, int zone, byte[] data, int bytes, int count) {
-			if (zone < 0 || zone >= counts.length) return;
+		/** Record changed indices on the CPU. Upload only the representation actually drawn. */
+		public void cacheZone(int zone, byte[] data, int bytes) {
 			mergedReady = false;
-			cacheZone(zone, data, count <= 0 ? 0 : bytes);
-			if (count <= 0) {
-				counts[zone] = 0;
-				return;
-			}
-			// Use the resident path. The native streaming path deliberately
-			// selects client memory on several drivers, including NVIDIA.
-			ArrayBufferGL buffer = indices[zone];
-			if (buffer == null) {
-				buffer = gl.method1955(bytes, false, data);
-				indices[zone] = buffer;
-			} else {
-				buffer.method3657(data, bytes);
-			}
-			this.counts[zone] = count;
-			GpuController.uploaded(bytes, buffer.getId() != 0);
-			GpuController.zoneUploaded();
-		}
-
-		void cacheZone(int zone, byte[] data, int bytes) {
-			if (bytes <= 0) {
-				zoneData[zone] = null;
-				zoneLengths[zone] = 0;
-				return;
-			}
+			zonePending[zone] = bytes > 0;
+			counts[zone] = bytes / 2;
+			zoneLengths[zone] = bytes;
+			if (bytes == 0) return;
 			byte[] copy = zoneData[zone];
-			if (copy == null || copy.length != bytes) {
+			// Visibility changes frequently shrink and grow a zone by a few triangles.
+			// Keep its high-water capacity instead of allocating on every change.
+			if (copy == null || copy.length < bytes) {
 				copy = new byte[bytes];
 				zoneData[zone] = copy;
 			}
 			System.arraycopy(data, 0, copy, 0, bytes);
-			zoneLengths[zone] = bytes;
+		}
+
+		boolean zonePending(int zone) { return zonePending[zone]; }
+
+		public ArrayBufferGL indices(GlToolkit gl, int zone) {
+			if (counts[zone] == 0) return null;
+			if (!zonePending[zone]) return indices[zone];
+			int bytes = zoneLengths[zone];
+			// Use the resident path. The native streaming path deliberately
+			// selects client memory on several drivers, including NVIDIA.
+			ArrayBufferGL buffer = indices[zone];
+			if (buffer == null) {
+				buffer = gl.method1955(bytes, false, zoneData[zone]);
+				indices[zone] = buffer;
+			} else {
+				update(buffer, zoneData[zone], bytes);
+			}
+			zonePending[zone] = false;
+			GpuController.uploaded(bytes, buffer.getId() != 0);
+			GpuController.zoneUploaded();
+			return buffer;
+		}
+
+		private static void update(ArrayBufferGL buffer, byte[] data, int bytes) {
+			if (buffer instanceof GlVboArrayBuffer) {
+				((GlVboArrayBuffer) buffer).replaceTerrainIndices(data, bytes);
+			} else {
+				buffer.method3657(data, bytes);
+			}
 		}
 
 		/** Packs cached zone index bytes without touching tiles again. */
@@ -234,9 +249,8 @@ public final class GpuTerrain {
 		byte[] packedBuffer() { return mergedScratch; }
 
 		/**
-		 * Uploads the packed visible zone order for stationary frames. This
-		 * buffer is rebuilt once after movement stops and then drawn with one
-		 * call per layer until a zone changes again.
+		 * Uploads the packed visible zone order. HD uses this even during
+		 * movement to avoid repeating its shader setup for every zone.
 		 */
 		public void uploadMerged(GlToolkit gl) {
 			int bytes = packMerged();
@@ -248,11 +262,11 @@ public final class GpuTerrain {
 			if (merged == null) {
 				merged = gl.method1955(bytes, false, mergedScratch);
 			} else {
-				merged.method3657(mergedScratch, bytes);
+				update(merged, mergedScratch, bytes);
 			}
 			mergedCount = bytes / 2;
 			mergedReady = true;
-			GpuController.uploaded(bytes, true);
+			GpuController.uploaded(bytes, merged.getId() != 0);
 			GpuController.mergedUploaded();
 		}
 
@@ -260,7 +274,6 @@ public final class GpuTerrain {
 		public ArrayBufferGL mergedIndices() { return merged; }
 		public int mergedCount() { return mergedCount; }
 
-		public ArrayBufferGL indices(int zone) { return indices[zone]; }
 		public int count(int zone) { return counts[zone]; }
 	}
 }

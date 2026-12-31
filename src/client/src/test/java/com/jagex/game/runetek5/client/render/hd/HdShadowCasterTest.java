@@ -116,6 +116,49 @@ class HdShadowCasterTest {
 		assertFalse(pose.current());
 	}
 
+	@Test
+	void entityReflectionsCanUseStableUnstreamedGeometryAndExpireAtSceneChanges() {
+		HdAnimatedReflections reflections = new HdAnimatedReflections();
+		HdShadowStreams streams = new HdShadowStreams();
+		Buffer positions = new Buffer(), colours = new Buffer(), indices = new Buffer();
+		Class177 vertex = new Class177(positions, 5126, 3, 0);
+		Class177 colour = new Class177(colours, 5121, 4, 0);
+		float[] matrix = HdShadowMap.identity();
+		matrix[12] = 128;
+		reflections.addEntity(streams, vertex, colour, indices, 9, matrix, 32, -100, 0);
+		assertTrue(reflections.active.isEmpty());
+		reflections.advance(true);
+		assertEquals(1, reflections.active.size());
+		HdAnimatedReflections.Pose pose = reflections.active.get(0);
+		assertTrue(pose.entity);
+		assertTrue(pose.current());
+		assertEquals(9, pose.mesh.count);
+		assertEquals(128, pose.mesh.worldMatrix[12]);
+		indices.method3657(new byte[6], 6);
+		assertFalse(pose.current());
+		reflections.addEntity(streams, vertex, colour, indices, 9, matrix, 32, -100, 0);
+		reflections.advance(false);
+		assertTrue(reflections.active.isEmpty());
+	}
+
+	@Test
+	void entityReflectionCaptureIsBoundedAndAllowsColourOnlyStreams() {
+		assertTrue(HdShadowStreams.fitsLayout(0, 16, 4));
+		assertFalse(HdShadowStreams.fits(0, 16, 4));
+		assertFalse(HdShadowStreams.fitsLayout(0, 15, 4));
+		assertFalse(HdShadowStreams.fitsLayout(HdShadowStreams.SLOTS, 16, 4));
+		HdAnimatedReflections reflections = new HdAnimatedReflections();
+		HdShadowStreams streams = new HdShadowStreams();
+		Buffer buffer = new Buffer();
+		Class177 layout = new Class177(buffer, 5126, 3, 0);
+		reflections.addEntity(streams, null, layout, buffer, 3, HdShadowMap.identity(), 0, 0, 0);
+		for (int i = 0; i < HdShadowStreams.SLOTS + 10; i++) {
+			reflections.addEntity(streams, layout, layout, buffer, 3, HdShadowMap.identity(), 0, 0, 0);
+		}
+		reflections.advance(true);
+		assertEquals(HdShadowStreams.SLOTS, reflections.active.size());
+	}
+
 	private static final class Buffer implements ArrayBufferGL, ElementsBufferGL {
 		private long revision;
 

@@ -119,27 +119,23 @@ public final class GlGroundLayer extends Country {
 		}
 		GpuTerrain.Batch batch = terrain.layer(layerIndex);
 		int zones = terrain.zoneCount();
-		if (terrain.unchanged()) {
-			// Stationary frames reuse one packed zone buffer per layer, so the
-			// shader/uniform setup runs once instead of once per zone.
-			if (!batch.hasMerged()) batch.uploadMerged(this.aClass19_Sub2_11);
-			int total = batch.mergedCount();
-			if (total > 0) drawIndices(batch.mergedIndices(), total);
-			return;
+		if (!terrain.unchanged()) {
+			for (@Pc(10) int zone = 0; zone < zones; zone++) {
+				if (!terrain.layerDirty(zone, this.tileTriangleMasks)) continue;
+				buildIndices(terrain.zoneTiles(zone), terrain.zoneTileCount(zone));
+				batch.cacheZone(zone, PcmPlayerThread.aClass4_Sub12_7.buffer,
+						PcmPlayerThread.aClass4_Sub12_7.currentPosition);
+			}
 		}
-		for (@Pc(10) int zone = 0; zone < zones; zone++) {
-			if (!terrain.layerDirty(zone, this.tileTriangleMasks)) continue;
-			int total = buildIndices(terrain.zoneTiles(zone), terrain.zoneTileCount(zone));
-			batch.uploadZone(this.aClass19_Sub2_11, zone, PcmPlayerThread.aClass4_Sub12_7.buffer,
-					PcmPlayerThread.aClass4_Sub12_7.currentPosition, total);
-		}
+		if (GpuTerrain.preferMerged(terrain.unchanged(), HdController.terrainBatchingActive()) && !batch.hasMerged())
+			batch.uploadMerged(this.aClass19_Sub2_11);
 		if (batch.hasMerged()) {
 			if (batch.mergedCount() > 0) drawIndices(batch.mergedIndices(), batch.mergedCount());
 			return;
 		}
 		for (@Pc(10) int zone = 0; zone < zones; zone++) {
 			int total = batch.count(zone);
-			if (total > 0) drawIndices(batch.indices(zone), total);
+			if (total > 0) drawIndices(batch.indices(this.aClass19_Sub2_11, zone), total);
 		}
 	}
 

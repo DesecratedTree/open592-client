@@ -31,6 +31,15 @@ public abstract class AbstractArbBufferGL {
 		return this.revision;
 	}
 
+	/** Replace a whole frequently changed store, allowing the driver to retire the old one asynchronously. */
+	protected final void replaceDynamicStore(byte[] data, int size) {
+		this.setAsActiveBuffer();
+		OpenGL.glBufferDataARBub(this.bufferTarget, size, data, 0, 35048); // GL_DYNAMIC_DRAW
+		this.toolkit.vboBuffersSize += size - this.bufferSize;
+		this.bufferSize = size;
+		this.revision++;
+	}
+
 	@OriginalMember(owner = "client!rg", name = "f", descriptor = "Z")
 	private final boolean streamDraw;
 
