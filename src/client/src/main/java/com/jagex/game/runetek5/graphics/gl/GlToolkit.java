@@ -579,6 +579,10 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 	@OriginalMember(owner = "client!fd", name = "Vf", descriptor = "Z")
 	private boolean aBoolean205;
 
+	public boolean supportsTerrainRanges() {
+		return aBoolean205 && org.lwjgl.opengl.GL.getCapabilities().glMultiDrawElements != 0L;
+	}
+
 	@OriginalMember(owner = "client!fd", name = "Ng", descriptor = "Z")
 	public boolean aBoolean211;
 
@@ -2782,6 +2786,10 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 		@Pc(13) int local13 = arg2.getStride();
 		@Pc(20) int local20 = arg0 * this.method1897(local13);
 		this.method1970(arg2);
+		if (arg2 instanceof com.jagex.game.runetek5.client.render.gpu.GpuZoneBuffer) {
+			((com.jagex.game.runetek5.client.render.gpu.GpuZoneBuffer) arg2).draw(arg0, arg1);
+			return;
+		}
 		OpenGL.glDrawElements(4, arg1, local13, (long) local20 + arg2.getAddress());
 	}
 

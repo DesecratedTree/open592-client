@@ -7,7 +7,7 @@ import com.jagex.game.runetek5.toolkit.opengl.buffer.GlVboArrayBuffer;
 /**
  * Cache per immutable GlGround mesh, split into world-aligned tile zones.
  *
- * <p>Each zone keeps its own index buffer per material layer. Moving the
+ * <p>Multi-zone layers share one element buffer on capable drivers. Moving the
  * camera only re-uploads zones whose visible tile sequence changed. The full
  * visible prefix is still compared so stationary frames reuse every zone and
  * keep the visibility counters meaningful.</p>
@@ -126,7 +126,7 @@ public final class GpuTerrain {
 		return false;
 	}
 
-	private int zoneOf(int tile) {
+	int zoneOf(int tile) {
 		if (sceneWidth <= 0) return 0;
 		int tileZ = tile / sceneWidth;
 		int tileX = tile - tileZ * sceneWidth;
@@ -176,6 +176,32 @@ public final class GpuTerrain {
 		private ArrayBufferGL merged;
 		private int mergedCount;
 		private boolean mergedReady;
+		private GpuZoneBuffer resident;
+		private boolean rangesDirty;
+		private int populated;
+
+		/** Promote only materials spanning multiple visible zones. Keep this layout until mesh disposal. */
+		public GpuZoneBuffer resident(GlToolkit gl, GpuTerrain terrain, int[] masks, short[][] vertices) {
+			if (!rangesDirty) return resident;
+			rangesDirty = false;
+			if (resident != null) {
+				resident.refresh(zoneData, zoneLengths, zonePending);
+			} else if (populated >= 2 && gl.supportsTerrainRanges()) {
+				GpuZoneRanges ranges = new GpuZoneRanges(terrain, masks, vertices);
+				ranges.prepare(zoneLengths);
+				byte[] initial = new byte[ranges.bytes()];
+				for (int z = 0; z < zoneLengths.length; z++) {
+					if (zoneLengths[z] == 0) continue;
+					System.arraycopy(zoneData[z], 0, initial, ranges.start(z), zoneLengths[z]);
+					zonePending[z] = false;
+				}
+				resident = new GpuZoneBuffer(gl, ranges, initial);
+				merged = null;
+				mergedScratch = new byte[0];
+				java.util.Arrays.fill(indices, null);
+			}
+			return resident;
+		}
 
 		Batch(int zones) {
 			indices = new ArrayBufferGL[zones];
@@ -188,6 +214,9 @@ public final class GpuTerrain {
 		/** Record changed indices on the CPU. Upload only the representation actually drawn. */
 		public void cacheZone(int zone, byte[] data, int bytes) {
 			mergedReady = false;
+			rangesDirty = true;
+			if (zoneLengths[zone] == 0 && bytes > 0) populated++;
+			if (zoneLengths[zone] > 0 && bytes == 0) populated--;
 			zonePending[zone] = bytes > 0;
 			counts[zone] = bytes / 2;
 			zoneLengths[zone] = bytes;

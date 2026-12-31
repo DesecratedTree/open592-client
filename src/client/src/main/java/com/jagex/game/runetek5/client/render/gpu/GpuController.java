@@ -24,7 +24,7 @@ public final class GpuController {
 	private static float anisotropy = 1;
 	private static long reused, rebuilt, uploaded, vboUploads;
 	private static long zonesReused, zonesRebuilt, zoneUploads, mergedUploads;
-	private static long layerReuses;
+	private static long layerReuses, rangeDraws, rangeRuns;
 
 	private GpuController() {}
 
@@ -45,7 +45,7 @@ public final class GpuController {
 			originalRenderer = Packet.anInt2973;
 			reused = rebuilt = uploaded = vboUploads = 0;
 			zonesReused = zonesRebuilt = zoneUploads = mergedUploads = 0;
-			layerReuses = 0;
+			layerReuses = rangeDraws = rangeRuns = 0;
 		}
 		boolean switchRenderer = starting && gl == null;
 		boolean restore = !next.enabled && old.enabled && gl != null && originalRenderer != 1;
@@ -145,6 +145,7 @@ public final class GpuController {
 		zonesRebuilt += changed;
 		zonesReused += Math.max(0, total - changed);
 	}
+	static void rangeDraw(int runs) { rangeDraws++; rangeRuns += runs; }
 	static void zoneUploaded() { zoneUploads++; }
 	static void layerReused() { layerReuses++; }
 	static void mergedUploaded() { mergedUploads++; }
@@ -156,7 +157,7 @@ public final class GpuController {
 		return "gpu=" + active() + " reused=" + reused + " rebuilt=" + rebuilt + " uploaded=" + uploaded
 				+ " vboUploads=" + vboUploads
 				+ " zonesReused=" + zonesReused + " zonesRebuilt=" + zonesRebuilt + " zoneUploads=" + zoneUploads
-				+ " layerReuses=" + layerReuses
+				+ " layerReuses=" + layerReuses + " rangeDraws=" + rangeDraws + " rangeRuns=" + rangeRuns
 				+ " mergedUploads=" + mergedUploads
 				+ " radius=" + FileOnDisk.anInt4431 + " msaa=" + (active() ? current.multiSamplesPreference : 0)
 				+ " filtering=" + anisotropy + " synced=" + synced;

@@ -19,6 +19,7 @@ import com.jagex.game.runetek5.toolkit.opengl.buffer.Class64_Sub1;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.client.render.gpu.GpuTerrain;
+import com.jagex.game.runetek5.client.render.gpu.GpuZoneBuffer;
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.scene.ground.GlGround;
 
@@ -126,6 +127,11 @@ public final class GlGroundLayer extends Country {
 				batch.cacheZone(zone, PcmPlayerThread.aClass4_Sub12_7.buffer,
 						PcmPlayerThread.aClass4_Sub12_7.currentPosition);
 			}
+		}
+		GpuZoneBuffer resident = batch.resident(this.aClass19_Sub2_11, terrain, this.tileTriangleMasks, this.glGround.tileVertexIndices);
+		if (resident != null) {
+			if (resident.count() > 0) drawIndices(resident, resident.count());
+			return;
 		}
 		if (GpuTerrain.preferMerged(terrain.unchanged(), HdController.terrainBatchingActive()) && !batch.hasMerged())
 			batch.uploadMerged(this.aClass19_Sub2_11);

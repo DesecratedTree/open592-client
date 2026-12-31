@@ -27,6 +27,13 @@ public abstract class AbstractArbBufferGL {
 
 	private long revision;
 
+	protected final void updateRange(int offset, byte[] data, int bytes) {
+		if (offset < 0 || bytes < 0 || bytes > bufferSize - offset) throw new IndexOutOfBoundsException();
+		setAsActiveBuffer();
+		OpenGL.glBufferSubDataARBCompat(bufferTarget, offset, bytes, data, 0);
+		revision++;
+	}
+
 	public final long contentRevision() {
 		return this.revision;
 	}
