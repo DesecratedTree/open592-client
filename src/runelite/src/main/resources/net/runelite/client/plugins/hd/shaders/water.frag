@@ -95,6 +95,7 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 
 #include "shelter.glsl"
 #include "rain_ring.glsl"
+#include "water_contact.glsl"
 
 void main() {
 	float footprint = max(length(dFdx(surface)), length(dFdy(surface)));
@@ -131,6 +132,7 @@ void main() {
 		sky = atmosphere(reflect(-view, skyNormal), waterPosition);
 	}
 	else if (hasSky != 0) sky = textureCube(skyCube, ray).rgb;
+	float contactFoam = 0.0;
 	bool resolved = waterRect.z > 0.0 && flatTint.r == 0.0;
 	if (waterRect.z > 0.0) {
 		// Use screen-space hits only behind gaps in the planar view.
@@ -138,11 +140,13 @@ void main() {
 		vec2 separation = abs(vec2(waterPosition.y) - mirrorHeight);
 		if (min(separation.x, separation.y) < 1.0) {
 			vec2 uv = (gl_FragCoord.xy - waterViewport.xy) / waterViewport.zw;
+			float page = separation.y < separation.x ? 1.0 : 0.0;
+			// Sample the waterline before applying wave distortion to the reflection.
+			contactFoam = objectFoam(uv, page, broad.x + mid.y, footprint);
 			uv += (gl_NormalMatrix * vec3(ripple.x, 0.0, ripple.y)).xy * 0.045;
 			if (insideScene(uv)) {
 				// Clamp to the inner texel centres before addressing the atlas.
-				uv.x = (clamp(uv.x, 0.5 / 384.0, 1.0 - 0.5 / 384.0)
-				        + (separation.y < separation.x ? 1.0 : 0.0)) * 0.5;
+				uv = mirrorUV(uv, page);
 				vec4 mirrored = texture2D(mirrorColour, uv);
 				// Linear filtering against transparent black premultiplies RGB.
 				sky = sky * (1.0 - mirrored.a * 0.72) + mirrored.rgb * 0.72;
@@ -159,6 +163,7 @@ void main() {
 		foam = 0.0;
 		body = tint.rgb * flatTint;
 	}
+	foam = max(foam, contactFoam);
 	vec3 directSun = sunColor * cloudLight(waterPosition, sunDir);
 	vec3 light = ambientColor + directSun * max(sunDir.y, 0.0);
 	// Light the procedural slopes from the sun direction so crests stay

@@ -39,7 +39,7 @@ final class HdProgram {
 	private final int modelSunLocation;
 	private final int phaseLocation;
 	private final int flatTint;
-	private final int mirrorColour, mirrorHeight, nativeLightPass;
+	private final int mirrorColour, contactMap, contactPhase, mirrorHeight, nativeLightPass;
 	private HdPointLights uploadedLights;
 	private int uploadedStrength = -1;
 	private final int skyLocation, sceneColour, sceneDepth, waterRect, waterViewport;
@@ -105,6 +105,8 @@ final class HdProgram {
 		this.phaseLocation = OpenGL.glGetUniformLocationARB(handle, "phase");
 		nativeLightPass = uniform("nativeLightPass");
 		mirrorColour = uniform("mirrorColour");
+		contactMap = uniform("contactMap");
+		contactPhase = uniform("contactPhase");
 		mirrorHeight = uniform("mirrorHeight");
 		sceneColour = uniform("sceneColour");
 		sceneDepth = uniform("sceneDepth");
@@ -269,6 +271,8 @@ final class HdProgram {
 		uniform4f(this.phaseLocation, HdWater.phase(millis, 28), HdWater.phase(millis, 24),
 				HdWater.phase(millis, 21), HdWater.phase(millis, 50));
 		uniform1i(mirrorColour, 3);
+		uniform1i(contactMap, 6);
+		uniform1f(contactPhase, HdWater.phase(millis, 2));
 		mirrorPlanes(-1000000f, -1000000f);
 		uniform1i(sceneColour, 0);
 		uniform1i(sceneDepth, 2);

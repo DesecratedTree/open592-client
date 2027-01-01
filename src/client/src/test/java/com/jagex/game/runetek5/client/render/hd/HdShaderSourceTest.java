@@ -63,6 +63,18 @@ class HdShaderSourceTest {
 	}
 
 	@Test
+	void objectFoamUsesUndistortedContactAtlas() throws IOException {
+		String mirror = HdShaderSource.load(HdShaderSource.MIRROR_FRAGMENT);
+		String water = HdShaderSource.load(HdShaderSource.WATER_FRAGMENT);
+		assertTrue(mirror.contains("gl_FragData[0]") && mirror.contains("gl_FragData[1]"));
+		assertTrue(mirror.contains("terrainScale == 0.0") && mirror.contains("above <"));
+		assertTrue(water.contains("#define MIRROR_SIZE " + HdWaterMirror.SIZE + ".0"));
+		assertTrue(water.contains("texture2D(contactMap, mirrorUV("));
+		int contact = water.indexOf("contactFoam = objectFoam(");
+		assertTrue(contact >= 0 && contact < water.indexOf("uv += (gl_NormalMatrix"));
+	}
+
+	@Test
 	@DisplayName("model shaders load and use vertex normals, colour and fog")
 	void modelShaders_shouldLoad() throws IOException {
 		String vertex = HdShaderSource.load(HdShaderSource.MODEL_VERTEX);

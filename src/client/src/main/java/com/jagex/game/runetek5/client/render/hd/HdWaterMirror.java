@@ -17,7 +17,7 @@ final class HdWaterMirror {
 	private final HdSilhouette silhouette;
 	private final HdMirrorLighting lighting;
 	private final int origin;
-	private int fbo, depth, texture, plane;
+	private int fbo, depth, texture, contact, plane;
 	boolean ready;
 	int terrainTriangles, draws, hiddenDraws, animated, entities, culled, secondPasses;
 	private int first, second;
@@ -38,6 +38,10 @@ final class HdWaterMirror {
 		GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, fbo);
 		texture = HdWaterScene.attach(SIZE * 2, SIZE, GL11.GL_RGBA8, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE,
 				GL30.GL_COLOR_ATTACHMENT0, GL11.GL_LINEAR);
+		// Record near-water geometry in the same depth-tested draw as the reflection.
+		contact = HdWaterScene.attach(SIZE * 2, SIZE, GL30.GL_R8, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE,
+				GL30.GL_COLOR_ATTACHMENT1, GL11.GL_LINEAR);
+		GL20.glDrawBuffers(new int[]{GL30.GL_COLOR_ATTACHMENT0, GL30.GL_COLOR_ATTACHMENT1});
 		depth = GL30.glGenRenderbuffers();
 		GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, depth);
 		GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, org.lwjgl.opengl.GL14.GL_DEPTH_COMPONENT24, SIZE * 2, SIZE);
@@ -180,6 +184,8 @@ final class HdWaterMirror {
 		if (!ready) return;
 		GL13.glActiveTexture(GL13.GL_TEXTURE3);
 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+		GL13.glActiveTexture(GL13.GL_TEXTURE6);
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, contact);
 		water.mirrorPlanes(first, second);
 	}
 
@@ -188,5 +194,6 @@ final class HdWaterMirror {
 		if (fbo != 0) GL30.glDeleteFramebuffers(fbo);
 		if (depth != 0) GL30.glDeleteRenderbuffers(depth);
 		if (texture != 0) GL11.glDeleteTextures(texture);
+		if (contact != 0) GL11.glDeleteTextures(contact);
 	}
 }

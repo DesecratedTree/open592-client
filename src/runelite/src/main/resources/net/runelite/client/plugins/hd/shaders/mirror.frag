@@ -71,5 +71,13 @@ void main() {
 		vec3 light = ambientColor + sunColor * diffuse * shadowVisibility(world) * cloudLight(world, sunDir) + localLights(n);
 		rgb = mix(gl_Fog.color.rgb, rgb * surfaceGain * light, fogAmount);
 	}
-	gl_FragColor = vec4(rgb, 1.0);
+	gl_FragData[0] = vec4(rgb, 1.0);
+	// Only steep model faces at the clip plane disturb water. Leave banks to
+	// the depth-based shore foam and reject horizontal decks and platforms.
+	float contact = 0.0;
+	if (terrainScale == 0.0 && above < 20.0) {
+		float slope = abs(face.y) * inversesqrt(max(dot(face, face), 1e-12));
+		contact = (1.0 - smoothstep(0.45, 0.9, slope)) * (1.0 - above / 20.0);
+	}
+	gl_FragData[1] = vec4(contact, 0.0, 0.0, 1.0);
 }

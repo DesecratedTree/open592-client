@@ -52,7 +52,7 @@ class HdWaterTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"28", "24", "21", "50"})
+	@CsvSource({"2", "28", "24", "21", "50"})
 	void wavePhaseDependsOnElapsedTimeAndWraps(int seconds) {
 		long period = seconds * 1000L;
 		assertEquals(0.0F, HdWater.phase(0, seconds));
