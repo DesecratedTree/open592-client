@@ -36,6 +36,10 @@ Enable **117 HD → Water** and try **Water caustics** at **65**. Moving pattern
 
 With **117 HD → Water** enabled, moving players and NPCs leave short trails of expanding ripples in shallow water. The ripples fade over 1.25 seconds. Standing still or crossing a raised bridge creates no new ripples. The effect uses level water tiles and keeps up to 12 ripples visible at once.
 
+## Projectile splashes
+
+With **117 HD → Water** enabled, a visible projectile crossing a level water surface from above creates a brief splash of foam and two expanding rings. Shots that stay above the water leave it undisturbed. Splashes share the 12-event limit with player and NPC wakes.
+
 ## Waterline foam
 
 Enable **117 HD → Water** to see foam and moving crests around bridge supports and other objects at the waterline. Try the Wizards’ Tower causeway near **(3113, 3180)**. The effect uses visible geometry in the planar reflection, works in dry weather, and fades with distance.

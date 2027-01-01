@@ -475,6 +475,12 @@ final class HdRenderer {
 		}
 	}
 
+	void waterImpact(int plane, double x, double y, double z, double endX, double endY, double endZ) {
+		if (inScene && !underwaterPass && activePlan.isWater() && plane == activeEnvironment.getPlane()) {
+			wakes.impact(x, y, z, endX, endY, endZ);
+		}
+	}
+
 	void waterWake(PathingEntity actor) {
 		if (inScene && !underwaterPass && activePlan.isWater() && actor.aByte82 == activeEnvironment.getPlane()) {
 			wakes.observe(actor, actor.anInt6893, actor.anInt6889, actor.anInt6892);

@@ -23,6 +23,21 @@ public final class HdWaterLevels {
 		return tiles[row * width + column];
 	}
 
+	// Native Y increases downwards. The start is exclusive so consecutive
+	// segments sharing an endpoint cannot produce two splashes.
+	int firstCrossing(double x, double y, double z, double endX, double endY, double endZ) {
+		int hit = NONE;
+		for (int i = 0; i < size; i++) {
+			int height = heights[i];
+			if (height <= y || height > endY || hit != NONE && height >= hit) continue;
+			double t = (height - y) / (endY - y);
+			int px = (int) Math.floor(x + t * (endX - x));
+			int pz = (int) Math.floor(z + t * (endZ - z));
+			if (heightAt(px, pz) == height) hit = height;
+		}
+		return hit;
+	}
+
 	public void record(int tile, int a, int b, int c) {
 		if (a == b && b == c) tiles[tile] = a;
 	}

@@ -121,7 +121,7 @@ void main() {
 		ripple += rings.xy * strength * 0.27;
 		rainGlint = rings.z * strength * 0.25;
 	}
-	vec3 wake = actorWakes(footprint);
+	vec3 wake = waterDisturbances(footprint);
 	ripple += clamp(wake.xy * 0.29, vec2(-0.2), vec2(0.2));
 	ripple *= 1.0 - smoothstep(0.35, 1.25, footprint);
 	vec3 n = normalize(vec3(ripple.x, -1.0, ripple.y));

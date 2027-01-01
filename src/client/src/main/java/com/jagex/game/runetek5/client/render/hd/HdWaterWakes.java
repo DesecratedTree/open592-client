@@ -20,6 +20,7 @@ final class HdWaterWakes {
 	private final ArrayList<HdWaterLevels> layers = new ArrayList<>();
 	private final float[] x = new float[LIMIT], z = new float[LIMIT];
 	private final int[] level = new int[LIMIT];
+	private final boolean[] impacts = new boolean[LIMIT];
 	private final long[] born = new long[LIMIT];
 	private long now;
 	private int head, count;
@@ -71,13 +72,7 @@ final class HdWaterWakes {
 			} else if (distance > 0) {
 				// Emit by distance, not render frequency. Interpolate across long frames.
 				for (float d = SPACING - track.carry; d <= distance; d += SPACING) {
-					int slot = (head + count) % LIMIT;
-					if (count == LIMIT) head = (head + 1) % LIMIT;
-					else count++;
-					x[slot] = track.x + dx * (d / distance);
-					z[slot] = track.z + dz * (d / distance);
-					level[slot] = height;
-					born[slot] = now;
+					emit(track.x + dx * (d / distance), height, track.z + dz * (d / distance), false);
 				}
 				track.carry = (track.carry + distance) % SPACING;
 			}
@@ -88,6 +83,29 @@ final class HdWaterWakes {
 		track.last = now;
 	}
 
+	void impact(double startX, double startY, double startZ, double endX, double endY, double endZ) {
+		if (!(endY > startY)) return;
+		int hit = HdWaterLevels.NONE;
+		for (int i = 0; i < layers.size(); i++) {
+			int height = layers.get(i).firstCrossing(startX, startY, startZ, endX, endY, endZ);
+			if (height != HdWaterLevels.NONE && (hit == HdWaterLevels.NONE || height < hit)) hit = height;
+		}
+		if (hit == HdWaterLevels.NONE) return;
+		double t = (hit - startY) / (endY - startY);
+		emit((float) (startX + t * (endX - startX)), hit, (float) (startZ + t * (endZ - startZ)), true);
+	}
+
+	private void emit(float px, int height, float pz, boolean impact) {
+		int slot = (head + count) % LIMIT;
+		if (count == LIMIT) head = (head + 1) % LIMIT;
+		else count++;
+		x[slot] = px;
+		z[slot] = pz;
+		level[slot] = height;
+		born[slot] = now;
+		impacts[slot] = impact;
+	}
+
 	int size() {
 		return count;
 	}
@@ -95,7 +113,9 @@ final class HdWaterWakes {
 	void upload(HdProgram program, int[] locations) {
 		for (int i = 0; i < count; i++) {
 			int slot = (head + i) % LIMIT;
-			program.uniform4f(locations[i], x[slot], level[slot], z[slot], (now - born[slot]) / (float) LIFETIME);
+			// Keep one vec4 per event. Ages [2,3) select the projectile profile.
+			float age = (now - born[slot]) / (float) LIFETIME;
+			program.uniform4f(locations[i], x[slot], level[slot], z[slot], impacts[slot] ? 2f + age : age);
 		}
 	}
 }

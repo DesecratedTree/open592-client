@@ -155,6 +155,10 @@ public final class HdController {
 		if (active) RENDERER.entityModels(drawing);
 	}
 
+	public static void waterImpact(int plane, double x, double y, double z, double endX, double endY, double endZ) {
+		if (active) RENDERER.waterImpact(plane, x, y, z, endX, endY, endZ);
+	}
+
 	public static void waterWake(PathingEntity actor) {
 		if (active) RENDERER.waterWake(actor);
 	}

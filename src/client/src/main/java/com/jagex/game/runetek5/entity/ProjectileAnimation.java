@@ -7,6 +7,7 @@ import org.openrs2.deob.annotation.Pc;
 
 
 import com.jagex.game.runetek5.ParticleList;
+import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.config.sequence.SeqType;
 import com.jagex.game.runetek5.config.sequence.spot.SpotAnimationType;
 import com.jagex.game.runetek5.scene.tile.Class16;
@@ -27,6 +28,9 @@ import com.jagex.game.runetek5.core.io.BufferedSocket;
 import com.jagex.game.runetek5.cache.node.lru.Shadow;
 @OriginalClass("client!g")
 public final class ProjectileAnimation extends Class16_Sub1 {
+	private double previousX, previousY, previousZ;
+	private boolean pendingDescent;
+
 	public int effectId() { return anInt2591; }
 	public int currentX() { return (int) aDouble2; }
 	public int currentY() { return (int) aDouble4; }
@@ -149,6 +153,10 @@ public final class ProjectileAnimation extends Class16_Sub1 {
 			@Pc(49) ParticleList local49 = this.aClass3_Sub2_3.getList();
 			arg0.method4262(local9, local49, local16, null);
 		}
+		if (pendingDescent) {
+			pendingDescent = false;
+			HdController.waterImpact(super.aByte82, previousX, previousY, previousZ, aDouble2, aDouble4, aDouble7);
+		}
 		this.anInt2598 = local9.setOffsets();
 		this.method2195(local9, arg0);
 		return null;
@@ -265,6 +273,9 @@ public final class ProjectileAnimation extends Class16_Sub1 {
 
 	@OriginalMember(owner = "client!g", name = "a", descriptor = "(BI)V")
 	public void method2198(@OriginalArg(1) int arg0) {
+		previousX = aDouble2;
+		previousY = aDouble4;
+		previousZ = aDouble7;
 		this.aDouble7 += (double) arg0 * this.aDouble8;
 		this.aBoolean239 = true;
 		this.aDouble2 += this.aDouble5 * (double) arg0;
@@ -276,6 +287,7 @@ public final class ProjectileAnimation extends Class16_Sub1 {
 			this.aDouble4 += (double) arg0 * (double) arg0 * this.aDouble3 * 0.5D + this.aDouble9 * (double) arg0;
 			this.aDouble9 += this.aDouble3 * (double) arg0;
 		}
+		pendingDescent = aDouble4 > previousY;
 		this.anInt2592 = (int) (Math.atan2(this.aDouble5, this.aDouble8) * 2607.5945876176133D) + 8192 & 0x3FFF;
 		this.anInt2580 = (int) (Math.atan2(this.aDouble9, this.aDouble6) * 2607.5945876176133D) & 0x3FFF;
 		if (this.seqType == null) {
