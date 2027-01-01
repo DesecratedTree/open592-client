@@ -93,6 +93,7 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 
 #include "atmosphere.glsl"
 
+#include "shelter.glsl"
 uniform vec2 rainRipples;
 
 // Stagger overlapping grids to avoid aligned impacts. Rings stay inside
@@ -129,7 +130,7 @@ void main() {
 		ripple += fine * (0.043 * (1.0 - smoothstep(0.035, 0.14, footprint)));
 	}
 	float rainGlint = 0.0;
-	if (rainRipples.x > 0.0 && footprint < 0.08) {
+	if (rainRipples.x > 0.0 && footprint < 0.08 && !sheltered(waterPosition)) {
 		vec3 rings = rainRing(surface * 1.25, rainRipples.y)
 			+ rainRing(rotate * surface * 1.75 + 0.5, rainRipples.y + 0.37);
 		float strength = (0.55 + 0.45 * rainRipples.x) * (1.0 - smoothstep(0.016, 0.065, footprint));

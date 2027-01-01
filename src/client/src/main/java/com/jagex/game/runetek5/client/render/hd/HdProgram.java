@@ -46,7 +46,7 @@ final class HdProgram {
 	private final int hasSkyLocation;
 	private final int skyHorizon, skyDrift;
 	private final int cloudField, cloudEye;
-	private final int rainRipples;
+	private final int rainRipples, shelterMap, shelterSize;
 
 	private final int sunDirectionLocation;
 
@@ -115,6 +115,8 @@ final class HdProgram {
 		skyHorizon = OpenGL.glGetUniformLocationARB(handle, "skyHorizon");
 		skyDrift = OpenGL.glGetUniformLocationARB(handle, "skyDrift");
 		rainRipples = uniform("rainRipples");
+		shelterMap = uniform("shelterMap");
+		shelterSize = uniform("shelterSize");
 		cloudField = uniform("cloudField");
 		cloudEye = uniform("cloudEye");
 		this.texelSizeLocation = OpenGL.glGetUniformLocationARB(handle, "texelSize");
@@ -362,6 +364,11 @@ final class HdProgram {
 			uniform3f(this.ambientColourLocation, ambient * env.getAmbientTintR(),
 				ambient * env.getAmbientTintG(), ambient * env.getAmbientTintB());
 		}
+	}
+
+	void setShelter(int size) {
+		uniform1i(shelterMap, 5);
+		uniform1f(shelterSize, size);
 	}
 
 	void setRain(HdRain rain) {

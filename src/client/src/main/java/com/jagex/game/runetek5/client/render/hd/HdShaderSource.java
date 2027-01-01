@@ -50,6 +50,10 @@ public final class HdShaderSource {
 				output.write(buffer, 0, read);
 			}
 			String source = new String(output.toByteArray(), UTF_8);
+			if (source.contains("#include \"shelter.glsl\"")) {
+				source = source.replace("#include \"shelter.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/shelter.glsl"));
+			}
 			if (source.contains("#include \"clouds.glsl\"")) {
 				String scale = "#define CLOUD_SCALE (1.0 / vec2(" + HdCloudShadows.X_TILES * 128
 						+ ".0, " + HdCloudShadows.Z_TILES * 128 + ".0))\n";

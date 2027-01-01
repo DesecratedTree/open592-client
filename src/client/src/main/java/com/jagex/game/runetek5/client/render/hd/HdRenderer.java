@@ -431,7 +431,7 @@ final class HdRenderer {
 			+ " staleTerrain=" + staleTerrain + " stalePositions=" + stalePositions + " solids=" + solidCasters
 			+ " offscreenDraws=" + offscreenDraws + " streamed=" + streamedCasters
 			+ " outsideShadow=" + outsideShadow
-			+ (rain == null ? "" : " rainFrames=" + rain.frames)
+			+ (rain == null ? "" : " rainFrames=" + rain.frames + " shelteredTiles=" + rain.shelter.tiles + " shelterUploads=" + rain.shelter.uploads)
 			+ (sky == null ? "" : " skyFrames=" + sky.frames)
 			+ " uniformWrites=" + (writes(terrainProgram) + writes(modelProgram) + writes(waterProgram))
 			+ " uniformReuses=" + (reuses(terrainProgram) + reuses(modelProgram) + reuses(waterProgram))
@@ -791,7 +791,12 @@ final class HdRenderer {
 								waterProgram.setAtmosphere(0, 0, 0);
 								waterProgram.setClouds(null);
 							}
-							drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
+							int previousMap = rain != null && rain.intensity > 0 ? rain.shelter.bind(waterProgram) : -1;
+							try {
+								drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
+							} finally {
+								HdRainShelter.restore(previousMap);
+							}
 						});
 				if (!flat && post != null) post.mist.transparentWater = true;
 				this.waterDraws++;

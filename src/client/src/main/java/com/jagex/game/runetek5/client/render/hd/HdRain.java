@@ -11,6 +11,9 @@ final class HdRain {
 	static final int PERIOD = 4096;
 	private static final int DROPS = 12288;
 	private final HdProgram program;
+	final HdRainShelter shelter = new HdRainShelter();
+	private final int eye;
+	private float eyeX, eyeY, eyeZ;
 	private final int list, offset, right, down, forward, lens, clip;
 	private final float[] rotation = new float[9];
 	final float[] projection = new float[16];
@@ -22,6 +25,7 @@ final class HdRain {
 	HdRain() throws IOException, HdProgram.HdShaderException {
 		String path = "net/runelite/client/plugins/hd/shaders/rain.";
 		program = HdProgram.compile(HdShaderSource.load(path + "vert"), HdShaderSource.load(path + "frag"));
+		eye = program.uniform("rainEye");
 		offset = program.uniform("rainOffset");
 		right = program.uniform("rainRight");
 		down = program.uniform("rainDown");
@@ -58,10 +62,14 @@ final class HdRain {
 	void begin(HdEnvironment env, int amount, long millis, float[] camera) {
 		intensity = env.getKind() == HdEnvironment.Kind.OUTDOOR ? amount * 0.01f : 0;
 		if (intensity == 0) return;
+		shelter.update(env);
+		eyeX = HdGroundMist.cameraCoordinate(camera, 0);
+		eyeY = HdGroundMist.cameraCoordinate(camera, 4);
+		eyeZ = HdGroundMist.cameraCoordinate(camera, 8);
 		// Native Y points down. A shared wind carries the drops west and slightly north.
-		x = relative(HdGroundMist.cameraCoordinate(camera, 0), env.getRegionX(), -PERIOD * phase(millis, 32000));
-		y = relative(HdGroundMist.cameraCoordinate(camera, 4), 0, PERIOD * phase(millis, 2560));
-		z = relative(HdGroundMist.cameraCoordinate(camera, 8), env.getRegionY(), PERIOD * phase(millis, 64000));
+		x = relative(eyeX, env.getRegionX(), -PERIOD * phase(millis, 32000));
+		y = relative(eyeY, 0, PERIOD * phase(millis, 2560));
+		z = relative(eyeZ, env.getRegionY(), PERIOD * phase(millis, 64000));
 		rippleTime = phase(millis, 64000) * 100;
 		for (int i = 0; i < 3; i++) {
 			rotation[i * 3] = camera[i];
@@ -97,7 +105,13 @@ final class HdRain {
 			program.uniform3f(forward, rotation[6], rotation[7], rotation[8]);
 			program.uniform4f(lens, projection[0], projection[5], projection[8], projection[9]);
 			program.uniform2f(clip, projection[10], projection[14]);
-			GL11.glCallList(list);
+			program.uniform3f(eye, eyeX, eyeY, eyeZ);
+			int previousMap = shelter.bind(program);
+			try {
+				GL11.glCallList(list);
+			} finally {
+				HdRainShelter.restore(previousMap);
+			}
 			frames++;
 		} finally {
 			OpenGL.glUseProgramObjectARB(previous);
@@ -106,6 +120,7 @@ final class HdRain {
 	}
 
 	void destroy() {
+		shelter.destroy();
 		GL11.glDeleteLists(list, 1);
 		program.destroy();
 	}

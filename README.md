@@ -32,7 +32,7 @@ The effect works independently of **Shadows**. Set the slider to **0** (the defa
 
 Try **117 HD → Rain** at **45** for outdoor showers. Raise the slider for heavier rain or set it to **0** (the default) to turn it off. Enable **Water** for expanding ripples. Rain works with any sky setting.
 
-The client uses the region’s lighting to identify interiors and skips underwater scenes. A roof inside an outdoor region can still have rain beneath it.
+Rain stops at roof tiles, upper floors, and bridge decks, even when the camera hides a roof. Sheltered water stays free of rain ripples. The client also skips rain in interiors and underwater. Cover follows tile boundaries, so partially covered tiles and decorative awnings can be approximate.
 
 ## Fog and ground mist
 

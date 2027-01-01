@@ -6,6 +6,8 @@ uniform vec3 rainForward;
 uniform vec4 rainLens;
 uniform vec2 rainClip;
 varying float opacity;
+uniform vec3 rainEye;
+varying vec3 dropPosition;
 
 void main() {
 	float seed = abs(gl_Vertex.w);
@@ -20,6 +22,7 @@ void main() {
 	float size = 0.7 + 0.6 * fract(seed * 1597.0);
 	p -= vec3(-0.08, 1.0, 0.04) * tail * min(24.0 * size, d * 0.032);
 	// Toolkit camera Y and Z flip when converted to OpenGL eye coordinates.
+	dropPosition = p + rainEye;
 	vec3 eye = vec3(dot(p, rainRight), -dot(p, rainDown), -dot(p, rainForward));
 	gl_Position = vec4(eye.xy * rainLens.xy + eye.z * rainLens.zw,
 		eye.z * rainClip.x + rainClip.y, -eye.z);
