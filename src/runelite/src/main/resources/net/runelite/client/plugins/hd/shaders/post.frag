@@ -49,6 +49,41 @@ float occlusion() {
 	return 1.0 - aoParams.w * smoothstep(1.0, 4.0, radius) * amount;
 }
 
+#include "shadow_depth.glsl"
+
+uniform sampler2D sunDepth;
+uniform int sunSteps;
+uniform vec3 sunScatter;
+uniform vec4 cameraRay;
+uniform vec4 lightU;
+uniform vec4 lightV;
+uniform vec4 lightDepth;
+
+vec3 scatteredSunlight() {
+	float z = texture2D(worldDepth, uv).r;
+	vec3 ray = vec3(uv * cameraRay.xy + cameraRay.zw, 1.0);
+	float rayLength = length(ray);
+	float distanceToSurface = z >= 1.0 ? 4096.0 : min(4096.0, eyeDepth(z) * rayLength);
+	ray /= rayLength;
+	vec3 origin = vec3(lightU.w, lightV.w, lightDepth.w);
+	vec3 slope = vec3(dot(lightU.xyz, ray), dot(lightV.xyz, ray), dot(lightDepth.xyz, ray));
+	// Stable interleaved sampling breaks up bands without moving the pattern each frame.
+	float jitter = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+	float stride = distanceToSurface / float(sunSteps);
+	float lit = 0.0;
+	for (int i = 0; i < 16; i++) {
+		if (i >= sunSteps) break;
+		vec3 p = origin + slope * ((float(i) + jitter) * stride);
+		vec2 edge = abs(2.0 * p.xy - 1.0);
+		float fade = 1.0 - smoothstep(0.9, 1.0, max(edge.x, edge.y));
+		float blocked = shadowTest(texture2D(sunDepth, p.xy), p.z - 0.00025);
+		lit += 1.0 - fade * blocked;
+	}
+	float facing = max(0.0, -dot(normalize(lightDepth.xyz), ray));
+	float phase = 0.55 + 1.45 * pow(facing, 6.0);
+	return sunScatter * (lit / float(sunSteps)) * phase * (1.0 - exp(-distanceToSurface * 0.00009));
+}
+
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
@@ -117,6 +152,7 @@ void main() {
 	vec3 c = raw.rgb;
 	if (fxaa != 0) c = smoothEdge(c);
 	if (aoPairs > 0) c *= occlusion();
+	if (sunSteps > 0) c += (1.0 - c) * min(scatteredSunlight(), vec3(0.65));
 	if (bloom != 0) c += texture2D(halo, uv).rgb * 0.25 * (1.0 - c);
 	if (grade != 0) {
 		c = mix(vec3(luma(c)), c, 1.09);

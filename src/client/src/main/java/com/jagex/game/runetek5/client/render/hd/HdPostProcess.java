@@ -17,6 +17,7 @@ final class HdPostProcess {
 	private final int colorMode, intensity, depthSampler, aoParams, aoPairs;
 	final float[] projection = new float[16];
 	private int occlusionFrames;
+	final HdVolumetricSunlight sunlight;
 	private final int maxSize;
 	private final int[] viewport = new int[4];
 	private Target world, ping, pong;
@@ -27,6 +28,7 @@ final class HdPostProcess {
 		maxSize = GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
 		program = HdProgram.compile(HdShaderSource.load(HdShaderSource.POST_VERTEX),
 				HdShaderSource.load(HdShaderSource.POST_FRAGMENT));
+		sunlight = new HdVolumetricSunlight(program);
 		depthSampler = program.uniform("worldDepth");
 		aoParams = program.uniform("aoParams");
 		aoPairs = program.uniform("aoPairs");
@@ -65,7 +67,7 @@ final class HdPostProcess {
 	void render(int x, int y, int width, int height, HdSettings options) {
 		int divisor = options.bloom ? options.quality.bloomDivisor : 0;
 		int mode = GpuController.colorMode();
-		if ((!options.postProcessing() && mode == 0) || !fits(width, height, divisor, maxSize)) return;
+		if ((!options.postProcessing(sunlight.ready()) && mode == 0) || !fits(width, height, divisor, maxSize)) return;
 		GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
 		if (x < 0 || y < 0 || x > viewport[2] - width || y > viewport[3] - height) return;
 		int left = viewport[0] + x;
@@ -75,7 +77,7 @@ final class HdPostProcess {
 			return;
 		}
 		int depthFormat = 0;
-		if (options.isEnabled() && options.ambientOcclusion > 0 && HdAmbientOcclusion.perspective(projection)
+		if (options.isEnabled() && (options.ambientOcclusion > 0 || sunlight.ready()) && HdAmbientOcclusion.perspective(projection)
 				&& fitsDepth(width, height, divisor)) {
 			depthFormat = HdAmbientOcclusion.depthFormat(GL11.glGetInteger(GL11.GL_DEPTH_BITS),
 					GL11.glGetInteger(GL11.GL_STENCIL_BITS));
@@ -99,20 +101,22 @@ final class HdPostProcess {
 			GL11.glColorMask(true, true, true, true);
 			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, draw);
 			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, world.fbo);
-			boolean ao = world.depth.prepare(width, height, depthFormat);
-			int mask = GL11.GL_COLOR_BUFFER_BIT | (ao ? GL11.GL_DEPTH_BUFFER_BIT : 0);
+			boolean hasDepth = world.depth.prepare(width, height, depthFormat);
+			boolean ao = hasDepth && options.ambientOcclusion > 0;
+			int mask = GL11.GL_COLOR_BUFFER_BIT | (hasDepth ? GL11.GL_DEPTH_BUFFER_BIT : 0);
 			GL30.glBlitFramebuffer(left, bottom, left + width, bottom + height,
 					0, 0, width, height, mask, GL11.GL_NEAREST);
 			program.bind();
 			program.uniform1i(scene, 0);
 			program.uniform1i(depthSampler, 2);
 			program.uniform1i(aoPairs, ao ? HdAmbientOcclusion.pairs(options.quality) : 0);
-			if (ao) {
+			if (hasDepth) {
 				world.depth.bind();
 				float focal = Math.abs(projection[5]) * viewport[3] * 0.5f;
 				program.uniform4f(aoParams, projection[10], projection[14], focal, options.ambientOcclusion * 0.01f);
-				occlusionFrames++;
+				if (ao) occlusionFrames++;
 			}
+			sunlight.bind(hasDepth, options.quality, projection, viewport, left, bottom, width, height);
 			program.uniform1i(halo, 1);
 			program.uniform1i(bloom, options.bloom ? 1 : 0);
 			program.uniform1i(grade, options.colorGrading ? 1 : 0);
@@ -172,7 +176,7 @@ final class HdPostProcess {
 	}
 
 	String summary() {
-		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " targetsCreated=" + allocations + " targetBytes=" +
+		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " sunlightFrames=" + sunlight.frames + " targetsCreated=" + allocations + " targetBytes=" +
 				(world == null ? 0 : world.w * world.h * 4 + world.depth.bytes(world.w, world.h) + (ping == null ? 0 : ping.w * ping.h * 8));
 	}
 

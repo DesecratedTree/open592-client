@@ -57,6 +57,10 @@ public final class HdShaderSource {
 				source = source.replace("#include \"point_light.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/point_light.glsl"));
 			}
+			if (source.contains("#include \"shadow_depth.glsl\"")) {
+				source = source.replace("#include \"shadow_depth.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/shadow_depth.glsl"));
+			}
 			if (source.contains("#include \"shadow_filter.glsl\"")) {
 				String filter = load("net/runelite/client/plugins/hd/shaders/shadow_filter.glsl");
 				return source.replace("#include \"shadow_filter.glsl\"",

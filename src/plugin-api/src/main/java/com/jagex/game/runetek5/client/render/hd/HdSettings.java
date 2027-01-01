@@ -31,6 +31,7 @@ public final class HdSettings {
 	public final boolean colorGrading;
 	public final boolean fxaa;
 	public final int ambientOcclusion;
+	public final int volumetricSunlight;
 	public final Quality quality;
 
 	public static final int MIN_PERCENT = 0;
@@ -78,6 +79,15 @@ public final class HdSettings {
 			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
 			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength, ambientOcclusion, 0);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight) {
+		this.volumetricSunlight = Math.max(0, Math.min(100, volumetricSunlight));
 		this.ambientOcclusion = Math.max(0, Math.min(100, ambientOcclusion));
 		this.pointLights = pointLights == null ? PointLights.FOLLOW_SHADOWS : pointLights;
 		this.pointLightStrength = clampPercent(pointLightStrength);
@@ -114,7 +124,12 @@ public final class HdSettings {
 	}
 
 	public boolean postProcessing() {
-		return enabled && (bloom || colorGrading || fxaa || ambientOcclusion > 0);
+		return postProcessing(shadows && (terrainShading || modelShading));
+	}
+
+	public boolean postProcessing(boolean shadowsAvailable) {
+		return enabled && (bloom || colorGrading || fxaa || ambientOcclusion > 0
+				|| shadowsAvailable && shadows && sunStrength > 0 && volumetricSunlight > 0);
 	}
 
 	public boolean isModelShading() {
@@ -153,7 +168,8 @@ public final class HdSettings {
 		HdSettings that = (HdSettings) other;
 		return this.enabled == that.enabled
 				&& groundTextures == that.groundTextures && bloom == that.bloom
-				&& colorGrading == that.colorGrading && fxaa == that.fxaa && ambientOcclusion == that.ambientOcclusion && quality == that.quality
+				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality
+				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
 				&& this.water == that.water
@@ -171,6 +187,7 @@ public final class HdSettings {
 		result = 31 * result + (colorGrading ? 1 : 0);
 		result = 31 * result + (fxaa ? 1 : 0);
 		result = 31 * result + ambientOcclusion;
+		result = 31 * result + volumetricSunlight;
 		result = 31 * result + quality.hashCode();
 		result = 31 * result + (this.terrainShading ? 1 : 0);
 		result = 31 * result + (this.modelShading ? 1 : 0);
@@ -191,7 +208,7 @@ public final class HdSettings {
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength
 				+ ", groundTextures=" + groundTextures + ", bloom=" + bloom
-				+ ", ambientOcclusion=" + ambientOcclusion + ", grading=" + colorGrading + ", fxaa=" + fxaa + ", quality=" + quality
+				+ ", volumetricSunlight=" + volumetricSunlight + ", ambientOcclusion=" + ambientOcclusion + ", grading=" + colorGrading + ", fxaa=" + fxaa + ", quality=" + quality
 				+ ", sun=" + this.sunStrength
 				+ ", ambient=" + this.ambientStrength + "}";
 	}

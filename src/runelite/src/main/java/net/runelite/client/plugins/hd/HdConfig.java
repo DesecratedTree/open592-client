@@ -129,8 +129,16 @@ public interface HdConfig extends Config
 		return 0;
 	}
 
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "volumetricSunlight", name = "Volumetric sunlight", position = 14,
+		description = "Scatter sunlight through gaps in outdoor shadows. Requires shadows. Zero disables it.")
+	default int volumetricSunlight()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
-		description = "Adjust bloom resolution, ambient occlusion samples and the shadow caster limit.")
+		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()
 	{
 		return HdSettings.Quality.BALANCED;

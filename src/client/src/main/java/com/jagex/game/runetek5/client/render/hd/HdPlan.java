@@ -52,7 +52,7 @@ public final class HdPlan {
 				&& capabilities.supports(HdFeature.SHADOWS) && (terrain || models);
 		boolean lights = LIGHTS_IMPLEMENTED && settings.usePointLights()
 				&& capabilities.supports(HdFeature.LIGHTS) && (terrain || models || water);
-		boolean post = settings.postProcessing() && capabilities.supportsGpuShaders()
+		boolean post = settings.postProcessing(shadows) && capabilities.supportsGpuShaders()
 				&& capabilities.getMajorVersion() >= 3 && capabilities.isFramebufferObject();
 		return new HdPlan(terrain, models, water, shadows, lights, post);
 	}

@@ -22,6 +22,12 @@ Open **117 HD → Ambient occlusion** and try **50** for contact shading around 
 
 The effect runs before overlays and only uses geometry visible on screen. It skips frames with unsupported depth buffers or when the combined post-processing targets would exceed 64 MiB.
 
+## Volumetric sunlight
+
+Enable **Shadows** and either terrain or model shading in **117 HD**, then set **Volumetric sunlight** to **35**. Outdoor sunlight scatters through gaps in the shadow map. Set the slider to **0** (the default) to turn it off.
+
+Performance, Balanced, and High sample each camera ray 6, 10, and 16 times respectively. Higher settings reduce grain around light shafts. The effect shares the depth buffer and memory limit with ambient occlusion.
+
 ## Build and test
 
 ```sh

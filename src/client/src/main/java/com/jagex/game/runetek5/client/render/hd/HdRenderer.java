@@ -327,7 +327,7 @@ final class HdRenderer {
 		inScene = false;
 		if (post == null || !activePlan.postProcessing()) return;
 		try {
-			if (activeSettings.ambientOcclusion > 0) toolkit.copySceneProjection(post.projection);
+			if (activeSettings.ambientOcclusion > 0 || post.sunlight.ready()) toolkit.copySceneProjection(post.projection);
 			post.render(x, y, width, height, activeSettings);
 		} catch (RuntimeException | LinkageError error) {
 			releasePost();
@@ -545,6 +545,7 @@ final class HdRenderer {
 		sceneHeight = height;
 		wasReflecting = mirrorActive();
 		if (waterScene != null) waterScene.begin();
+		if (post != null) post.sunlight.reset();
 		if (activePlan != null && activePlan.isLights()) {
 			PlayerEntity player = SceneEntities.localPlayer();
 			if (player != null && GameState.current() == 30) {
@@ -584,6 +585,9 @@ final class HdRenderer {
 				if (caster.tileCulled && caster.isCurrent()) earlyShadows++;
 			}
 			this.shadowPasses++;
+			if (post != null && shadowCastersLast > 0 && HdVolumetricSunlight.enabled(activeSettings, activeEnvironment.getKind())) {
+				post.sunlight.prepare(cameraView, shadowView, shadowPass.getTexture(), activeEnvironment, activeSettings);
+			}
 			this.shadowSkipped += recorded - shadowCastersLast;
 			shadowStale = shadowSkipped - shadowBudgetDrops;
 		} catch (RuntimeException error) {

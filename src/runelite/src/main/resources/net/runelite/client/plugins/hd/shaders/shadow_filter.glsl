@@ -1,9 +1,9 @@
+#include "shadow_depth.glsl"
+
 // The map stores packed depth. Compare each nearest sample before filtering.
 float occluded(vec2 pixel, float receiver) {
 	vec4 sampleColor = texture2D(shadowMap, pixel / SHADOW_SIZE);
-	vec3 bytes = floor(sampleColor.rgb * 255.0 + 0.5);
-	float stored = dot(bytes, vec3(1.0, 1.0 / 255.0, 1.0 / 65025.0)) / 255.0;
-	return sampleColor.a > 0.5 && stored < receiver ? 1.0 : 0.0;
+	return shadowTest(sampleColor, receiver);
 }
 
 // Quadratic B-spline weights meet continuously at each texel boundary.
