@@ -2,22 +2,9 @@
 uniform vec4 skyHorizon;
 uniform float skyDrift;
 
-float cloudHash(vec2 p) {
-	p = mod(p, 32.0);
-	vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
-}
+#include "clouds.glsl"
 
-float cloudNoise(vec2 p) {
-	vec2 a = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(cloudHash(a), cloudHash(a + vec2(1.0, 0.0)), f.x),
-	           mix(cloudHash(a + vec2(0.0, 1.0)), cloudHash(a + 1.0), f.x), f.y);
-}
-
-vec3 atmosphere(vec3 ray) {
+vec3 atmosphere(vec3 ray, vec3 origin) {
 	// The finite map ends below the geometric horizon at normal camera pitches.
 	// Continue the haze down to that boundary without changing the sun direction.
 	float elevation = max(0.0, (0.34 - ray.y) / 1.34);
@@ -32,10 +19,11 @@ vec3 atmosphere(vec3 ray) {
 	if (skyHorizon.w > 1.5 && elevation > 0.01) {
 		// Flatten the perspective near the horizon to avoid high-frequency shimmer.
 		vec2 p = ray.xz * vec2(1.35, 1.85) / (elevation + 0.2) + vec2(skyDrift, 0.0);
+		if (cloudField.z > 0.0) p = cloudPosition(origin, ray);
 		float broad = cloudNoise(p);
-		float detail = 0.26 * cloudNoise(p * 2.0 + 7.0) + 0.13 * cloudNoise(p * 4.0)
+		float detail = 0.13 * cloudNoise(p * 4.0)
 			+ 0.06 * cloudNoise(p * 8.0 + 3.0);
-		float density = 0.55 * broad + detail;
+		float density = cloudBroad(p, broad) + detail;
 		float cover = smoothstep(0.43, 0.72, density) * smoothstep(0.01, 0.18, elevation);
 		vec3 cloud = mix(horizon * 0.75, vec3(0.97, 0.98, 1.0), light * (1.0 - 0.5 * broad));
 		cloud += sun * pow(facing, 8.0) * (1.0 - cover) * 0.65;

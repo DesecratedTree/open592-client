@@ -167,6 +167,14 @@ public interface HdConfig extends Config
 		return 0;
 	}
 
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "cloudShadows", name = "Cloud shadows", position = 19,
+		description = "Dim direct sunlight under drifting clouds. Requires Cloudy sky. Zero disables the effect.")
+	default int cloudShadows()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
 		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()

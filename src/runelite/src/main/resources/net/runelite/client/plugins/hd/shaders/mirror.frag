@@ -26,6 +26,7 @@ uniform float shadowStrength;
 
 #include "point_light.glsl"
 #include "light_grid.glsl"
+#include "clouds.glsl"
 #include "shadow_filter.glsl"
 
 vec3 localLights(vec3 normal) {
@@ -65,7 +66,7 @@ void main() {
 		bool ground = terrainScale != 0.0;
 		if (ground && n.y > 0.0) n = -n;
 		float diffuse = max(dot(n, ground ? -sunDir : modelSun), 0.0);
-		vec3 light = ambientColor + sunColor * diffuse * shadowVisibility(world) + localLights(n);
+		vec3 light = ambientColor + sunColor * diffuse * shadowVisibility(world) * cloudLight(world, sunDir) + localLights(n);
 		rgb = mix(gl_Fog.color.rgb, rgb * surfaceGain * light, fogAmount);
 	}
 	gl_FragColor = vec4(rgb, 1.0);

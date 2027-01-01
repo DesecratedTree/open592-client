@@ -37,12 +37,13 @@ vec3 pointLight(vec3 normal, vec3 worldPos, vec4 lightWorld, vec3 colour, float 
 	return colour * (ndl * attenuation);
 }
 
+#include "clouds.glsl"
 #include "shadow_filter.glsl"
 
 void main() {
 	vec4 texel = texture2D(terrainTex, gl_TexCoord[0].xy);
 	vec3 normal = normalize(vModelNormal);
-	float diffuse = max(dot(normal, normalize(modelSun)), 0.0) * shadowVisibility(vModelWorldPos);
+	float diffuse = max(dot(normal, normalize(modelSun)), 0.0) * shadowVisibility(vModelWorldPos) * cloudLight(vModelWorldPos, sunDir);
 	vec3 litByPoints = vec3(0.0);
 	if (hdLightCount > 0) {
 		litByPoints += pointLight(normal, vModelWorldPos, hdLightPos0, hdLightColour0, hdLightPos0.w);

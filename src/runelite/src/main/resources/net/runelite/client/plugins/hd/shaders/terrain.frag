@@ -61,6 +61,7 @@ vec4 surfaceColour(vec2 uv) {
 	return mixed;
 }
 
+#include "clouds.glsl"
 #include "shadow_filter.glsl"
 
 float highlight(vec3 eye, vec3 incident, vec3 normal) {
@@ -121,7 +122,7 @@ void main() {
 	vec3 eye = normalize(vTerrainViewPos * gl_NormalMatrix);
 	vec3 sun = normalize(sunDir);
 	float diffuse = max(dot(normal, sun), 0.0);
-	float direct = (diffuse + highlight(eye, sun, normal)) * shadowVisibility(vTerrainPos);
+	float direct = (diffuse + highlight(eye, sun, normal)) * shadowVisibility(vTerrainPos) * cloudLight(vTerrainPos, sunDir);
 	vec3 viewNormal = normalize(cross(dFdx(vTerrainViewPos), dFdy(vTerrainViewPos)));
 	if (dot(viewNormal, -vTerrainViewPos) < 0.0) {
 		viewNormal = -viewNormal;

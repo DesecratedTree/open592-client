@@ -501,7 +501,8 @@ final class HdRenderer {
 		geometry.run();
 	}
 
-	void prepareMirrorLighting(HdMirrorLighting lighting) {
+	void prepareMirrorLighting(HdMirrorLighting lighting, HdProgram mirror) {
+		mirror.setClouds(sky == null ? null : sky.clouds);
 		boolean shadows = activePlan.isShadows() && shadowReady && shadowPass != null && shadowView != null;
 		lighting.begin(shadows ? shadowView : null, shadows ? shadowPass.getTexture() : 0);
 	}
@@ -620,6 +621,7 @@ final class HdRenderer {
 			this.shadowPasses++;
 			if (post != null && shadowCastersLast > 0 && HdVolumetricSunlight.enabled(activeSettings, activeEnvironment.getKind())) {
 				post.sunlight.prepare(cameraView, shadowView, shadowPass.getTexture(), activeEnvironment, activeSettings);
+				post.sunlight.clouds = sky == null ? null : sky.clouds;
 			}
 			this.shadowSkipped += recorded - shadowCastersLast;
 			shadowStale = shadowSkipped - shadowBudgetDrops;
@@ -752,7 +754,10 @@ final class HdRenderer {
 						Class4_Sub1_Sub11.aLong107, this.capabilities.isCubeMap() && (effect == 8 || effect == 9), flat, materialId, snapshot, groundLights(layer.hdPlane()),
 						() -> {
 							if (sky != null) sky.apply(waterProgram);
-							else waterProgram.setAtmosphere(0, 0, 0);
+							else {
+								waterProgram.setAtmosphere(0, 0, 0);
+								waterProgram.setClouds(null);
+							}
 							drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
 						});
 				if (!flat && post != null) post.mist.transparentWater = true;
@@ -831,6 +836,7 @@ final class HdRenderer {
 				pack.bindChoices(activeEnvironment, layer.hdPlane());
 			}
 			this.terrainProgram.bind();
+			this.terrainProgram.setClouds(sky == null ? null : sky.clouds);
 			this.terrainProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, normals == null);
 			boolean path = HdTerrainMaterial.pathOverlay(materialId, material != null);
 			this.terrainProgram.setTerrainMaterial(normalStrength, texelSize, normals != null,
@@ -944,6 +950,7 @@ final class HdRenderer {
 				shadowActive = true;
 			}
 			this.modelProgram.bind();
+			this.modelProgram.setClouds(sky == null ? null : sky.clouds);
 			this.modelProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, false);
 			this.modelProgram.setModelTransform(worldMatrix);
 			this.modelProgram.setShadow(shadowActive ? this.shadowView : null);

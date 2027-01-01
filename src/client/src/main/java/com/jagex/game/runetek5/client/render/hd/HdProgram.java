@@ -45,6 +45,7 @@ final class HdProgram {
 	private final int skyLocation, sceneColour, sceneDepth, waterRect, waterViewport;
 	private final int hasSkyLocation;
 	private final int skyHorizon, skyDrift;
+	private final int cloudField, cloudEye;
 
 	private final int sunDirectionLocation;
 
@@ -112,6 +113,8 @@ final class HdProgram {
 		this.hasSkyLocation = OpenGL.glGetUniformLocationARB(handle, "hasSky");
 		skyHorizon = OpenGL.glGetUniformLocationARB(handle, "skyHorizon");
 		skyDrift = OpenGL.glGetUniformLocationARB(handle, "skyDrift");
+		cloudField = uniform("cloudField");
+		cloudEye = uniform("cloudEye");
 		this.texelSizeLocation = OpenGL.glGetUniformLocationARB(handle, "texelSize");
 		this.sunDirectionLocation = OpenGL.glGetUniformLocationARB(handle, "sunDir");
 		this.sunColourLocation = OpenGL.glGetUniformLocationARB(handle, "sunColor");
@@ -357,6 +360,16 @@ final class HdProgram {
 			uniform3f(this.ambientColourLocation, ambient * env.getAmbientTintR(),
 				ambient * env.getAmbientTintG(), ambient * env.getAmbientTintB());
 		}
+	}
+
+	void setClouds(HdCloudShadows clouds) {
+		if (cloudField < 0) return;
+		if (clouds == null || clouds.strength == 0) {
+			uniform3f(cloudField, 0, 0, 0);
+			return;
+		}
+		uniform3f(cloudField, clouds.x, clouds.z, clouds.strength);
+		if (cloudEye >= 0) uniform3f(cloudEye, clouds.eyeX, clouds.eyeY, clouds.eyeZ);
 	}
 
 	void setAtmosphere(int rgb, float mode, float drift) {

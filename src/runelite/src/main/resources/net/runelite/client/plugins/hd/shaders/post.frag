@@ -52,6 +52,12 @@ float occlusion() {
 #include "shadow_depth.glsl"
 
 uniform sampler2D sunDepth;
+#include "clouds.glsl"
+uniform vec3 cloudEye;
+uniform vec3 cloudSun;
+uniform vec3 cloudX;
+uniform vec3 cloudY;
+uniform vec3 cloudZ;
 uniform int sunSteps;
 uniform vec3 sunScatter;
 uniform vec4 cameraRay;
@@ -111,6 +117,11 @@ vec3 scatteredSunlight() {
 	}
 	float facing = max(0.0, -dot(normalize(lightDepth.xyz), ray));
 	float phase = 0.55 + 1.45 * pow(facing, 6.0);
+	// One midpoint sample attenuates the shaft without re-evaluating clouds at every step.
+	if (cloudField.z > 0.0) {
+		vec3 worldRay = vec3(dot(cloudX, ray), dot(cloudY, ray), dot(cloudZ, ray));
+		lit *= cloudLight(cloudEye + worldRay * (0.5 * distanceToSurface), cloudSun);
+	}
 	return sunScatter * (lit / float(sunSteps)) * phase * (1.0 - exp(-distanceToSurface * 0.00009));
 }
 

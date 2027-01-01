@@ -117,7 +117,7 @@ void main() {
 	if (skyHorizon.w > 0.5) {
 		// Distant sky detail integrates across more wavelets than nearby scenery.
 		vec3 skyNormal = normalize(vec3(ripple.x * 0.32, -1.0, ripple.y * 0.32));
-		sky = atmosphere(reflect(-view, skyNormal));
+		sky = atmosphere(reflect(-view, skyNormal), waterPosition);
 	}
 	else if (hasSky != 0) sky = textureCube(skyCube, ray).rgb;
 	bool resolved = waterRect.z > 0.0 && flatTint.r == 0.0;
@@ -148,13 +148,14 @@ void main() {
 		foam = 0.0;
 		body = tint.rgb * flatTint;
 	}
-	vec3 light = ambientColor + sunColor * max(sunDir.y, 0.0);
+	vec3 directSun = sunColor * cloudLight(waterPosition, sunDir);
+	vec3 light = ambientColor + directSun * max(sunDir.y, 0.0);
 	// Light the procedural slopes from the sun direction so crests stay
 	// visible from overhead views that have no sky cube to distort.
 	vec2 sunFlat = normalize(sunDir.xz + vec2(1e-4));
 	float crest = flatSurface ? 0.0 : dot(ripple, sunFlat);
 	vec3 crestLight = vec3(1.0) + crest * vec3(1.4, 1.3, 1.05);
-	vec3 colour = mix(body * light * crestLight, sky * (1.0 + crest * 1.2), fresnel) + sunColor * glint;
+	vec3 colour = mix(body * light * crestLight, sky * (1.0 + crest * 1.2), fresnel) + directSun * glint;
 	if (gridOrigin.z > 0.0) {
 		vec2 tile = waterPosition.xz / 128.0 - gridOrigin.xy;
 		if (all(greaterThanEqual(tile, vec2(0.0))) && all(lessThan(tile, vec2(40.0)))) {

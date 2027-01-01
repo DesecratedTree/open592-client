@@ -22,6 +22,12 @@ In **117 HD → Sky**, choose **Clear** for a sunlit gradient or **Cloudy** for 
 
 **Native** is the default. Interiors, underwater views, and areas with custom skyboxes keep their original backgrounds.
 
+### Cloud shadows
+
+Choose **Cloudy** and try **Cloud shadows** at **40**. Moving clouds soften direct sunlight on HD terrain, shaded models, water, and reflections. Higher values block more sunlight. Local lights and ambient lighting keep their original strength.
+
+The effect works independently of **Shadows**. Set the slider to **0** (the default) to restore the original sky and lighting. Clear skies and native skyboxes ignore the slider.
+
 ## Fog and ground mist
 
 In **117 HD**, enable **Custom fog color** and pick a **Fog color**. The color applies to distance fog, the horizon, and ground mist. Turn off the override to restore the current region’s color. Underwater fog keeps its native color.

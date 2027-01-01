@@ -9,6 +9,9 @@ final class HdVolumetricSunlight {
 	private final int sampler, steps, tint, u, v, depth;
 	private final float[] rows = new float[12];
 	private int texture;
+	HdCloudShadows clouds;
+	private final int cloudSun, cloudX, cloudY, cloudZ;
+	private float sunX, sunY, sunZ;
 	private float red, green, blue;
 	int frames;
 
@@ -20,6 +23,10 @@ final class HdVolumetricSunlight {
 		u = program.uniform("lightU");
 		v = program.uniform("lightV");
 		depth = program.uniform("lightDepth");
+		cloudSun = program.uniform("cloudSun");
+		cloudX = program.uniform("cloudX");
+		cloudY = program.uniform("cloudY");
+		cloudZ = program.uniform("cloudZ");
 	}
 
 	static boolean enabled(HdSettings options, HdEnvironment.Kind kind) {
@@ -35,11 +42,14 @@ final class HdVolumetricSunlight {
 		}
 	}
 
-	void reset() { texture = 0; }
+	void reset() { texture = 0; clouds = null; }
 	boolean ready() { return texture != 0; }
 
 	void prepare(float[] camera, HdShadowMap.ShadowView view, int map, HdEnvironment env, HdSettings options) {
 		texture = map;
+	sunX = view.getSunX();
+	sunY = view.getSunY();
+	sunZ = view.getSunZ();
 		float strength = options.volumetricSunlight * 0.01f * options.getSunStrength() * 0.01f * env.getEffectiveSunScale();
 		red = strength * env.getSunTintR();
 		green = strength * env.getSunTintG();
@@ -65,6 +75,14 @@ final class HdVolumetricSunlight {
 		boolean active = hasDepth && ready();
 		program.uniform1i(steps, active ? samples(quality) : 0);
 		if (!active) return;
+		program.setClouds(clouds);
+		if (clouds != null && clouds.strength > 0) {
+			float[] m = clouds.rotation;
+			program.uniform3f(cloudSun, sunX, sunY, sunZ);
+			program.uniform3f(cloudX, m[0], m[1], m[2]);
+			program.uniform3f(cloudY, m[3], m[4], m[5]);
+			program.uniform3f(cloudZ, m[6], m[7], m[8]);
+		}
 		upload(u, 0);
 		upload(v, 4);
 		upload(depth, 8);

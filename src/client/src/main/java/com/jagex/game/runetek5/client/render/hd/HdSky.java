@@ -8,6 +8,7 @@ import org.lwjgl.opengl.GL20;
 /** Outdoor background drawn after the native clear, before opaque and transparent geometry. */
 final class HdSky {
 	private final HdProgram program;
+	final HdCloudShadows clouds = new HdCloudShadows();
 	private final int right, down, forward;
 	private final int[] viewport = new int[4];
 	private int horizon;
@@ -33,6 +34,7 @@ final class HdSky {
 
 	void begin(HdSettings options, HdEnvironment env, boolean customBackground, int colour, long millis) {
 		mode = 0;
+		clouds.strength = 0;
 		if (!eligible(options.sky, env.getKind(), customBackground)) return;
 		horizon = colour;
 		mode = options.sky == HdSettings.Sky.CLOUDY ? 2 : 1;
@@ -48,6 +50,7 @@ final class HdSky {
 			mode = 0;
 			return;
 		}
+		if (mode == 2) clouds.prepare(options, env, camera, drift);
 		int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_VIEWPORT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
 		try {
@@ -84,6 +87,7 @@ final class HdSky {
 
 	void apply(HdProgram target) {
 		target.setAtmosphere(horizon, mode, drift);
+	target.setClouds(clouds);
 	}
 
 	void destroy() {

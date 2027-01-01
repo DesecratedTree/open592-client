@@ -66,7 +66,7 @@ final class HdWaterMirror {
 		if (height == HdWaterLevels.NONE || ready && (first == height || second != HdWaterLevels.NONE)) return;
 		frustum.set(projection, view, height);
 		render(height, () -> {
-			renderer.prepareMirrorLighting(lighting);
+			renderer.prepareMirrorLighting(lighting, program);
 			Class65[] planes = Class16_Sub1_Sub6.aClass65Array4;
 			int start = 0;
 			for (int p = 0; p < scene.ground.length; p++) {
