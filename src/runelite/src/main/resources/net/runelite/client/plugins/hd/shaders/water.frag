@@ -91,6 +91,8 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 	return sky;
 }
 
+#include "atmosphere.glsl"
+
 void main() {
 	float footprint = max(length(dFdx(surface)), length(dFdy(surface)));
 	// A slower, wider flow field bends all three wave bands. Different
@@ -112,7 +114,12 @@ void main() {
 	float edge = 1.0 - clamp(abs(dot(view, n)), 0.0, 1.0);
 	float fresnel = mix(0.12, 1.0, edge * edge);
 	vec3 sky = mix(gl_Fog.color.rgb, vec3(0.29, 0.53, 0.79), clamp(-ray.y, 0.0, 1.0));
-	if (hasSky != 0) sky = textureCube(skyCube, ray).rgb;
+	if (skyHorizon.w > 0.5) {
+		// Distant sky detail integrates across more wavelets than nearby scenery.
+		vec3 skyNormal = normalize(vec3(ripple.x * 0.32, -1.0, ripple.y * 0.32));
+		sky = atmosphere(reflect(-view, skyNormal));
+	}
+	else if (hasSky != 0) sky = textureCube(skyCube, ray).rgb;
 	bool resolved = waterRect.z > 0.0 && flatTint.r == 0.0;
 	if (waterRect.z > 0.0) {
 		// Use screen-space hits only behind gaps in the planar view.

@@ -16,6 +16,12 @@ For rs-majula, check `server.host` and `server.port` in [config/majula.propertie
 gradle runMajula
 ```
 
+## Sky
+
+In **117 HD → Sky**, choose **Clear** for a sunlit gradient or **Cloudy** for drifting clouds. Both follow the camera and use the region’s horizon color. Enable **Water** to reflect the same sky between scenery reflections.
+
+**Native** is the default. Interiors, underwater views, and areas with custom skyboxes keep their original backgrounds.
+
 ## Ambient occlusion
 
 Open **117 HD → Ambient occlusion** and try **50** for contact shading around walls, steps, and scenery. Set it to **0** (the default) to turn it off. Rendering quality controls the number of depth samples. Performance uses 6, Balanced uses 10, and High uses 16.

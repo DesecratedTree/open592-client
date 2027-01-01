@@ -12,6 +12,8 @@ import org.lwjgl.opengl.GL13;
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.buffer.ElementsBufferGL;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
+import com.jagex.game.runetek5.cache.node.GlMemoryPool;
+import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.client.cycle.GameState;
 import com.jagex.game.runetek5.client.scene.SceneAccess;
 import com.jagex.game.runetek5.client.scene.SceneEntities;
@@ -62,6 +64,7 @@ final class HdRenderer {
 	private HdProgram modelProgram;
 
 	private HdProgram waterProgram;
+	private HdSky sky;
 
 	private HdShadowPass shadowPass;
 	private final HdShadowSelection selection = new HdShadowSelection();
@@ -130,7 +133,7 @@ final class HdRenderer {
 			requested = HdSettings.DISABLED;
 		}
 		if (!(candidate instanceof GlToolkit)) {
-			if (this.toolkit != null || this.terrainProgram != null || this.modelProgram != null || this.waterProgram != null) {
+			if (this.toolkit != null || this.terrainProgram != null || this.modelProgram != null || this.waterProgram != null || sky != null) {
 				releaseProgram();
 				this.toolkit = null;
 				this.capabilities = HdCapabilities.NONE;
@@ -149,6 +152,7 @@ final class HdRenderer {
 		}
 		GlToolkit gl = (GlToolkit) candidate;
 		if (gl != this.toolkit) {
+			sky = null;
 			lightAtlas = null;
 			// A replacement context owns fresh GL objects; the old handles died with it.
 			waterScene = null;
@@ -282,6 +286,16 @@ final class HdRenderer {
 			waterScene.destroy();
 			waterScene = null;
 		}
+		if (!plan.isSky()) {
+			releaseSky();
+		} else if (sky == null) {
+			try {
+				sky = new HdSky();
+			} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
+				plan = plan.withoutSky();
+				System.err.println("[117hd] atmospheric sky unavailable: " + error);
+			}
+		}
 		if (!plan.postProcessing()) {
 			releasePost();
 		} else if (post == null) {
@@ -307,6 +321,11 @@ final class HdRenderer {
 		}
 		this.activePlan = plan;
 		this.status = plan.isAnyEnabled() ? "active (" + plan.describe() + ")" : "unavailable: requested effects";
+	}
+
+	private void releaseSky() {
+		if (sky != null) sky.destroy();
+		sky = null;
 	}
 
 	private void releasePost() {
@@ -383,6 +402,7 @@ final class HdRenderer {
 			+ " staleTerrain=" + staleTerrain + " stalePositions=" + stalePositions + " solids=" + solidCasters
 			+ " offscreenDraws=" + offscreenDraws + " streamed=" + streamedCasters
 			+ " outsideShadow=" + outsideShadow
+			+ (sky == null ? "" : " skyFrames=" + sky.frames)
 			+ " uniformWrites=" + (writes(terrainProgram) + writes(modelProgram) + writes(waterProgram))
 			+ " uniformReuses=" + (reuses(terrainProgram) + reuses(modelProgram) + reuses(waterProgram))
 			+ (ground == null ? "" : " groundDraws=" + ground.draws())
@@ -544,6 +564,12 @@ final class HdRenderer {
 		sceneWidth = width;
 		sceneHeight = height;
 		wasReflecting = mirrorActive();
+		if (sky != null) {
+			sky.begin(activeSettings, activeEnvironment, GlMemoryPool.aClass242_1 != null,
+					Js5MasterIndex.anInt6110, Class4_Sub1_Sub11.aLong107);
+			sky.draw(activeSettings, activeEnvironment, gl.aClass31_Sub1_4.method5161(),
+					gl.anInt2309, gl.anInt2294, left, top, width, height);
+		}
 		if (waterScene != null) waterScene.begin();
 		if (post != null) post.sunlight.reset();
 		if (activePlan != null && activePlan.isLights()) {
@@ -717,7 +743,11 @@ final class HdRenderer {
 				}
 				HdWater.draw(this.waterProgram, this.activeSettings, this.activeEnvironment,
 						Class4_Sub1_Sub11.aLong107, this.capabilities.isCubeMap() && (effect == 8 || effect == 9), flat, materialId, snapshot, groundLights(layer.hdPlane()),
-						() -> drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer)));
+						() -> {
+							if (sky != null) sky.apply(waterProgram);
+							else waterProgram.setAtmosphere(0, 0, 0);
+							drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
+						});
 				this.waterDraws++;
 				if (flat) flatWaterDraws++;
 				lastWaterId = materialId;
@@ -952,6 +982,7 @@ final class HdRenderer {
 	}
 
 	private void releaseProgram() {
+		releaseSky();
 		if (lightAtlas != null) lightAtlas.destroy();
 		lightAtlas = null;
 		animation.clear();
@@ -1029,6 +1060,7 @@ final class HdRenderer {
 	}
 
 	void resetForTest() {
+		sky = null;
 		lightAtlas = null;
 		waterScene = null;
 		post = null;

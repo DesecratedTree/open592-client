@@ -22,6 +22,10 @@ public final class HdSettings {
 		}
 	}
 
+	public enum Sky { NATIVE, CLEAR, CLOUDY }
+
+	public final Sky sky;
+
 	public enum PointLights { FOLLOW_SHADOWS, ON, OFF }
 
 	public final PointLights pointLights;
@@ -87,6 +91,16 @@ public final class HdSettings {
 			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
 			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, Sky.NATIVE);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky) {
+		this.sky = sky == null ? Sky.NATIVE : sky;
 		this.volumetricSunlight = Math.max(0, Math.min(100, volumetricSunlight));
 		this.ambientOcclusion = Math.max(0, Math.min(100, ambientOcclusion));
 		this.pointLights = pointLights == null ? PointLights.FOLLOW_SHADOWS : pointLights;
@@ -168,7 +182,7 @@ public final class HdSettings {
 		HdSettings that = (HdSettings) other;
 		return this.enabled == that.enabled
 				&& groundTextures == that.groundTextures && bloom == that.bloom
-				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality
+				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality && sky == that.sky
 				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
@@ -189,6 +203,7 @@ public final class HdSettings {
 		result = 31 * result + ambientOcclusion;
 		result = 31 * result + volumetricSunlight;
 		result = 31 * result + quality.hashCode();
+		result = 31 * result + sky.hashCode();
 		result = 31 * result + (this.terrainShading ? 1 : 0);
 		result = 31 * result + (this.modelShading ? 1 : 0);
 		result = 31 * result + (this.water ? 1 : 0);
@@ -203,7 +218,7 @@ public final class HdSettings {
 	@Override
 	public String toString() {
 		return "HdSettings{enabled=" + this.enabled
-				+ ", terrain=" + this.terrainShading
+				+ ", sky=" + sky + ", terrain=" + this.terrainShading
 				+ ", models=" + this.modelShading
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength

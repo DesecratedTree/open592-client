@@ -26,6 +26,7 @@ public final class HdShaderSource {
 
 	public static final String SHADOW_FRAGMENT = "net/runelite/client/plugins/hd/shaders/shadow.frag";
 
+	public static final String SKY_FRAGMENT = "net/runelite/client/plugins/hd/shaders/sky.frag";
 	public static final String POST_VERTEX = "net/runelite/client/plugins/hd/shaders/post.vert";
 
 	public static final String POST_FRAGMENT = "net/runelite/client/plugins/hd/shaders/post.frag";
@@ -49,6 +50,10 @@ public final class HdShaderSource {
 				output.write(buffer, 0, read);
 			}
 			String source = new String(output.toByteArray(), UTF_8);
+			if (source.contains("#include \"atmosphere.glsl\"")) {
+				source = source.replace("#include \"atmosphere.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/atmosphere.glsl"));
+			}
 			if (source.contains("#include \"light_grid.glsl\"")) {
 				source = source.replace("#include \"light_grid.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/light_grid.glsl"));

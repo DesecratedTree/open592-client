@@ -16,7 +16,7 @@ public final class HdPlan {
 	private static final boolean SHADOWS_IMPLEMENTED = true;
 	private static final boolean LIGHTS_IMPLEMENTED = true;
 
-	public static final HdPlan NONE = new HdPlan(false, false, false, false, false, false);
+	public static final HdPlan NONE = new HdPlan(false, false, false, false, false, false, false);
 
 	private final boolean terrain;
 
@@ -28,8 +28,10 @@ public final class HdPlan {
 
 	private final boolean lights;
 	private final boolean post;
+	private final boolean sky;
 
-	private HdPlan(boolean terrain, boolean models, boolean water, boolean shadows, boolean lights, boolean post) {
+	private HdPlan(boolean terrain, boolean models, boolean water, boolean shadows, boolean lights, boolean post, boolean sky) {
+		this.sky = sky;
 		this.post = post;
 		this.terrain = terrain;
 		this.models = models;
@@ -54,7 +56,16 @@ public final class HdPlan {
 				&& capabilities.supports(HdFeature.LIGHTS) && (terrain || models || water);
 		boolean post = settings.postProcessing(shadows) && capabilities.supportsGpuShaders()
 				&& capabilities.getMajorVersion() >= 3 && capabilities.isFramebufferObject();
-		return new HdPlan(terrain, models, water, shadows, lights, post);
+		boolean sky = settings.sky != HdSettings.Sky.NATIVE && capabilities.supportsGpuShaders();
+		return new HdPlan(terrain, models, water, shadows, lights, post, sky);
+	}
+
+	boolean isSky() {
+		return sky;
+	}
+
+	HdPlan withoutSky() {
+		return new HdPlan(terrain, models, water, shadows, lights, post, false);
 	}
 
 	public boolean isTerrain() {
@@ -66,7 +77,7 @@ public final class HdPlan {
 	}
 
 	HdPlan withoutWater() {
-		return new HdPlan(terrain, models, false, shadows, lights && (terrain || models), post);
+		return new HdPlan(terrain, models, false, shadows, lights && (terrain || models), post, sky);
 	}
 
 	public boolean isWater() {
@@ -86,7 +97,7 @@ public final class HdPlan {
 		if (!this.shadows) {
 			return this;
 		}
-		return new HdPlan(this.terrain, this.models, this.water, false, this.lights, post);
+		return new HdPlan(this.terrain, this.models, this.water, false, this.lights, post, sky);
 	}
 
 	boolean postProcessing() {
@@ -94,11 +105,11 @@ public final class HdPlan {
 	}
 
 	HdPlan withoutPost() {
-		return new HdPlan(terrain, models, water, shadows, lights, false);
+		return new HdPlan(terrain, models, water, shadows, lights, false, sky);
 	}
 
 	public boolean isAnyEnabled() {
-		return this.terrain || this.models || this.water || this.shadows || this.lights || post;
+		return this.terrain || this.models || this.water || this.shadows || this.lights || post || sky;
 	}
 
 	public String describe() {
@@ -109,6 +120,7 @@ public final class HdPlan {
 		append(builder, "shadows", this.shadows);
 		append(builder, "lights", this.lights);
 		append(builder, "post", post);
+		append(builder, "sky", sky);
 		return builder.toString();
 	}
 
@@ -136,7 +148,8 @@ public final class HdPlan {
 				&& this.water == that.water
 				&& this.shadows == that.shadows
 				&& this.lights == that.lights
-				&& this.post == that.post;
+				&& this.post == that.post
+				&& sky == that.sky;
 	}
 
 	@Override
@@ -146,7 +159,8 @@ public final class HdPlan {
 		result = 31 * result + (this.water ? 1 : 0);
 		result = 31 * result + (this.shadows ? 1 : 0);
 		result = 31 * result + (this.lights ? 1 : 0);
-		return 31 * result + (post ? 1 : 0);
+		result = 31 * result + (post ? 1 : 0);
+		return 31 * result + (sky ? 1 : 0);
 	}
 
 	@Override

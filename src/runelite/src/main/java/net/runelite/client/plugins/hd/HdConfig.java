@@ -137,6 +137,13 @@ public interface HdConfig extends Config
 		return 0;
 	}
 
+	@ConfigItem(keyName = "sky", name = "Sky", position = 15,
+		description = "Outdoor sky and water reflections. Native preserves the original background.")
+	default HdSettings.Sky sky()
+	{
+		return HdSettings.Sky.NATIVE;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
 		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()

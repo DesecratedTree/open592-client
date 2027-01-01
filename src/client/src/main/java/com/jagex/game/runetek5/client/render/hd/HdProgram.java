@@ -44,6 +44,7 @@ final class HdProgram {
 	private int uploadedStrength = -1;
 	private final int skyLocation, sceneColour, sceneDepth, waterRect, waterViewport;
 	private final int hasSkyLocation;
+	private final int skyHorizon, skyDrift;
 
 	private final int sunDirectionLocation;
 
@@ -109,6 +110,8 @@ final class HdProgram {
 		waterViewport = uniform("waterViewport");
 		this.skyLocation = OpenGL.glGetUniformLocationARB(handle, "skyCube");
 		this.hasSkyLocation = OpenGL.glGetUniformLocationARB(handle, "hasSky");
+		skyHorizon = OpenGL.glGetUniformLocationARB(handle, "skyHorizon");
+		skyDrift = OpenGL.glGetUniformLocationARB(handle, "skyDrift");
 		this.texelSizeLocation = OpenGL.glGetUniformLocationARB(handle, "texelSize");
 		this.sunDirectionLocation = OpenGL.glGetUniformLocationARB(handle, "sunDir");
 		this.sunColourLocation = OpenGL.glGetUniformLocationARB(handle, "sunColor");
@@ -354,6 +357,11 @@ final class HdProgram {
 			uniform3f(this.ambientColourLocation, ambient * env.getAmbientTintR(),
 				ambient * env.getAmbientTintG(), ambient * env.getAmbientTintB());
 		}
+	}
+
+	void setAtmosphere(int rgb, float mode, float drift) {
+		uniform4f(skyHorizon, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, mode);
+		uniform1f(skyDrift, drift);
 	}
 
 	void setLightGrid(int x, int z, float gain) {
