@@ -6,7 +6,7 @@ import org.lwjgl.opengl.GL13;
 /** Projects camera rays directly into the current shadow map, without a second scene pass. */
 final class HdVolumetricSunlight {
 	private final HdProgram program;
-	private final int sampler, steps, tint, ray, u, v, depth;
+	private final int sampler, steps, tint, u, v, depth;
 	private final float[] rows = new float[12];
 	private int texture;
 	private float red, green, blue;
@@ -17,7 +17,6 @@ final class HdVolumetricSunlight {
 		sampler = program.uniform("sunDepth");
 		steps = program.uniform("sunSteps");
 		tint = program.uniform("sunScatter");
-		ray = program.uniform("cameraRay");
 		u = program.uniform("lightU");
 		v = program.uniform("lightV");
 		depth = program.uniform("lightDepth");
@@ -62,16 +61,10 @@ final class HdVolumetricSunlight {
 				- scale * (x * view.getCentreX() + y * view.getCentreY() + z * view.getCentreZ());
 	}
 
-	void bind(boolean hasDepth, HdSettings.Quality quality, float[] p, int[] viewport,
-			int left, int bottom, int width, int height) {
-		boolean active = hasDepth && ready() && p[0] != 0;
+	void bind(boolean hasDepth, HdSettings.Quality quality) {
+		boolean active = hasDepth && ready();
 		program.uniform1i(steps, active ? samples(quality) : 0);
 		if (!active) return;
-		// The world rectangle can be offset inside the toolkit viewport. Native Y points down.
-		float sx = 2f / viewport[2], sy = 2f / viewport[3];
-		program.uniform4f(ray, width * sx / p[0], -height * sy / p[5],
-				((left - viewport[0]) * sx - 1 + p[8]) / p[0],
-				-((bottom - viewport[1]) * sy - 1 + p[9]) / p[5]);
 		upload(u, 0);
 		upload(v, 4);
 		upload(depth, 8);

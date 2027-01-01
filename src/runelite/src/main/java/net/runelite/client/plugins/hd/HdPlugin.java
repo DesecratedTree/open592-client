@@ -73,6 +73,7 @@ public class HdPlugin extends Plugin
 			config.sunStrength(),
 			config.ambientStrength(),
 			config.groundTextures(), config.bloom(), config.colorGrading(), config.fxaa(), config.quality(),
-			config.pointLights(), config.pointLightStrength(), config.ambientOcclusion(), config.volumetricSunlight(), config.sky());
+			config.pointLights(), config.pointLightStrength(), config.ambientOcclusion(), config.volumetricSunlight(), config.sky(),
+			config.customFogColor() ? config.fogColor().getRGB() & 0xffffff : HdSettings.NATIVE_FOG, config.groundMist());
 	}
 }

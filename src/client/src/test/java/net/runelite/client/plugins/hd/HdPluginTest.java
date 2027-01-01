@@ -47,6 +47,20 @@ class HdPluginTest {
 	}
 
 	@Test
+	void mapsFogPickerWithoutConfusingWhiteWithNative() {
+		for (int rgb : new int[] {0, 0xabcdef, 0xffffff}) {
+			HdSettings options = HdPlugin.settingsFrom(new HdConfig() {
+				@Override public boolean customFogColor() { return true; }
+				@Override public java.awt.Color fogColor() { return new java.awt.Color(rgb); }
+				@Override public int groundMist() { return 42; }
+			}, true);
+			assertEquals(rgb, options.fogColor);
+			assertEquals(42, options.groundMist);
+		}
+		assertEquals(HdSettings.NATIVE_FOG, HdPlugin.settingsFrom(new HdConfig() {}, true).fogColor);
+	}
+
+	@Test
 	void mapsIndependentLightsAndStrength() {
 		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
 			@Override public boolean shadows() { return false; }

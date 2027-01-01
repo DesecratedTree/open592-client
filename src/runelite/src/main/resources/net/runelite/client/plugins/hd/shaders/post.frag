@@ -59,6 +59,36 @@ uniform vec4 lightU;
 uniform vec4 lightV;
 uniform vec4 lightDepth;
 
+uniform vec4 mistProfile;
+uniform vec2 mistStrength; // density and transparent water presence
+
+// Integral of a linear density ramp. The mist thins to zero three tiles
+// above the ground and maintains constant density below the ground reference.
+float mistIntegral(float h) {
+	float t = clamp(h, 0.0, 384.0);
+	return min(h, 0.0) + t * (1.0 - t / 768.0);
+}
+
+float groundMist() {
+	float z = texture2D(worldDepth, uv).r;
+	if (z >= 1.0 && mistStrength.y == 0.0) return 0.0;
+	vec3 ray = vec3(uv * cameraRay.xy + cameraRay.zw, 1.0);
+	float start = mistProfile.w;
+	float slope = dot(ray, mistProfile.xyz);
+	// Transparent water leaves the bed depth, or clear depth beyond the bed.
+	// End those descending rays just below the ground reference so the edge
+	// of the underwater mesh does not show through the mist.
+	float depth = eyeDepth(min(z, 0.999999));
+	if (mistStrength.y > 0.0 && slope < 0.0 && start > 0.0)
+		depth = min(depth, (start + 64.0) / -slope);
+	else if (z >= 1.0) return 0.0;
+	float delta = slope * depth;
+	float density = abs(delta) < 0.5 ? clamp(1.0 - start / 384.0, 0.0, 1.0)
+		: (mistIntegral(start + delta) - mistIntegral(start)) / delta;
+	float path = max(0.0, length(ray) * depth - 128.0);
+	return 1.0 - exp(-mistStrength.x * max(0.0, density) * path / 1450.0);
+}
+
 vec3 scatteredSunlight() {
 	float z = texture2D(worldDepth, uv).r;
 	vec3 ray = vec3(uv * cameraRay.xy + cameraRay.zw, 1.0);
@@ -152,6 +182,7 @@ void main() {
 	vec3 c = raw.rgb;
 	if (fxaa != 0) c = smoothEdge(c);
 	if (aoPairs > 0) c *= occlusion();
+	if (mistStrength.x > 0.0) c = mix(c, gl_Fog.color.rgb, groundMist());
 	if (sunSteps > 0) c += (1.0 - c) * min(scatteredSunlight(), vec3(0.65));
 	if (bloom != 0) c += texture2D(halo, uv).rgb * 0.25 * (1.0 - c);
 	if (grade != 0) {

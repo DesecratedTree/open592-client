@@ -22,6 +22,12 @@ In **117 HD → Sky**, choose **Clear** for a sunlit gradient or **Cloudy** for 
 
 **Native** is the default. Interiors, underwater views, and areas with custom skyboxes keep their original backgrounds.
 
+## Fog and ground mist
+
+In **117 HD**, enable **Custom fog color** and pick a **Fog color**. The color applies to distance fog, the horizon, and ground mist. Turn off the override to restore the current region’s color. Underwater fog keeps its native color.
+
+Try **Ground mist** at **35** for a low outdoor haze. It uses the terrain height beneath the camera as its reference, shares the depth capture with ambient occlusion, and works with either regional or custom colors. Set it to **0** (the default) to disable it.
+
 ## Ambient occlusion
 
 Open **117 HD → Ambient occlusion** and try **50** for contact shading around walls, steps, and scenery. Set it to **0** (the default) to turn it off. Rendering quality controls the number of depth samples. Performance uses 6, Balanced uses 10, and High uses 16.

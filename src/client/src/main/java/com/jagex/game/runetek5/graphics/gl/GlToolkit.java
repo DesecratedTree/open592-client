@@ -36,6 +36,7 @@ import com.jagex.game.runetek5.cache.node.PointLight;
 import com.jagex.game.runetek5.client.camera.FogDistance;
 import com.jagex.game.runetek5.client.render.RendererInfo;
 import com.jagex.game.runetek5.client.render.hd.HdController;
+import com.jagex.game.runetek5.client.render.hd.HdSettings;
 import com.jagex.game.runetek5.client.render.gpu.GpuController;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.config.rsinterface.ComponentSurface;
@@ -456,6 +457,19 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 
 	@OriginalMember(owner = "client!fd", name = "bf", descriptor = "[F")
 	private final float[] projectionMatrix;
+
+	private int hdFogColor = HdSettings.NATIVE_FOG;
+
+	/** Keep the native fog cache intact so disabling the override restores the current region. */
+	public void setHdFogColor(int rgb) {
+		if (hdFogColor == rgb) return;
+		hdFogColor = rgb;
+		if (!aBoolean192) updateFog();
+	}
+
+	public int resolveFogColor(int nativeColor) {
+		return hdFogColor == HdSettings.NATIVE_FOG || aBoolean192 ? nativeColor : (nativeColor & 0xff000000) | hdFogColor;
+	}
 
 	/** Preserve the world projection for depth reconstruction even after a switch to 2D. */
 	public void copySceneProjection(float[] destination) {
@@ -2517,7 +2531,7 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 			}
 			OpenGL.glFogf(2915, this.aFloat59);
 			OpenGL.glFogf(2916, this.aFloat76);
-			local23 = this.anInt2302;
+			local23 = resolveFogColor(this.anInt2302);
 		}
 		Class4_Sub41.aFloatArray30[1] = (float) (local23 & 0xFF00) / 65280.0F;
 		Class4_Sub41.aFloatArray30[0] = (float) (local23 & 0xFF0000) / 1.671168E7F;

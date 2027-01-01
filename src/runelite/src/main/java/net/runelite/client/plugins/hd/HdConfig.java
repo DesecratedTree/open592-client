@@ -1,6 +1,7 @@
 package net.runelite.client.plugins.hd;
 
 import com.jagex.game.runetek5.client.render.hd.HdSettings;
+import java.awt.Color;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
@@ -142,6 +143,28 @@ public interface HdConfig extends Config
 	default HdSettings.Sky sky()
 	{
 		return HdSettings.Sky.NATIVE;
+	}
+
+	@ConfigItem(keyName = "customFogColor", name = "Custom fog color", position = 16,
+		description = "Override regional fog and horizon colors. Turn off to restore the native colors.")
+	default boolean customFogColor()
+	{
+		return false;
+	}
+
+	@ConfigItem(keyName = "fogColor", name = "Fog color", position = 17,
+		description = "Color of distance fog, ground mist and the sky horizon when Custom fog color is enabled.")
+	default Color fogColor()
+	{
+		return new Color(0xADC4D6);
+	}
+
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "groundMist", name = "Ground mist", position = 18,
+		description = "Add low-lying outdoor mist. Higher ground stays clearer. Zero disables it.")
+	default int groundMist()
+	{
+		return 0;
 	}
 
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,

@@ -29,6 +29,7 @@ import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.cache.node.GlMemoryPool;
 import com.jagex.game.runetek5.client.camera.CameraZoom;
 import com.jagex.game.runetek5.client.render.hd.HdController;
+import com.jagex.game.runetek5.graphics.gl.GlToolkit;
 import com.jagex.game.runetek5.config.material.texture.operation.Class4_Sub6_Sub35;
 import com.jagex.game.runetek5.deob.Class4_Sub23;
 import com.jagex.game.runetek5.deob.Class4_Sub45;
@@ -346,6 +347,9 @@ public final class Skybox {
 			MonoStereoData.aClass19_16.method4266();
 			local323 = Js5MasterIndex.anInt6110;
 			if (GlMemoryPool.aClass242_1 == null) {
+				if (MonoStereoData.aClass19_16 instanceof GlToolkit) {
+					local323 = ((GlToolkit) MonoStereoData.aClass19_16).resolveFogColor(local323);
+				}
 				MonoStereoData.aClass19_16.p(local323);
 			} else {
 				GlMemoryPool.aClass242_1.method5255(TextureOpIrregularBricks.anInt2023 << 3, local119, local117, FontMetrics.anInt2790, QuickChatPhrase.anInt7074, MonoStereoData.aClass19_16, local113, local323, local115);

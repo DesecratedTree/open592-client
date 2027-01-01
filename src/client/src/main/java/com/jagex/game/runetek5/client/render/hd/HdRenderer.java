@@ -319,6 +319,7 @@ final class HdRenderer {
 			this.shadowView = null;
 			this.shadowReady = false;
 		}
+		gl.setHdFogColor(requested.fogColor);
 		this.activePlan = plan;
 		this.status = plan.isAnyEnabled() ? "active (" + plan.describe() + ")" : "unavailable: requested effects";
 	}
@@ -346,7 +347,7 @@ final class HdRenderer {
 		inScene = false;
 		if (post == null || !activePlan.postProcessing()) return;
 		try {
-			if (activeSettings.ambientOcclusion > 0 || post.sunlight.ready()) toolkit.copySceneProjection(post.projection);
+			if (post.needsDepth(activeSettings)) toolkit.copySceneProjection(post.projection);
 			post.render(x, y, width, height, activeSettings);
 		} catch (RuntimeException | LinkageError error) {
 			releasePost();
@@ -566,12 +567,18 @@ final class HdRenderer {
 		wasReflecting = mirrorActive();
 		if (sky != null) {
 			sky.begin(activeSettings, activeEnvironment, GlMemoryPool.aClass242_1 != null,
-					Js5MasterIndex.anInt6110, Class4_Sub1_Sub11.aLong107);
+					gl.resolveFogColor(Js5MasterIndex.anInt6110), Class4_Sub1_Sub11.aLong107);
 			sky.draw(activeSettings, activeEnvironment, gl.aClass31_Sub1_4.method5161(),
 					gl.anInt2309, gl.anInt2294, left, top, width, height);
 		}
 		if (waterScene != null) waterScene.begin();
-		if (post != null) post.sunlight.reset();
+		if (post != null) {
+			post.sunlight.reset();
+			post.mist.reset();
+			if (activeSettings.groundMist > 0) {
+				post.mist.prepare(gl.aClass31_Sub1_4.method5161(), activeEnvironment, activeSettings.groundMist);
+			}
+		}
 		if (activePlan != null && activePlan.isLights()) {
 			PlayerEntity player = SceneEntities.localPlayer();
 			if (player != null && GameState.current() == 30) {
@@ -748,6 +755,7 @@ final class HdRenderer {
 							else waterProgram.setAtmosphere(0, 0, 0);
 							drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
 						});
+				if (!flat && post != null) post.mist.transparentWater = true;
 				this.waterDraws++;
 				if (flat) flatWaterDraws++;
 				lastWaterId = materialId;
@@ -982,6 +990,7 @@ final class HdRenderer {
 	}
 
 	private void releaseProgram() {
+		if (toolkit != null) toolkit.setHdFogColor(HdSettings.NATIVE_FOG);
 		releaseSky();
 		if (lightAtlas != null) lightAtlas.destroy();
 		lightAtlas = null;

@@ -25,6 +25,10 @@ public final class HdSettings {
 	public enum Sky { NATIVE, CLEAR, CLOUDY }
 
 	public final Sky sky;
+	/** Unset overrides retain native region transitions. All RGB values including white are valid. */
+	public static final int NATIVE_FOG = -1;
+	public final int fogColor;
+	public final int groundMist;
 
 	public enum PointLights { FOLLOW_SHADOWS, ON, OFF }
 
@@ -100,6 +104,18 @@ public final class HdSettings {
 			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
 			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, NATIVE_FOG, 0);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist) {
+		this.fogColor = fogColor == NATIVE_FOG ? NATIVE_FOG : fogColor & 0xffffff;
+		this.groundMist = Math.max(0, Math.min(100, groundMist));
 		this.sky = sky == null ? Sky.NATIVE : sky;
 		this.volumetricSunlight = Math.max(0, Math.min(100, volumetricSunlight));
 		this.ambientOcclusion = Math.max(0, Math.min(100, ambientOcclusion));
@@ -142,7 +158,7 @@ public final class HdSettings {
 	}
 
 	public boolean postProcessing(boolean shadowsAvailable) {
-		return enabled && (bloom || colorGrading || fxaa || ambientOcclusion > 0
+		return enabled && (bloom || colorGrading || fxaa || ambientOcclusion > 0 || groundMist > 0
 				|| shadowsAvailable && shadows && sunStrength > 0 && volumetricSunlight > 0);
 	}
 
@@ -183,6 +199,7 @@ public final class HdSettings {
 		return this.enabled == that.enabled
 				&& groundTextures == that.groundTextures && bloom == that.bloom
 				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality && sky == that.sky
+				&& fogColor == that.fogColor && groundMist == that.groundMist
 				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
@@ -204,6 +221,8 @@ public final class HdSettings {
 		result = 31 * result + volumetricSunlight;
 		result = 31 * result + quality.hashCode();
 		result = 31 * result + sky.hashCode();
+		result = 31 * result + fogColor;
+		result = 31 * result + groundMist;
 		result = 31 * result + (this.terrainShading ? 1 : 0);
 		result = 31 * result + (this.modelShading ? 1 : 0);
 		result = 31 * result + (this.water ? 1 : 0);
@@ -218,7 +237,7 @@ public final class HdSettings {
 	@Override
 	public String toString() {
 		return "HdSettings{enabled=" + this.enabled
-				+ ", sky=" + sky + ", terrain=" + this.terrainShading
+				+ ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
 				+ ", models=" + this.modelShading
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength

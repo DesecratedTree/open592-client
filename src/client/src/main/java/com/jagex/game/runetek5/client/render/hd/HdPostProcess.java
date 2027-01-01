@@ -14,10 +14,11 @@ final class HdPostProcess {
 	private static final long MAX_BYTES = 64L * 1024 * 1024;
 	private final HdProgram program;
 	private final int scene, halo, stage, step, bloom, grade, fxaa;
-	private final int colorMode, intensity, depthSampler, aoParams, aoPairs;
+	private final int colorMode, intensity, depthSampler, aoParams, aoPairs, ray;
 	final float[] projection = new float[16];
 	private int occlusionFrames;
 	final HdVolumetricSunlight sunlight;
+	final HdGroundMist mist;
 	private final int maxSize;
 	private final int[] viewport = new int[4];
 	private Target world, ping, pong;
@@ -29,6 +30,8 @@ final class HdPostProcess {
 		program = HdProgram.compile(HdShaderSource.load(HdShaderSource.POST_VERTEX),
 				HdShaderSource.load(HdShaderSource.POST_FRAGMENT));
 		sunlight = new HdVolumetricSunlight(program);
+	mist = new HdGroundMist(program);
+	ray = program.uniform("cameraRay");
 		depthSampler = program.uniform("worldDepth");
 		aoParams = program.uniform("aoParams");
 		aoPairs = program.uniform("aoPairs");
@@ -41,6 +44,10 @@ final class HdPostProcess {
 		fxaa = program.uniform("fxaa");
 		colorMode = program.uniform("colorMode");
 		intensity = program.uniform("intensity");
+	}
+
+	boolean needsDepth(HdSettings options) {
+		return options.isEnabled() && (options.ambientOcclusion > 0 || sunlight.ready() || mist.ready());
 	}
 
 	static long bytes(int width, int height, int divisor) {
@@ -77,7 +84,7 @@ final class HdPostProcess {
 			return;
 		}
 		int depthFormat = 0;
-		if (options.isEnabled() && (options.ambientOcclusion > 0 || sunlight.ready()) && HdAmbientOcclusion.perspective(projection)
+		if (needsDepth(options) && HdAmbientOcclusion.perspective(projection)
 				&& fitsDepth(width, height, divisor)) {
 			depthFormat = HdAmbientOcclusion.depthFormat(GL11.glGetInteger(GL11.GL_DEPTH_BITS),
 					GL11.glGetInteger(GL11.GL_STENCIL_BITS));
@@ -116,7 +123,16 @@ final class HdPostProcess {
 				program.uniform4f(aoParams, projection[10], projection[14], focal, options.ambientOcclusion * 0.01f);
 				if (ao) occlusionFrames++;
 			}
-			sunlight.bind(hasDepth, options.quality, projection, viewport, left, bottom, width, height);
+			boolean rays = hasDepth && projection[0] != 0;
+			if (rays && (sunlight.ready() || mist.ready())) {
+				// The world rectangle may be offset inside the viewport. Native Y points down.
+				float sx = 2f / viewport[2], sy = 2f / viewport[3];
+				program.uniform4f(ray, width * sx / projection[0], -height * sy / projection[5],
+						((left - viewport[0]) * sx - 1 + projection[8]) / projection[0],
+						-((bottom - viewport[1]) * sy - 1 + projection[9]) / projection[5]);
+			}
+			sunlight.bind(rays, options.quality);
+			mist.bind(program, rays);
 			program.uniform1i(halo, 1);
 			program.uniform1i(bloom, options.bloom ? 1 : 0);
 			program.uniform1i(grade, options.colorGrading ? 1 : 0);
@@ -176,7 +192,7 @@ final class HdPostProcess {
 	}
 
 	String summary() {
-		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " sunlightFrames=" + sunlight.frames + " targetsCreated=" + allocations + " targetBytes=" +
+		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " sunlightFrames=" + sunlight.frames + " mistFrames=" + mist.frames + " targetsCreated=" + allocations + " targetBytes=" +
 				(world == null ? 0 : world.w * world.h * 4 + world.depth.bytes(world.w, world.h) + (ping == null ? 0 : ping.w * ping.h * 8));
 	}
 
