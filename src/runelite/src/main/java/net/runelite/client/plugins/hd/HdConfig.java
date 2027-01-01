@@ -183,6 +183,14 @@ public interface HdConfig extends Config
 		return 0;
 	}
 
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "caustics", name = "Water caustics", position = 21,
+		description = "Moving sunlight on shallow outdoor riverbeds. Requires Water and a visible bottom.")
+	default int caustics()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
 		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()

@@ -785,10 +785,21 @@ final class HdRenderer {
 						}
 					}
 				}
+				boolean captured = snapshot != null;
 				HdWater.draw(this.waterProgram, this.activeSettings, this.activeEnvironment,
 						Class4_Sub1_Sub11.aLong107, this.capabilities.isCubeMap() && (effect == 8 || effect == 9), flat, materialId, snapshot, groundLights(layer.hdPlane()),
 						() -> {
 							waterProgram.setRain(rain);
+							if (HdCaustics.strength(activeSettings, activeEnvironment, flat, captured) > 0) {
+								boolean shadowed = activePlan.isShadows() && shadowReady && shadowPass != null && shadowView != null;
+								waterProgram.setShadow(shadowed ? shadowView : null);
+								if (shadowed) {
+									int unit = GL11.glGetInteger(ACTIVE_TEXTURE);
+									GL13.glActiveTexture(GL13.GL_TEXTURE7);
+									GL11.glBindTexture(TEXTURE_2D, shadowPass.getTexture());
+									GL13.glActiveTexture(unit);
+								}
+							}
 							if (sky != null) sky.apply(waterProgram);
 							else {
 								waterProgram.setAtmosphere(0, 0, 0);

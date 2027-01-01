@@ -37,7 +37,7 @@ final class HdProgram {
 	private final int texelSizeLocation;
 	private final int hasGroundNormalsLocation;
 	private final int modelSunLocation;
-	private final int phaseLocation;
+	private final int phaseLocation, causticStrength;
 	private final int flatTint;
 	private final int mirrorColour, contactMap, contactPhase, mirrorHeight, nativeLightPass;
 	private HdPointLights uploadedLights;
@@ -102,6 +102,7 @@ final class HdProgram {
 		this.hasGroundNormalsLocation = OpenGL.glGetUniformLocationARB(handle, "hasGroundNormals");
 		this.modelSunLocation = OpenGL.glGetUniformLocationARB(handle, "modelSun");
 		flatTint = uniform("flatTint");
+		causticStrength = uniform("causticStrength");
 		this.phaseLocation = OpenGL.glGetUniformLocationARB(handle, "phase");
 		nativeLightPass = uniform("nativeLightPass");
 		mirrorColour = uniform("mirrorColour");
@@ -249,7 +250,8 @@ final class HdProgram {
 			uniform1i(this.terrainTextureLocation, 0);
 		}
 		if (this.shadowMapLocation >= 0) {
-			uniform1i(this.shadowMapLocation, 2);
+			// Water already uses unit 2 for the captured scene depth.
+			uniform1i(this.shadowMapLocation, causticStrength >= 0 ? 7 : 2);
 		}
 	}
 
@@ -260,6 +262,10 @@ final class HdProgram {
 	void waterBounds(int x, int y, int width, int height, int[] viewport) {
 		uniform4f(waterRect, x, y, width, height);
 		uniform4f(waterViewport, viewport[0], viewport[1], viewport[2], viewport[3]);
+	}
+
+	void setCaustics(float strength) {
+		uniform1f(causticStrength, strength);
 	}
 
 	void setWater(long millis, boolean hasSky, boolean flat, int material) {

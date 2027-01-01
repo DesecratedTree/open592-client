@@ -28,6 +28,10 @@ Choose **Cloudy** and try **Cloud shadows** at **40**. Moving clouds soften dire
 
 The effect works independently of **Shadows**. Set the slider to **0** (the default) to restore the original sky and lighting. Clear skies and native skyboxes ignore the slider.
 
+## Water caustics
+
+Enable **117 HD → Water** and try **Water caustics** at **65**. Moving patterns of sunlight appear on visible riverbeds in shallow outdoor water. Cloud shadows and dynamic shadows soften the light. Flat water without depth data, interiors, and deep water skip the effect. Set the slider to **0** (the default) to disable it.
+
 ## Waterline foam
 
 Enable **117 HD → Water** to see foam and moving crests around bridge supports and other objects at the waterline. Try the Wizards’ Tower causeway near **(3113, 3180)**. The effect uses visible geometry in the planar reflection, works in dry weather, and fades with distance.

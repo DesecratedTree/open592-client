@@ -68,6 +68,7 @@ final class HdWater {
 			if (!flat) GL11.glDepthMask(false);
 			program.bind();
 			program.setWater(millis, sky, flat, material);
+			program.setCaustics(HdCaustics.strength(settings, environment, flat, scene != null));
 			program.setLighting(settings, environment);
 			program.setPointLights(lights, settings.pointLightStrength);
 			if (scene != null) {

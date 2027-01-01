@@ -96,6 +96,7 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 #include "shelter.glsl"
 #include "rain_ring.glsl"
 #include "water_contact.glsl"
+#include "caustics.glsl"
 
 void main() {
 	float footprint = max(length(dFdx(surface)), length(dFdy(surface)));
@@ -216,7 +217,9 @@ void main() {
 		float bottomDepth = insideScene(bent) ? texture2D(sceneDepth, bent).r : 1.0;
 		if (bottomDepth < 1.0 && bottomDepth > gl_FragCoord.z) {
 			float opacity = alpha / max(coverage * tint.a, 0.0001);
-			colour = mix(texture2D(sceneColour, bent).rgb, colour, opacity);
+			vec3 bedColour = texture2D(sceneColour, bent).rgb;
+			if (causticStrength > 0.0) bedColour = illuminateBed(bedColour, bent, bottomDepth, directSun, footprint);
+			colour = mix(bedColour, colour, opacity);
 			alpha = coverage * tint.a;
 		}
 	}

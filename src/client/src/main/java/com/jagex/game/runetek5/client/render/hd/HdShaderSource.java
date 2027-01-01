@@ -50,6 +50,10 @@ public final class HdShaderSource {
 				output.write(buffer, 0, read);
 			}
 			String source = new String(output.toByteArray(), UTF_8);
+			if (source.contains("#include \"caustics.glsl\"")) {
+				source = source.replace("#include \"caustics.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/caustics.glsl"));
+			}
 			if (source.contains("#include \"water_contact.glsl\"")) {
 				source = source.replace("#include \"water_contact.glsl\"",
 						"#define MIRROR_SIZE " + HdWaterMirror.SIZE + ".0\n"

@@ -31,6 +31,7 @@ public final class HdSettings {
 	public final int groundMist;
 	public final int cloudShadows;
 	public final int rain;
+	public final int caustics;
 
 	public enum PointLights { FOLLOW_SHADOWS, ON, OFF }
 
@@ -136,6 +137,17 @@ public final class HdSettings {
 			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
 			int fogColor, int groundMist, int cloudShadows, int rain) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, 0);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics) {
+		this.caustics = Math.max(0, Math.min(100, caustics));
 		this.rain = Math.max(0, Math.min(100, rain));
 		this.cloudShadows = Math.max(0, Math.min(100, cloudShadows));
 		this.fogColor = fogColor == NATIVE_FOG ? NATIVE_FOG : fogColor & 0xffffff;
@@ -224,6 +236,7 @@ public final class HdSettings {
 				&& groundTextures == that.groundTextures && bloom == that.bloom
 				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality && sky == that.sky
 				&& fogColor == that.fogColor && groundMist == that.groundMist && cloudShadows == that.cloudShadows && rain == that.rain
+				&& caustics == that.caustics
 				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
@@ -249,6 +262,7 @@ public final class HdSettings {
 		result = 31 * result + groundMist;
 		result = 31 * result + cloudShadows;
 		result = 31 * result + rain;
+		result = 31 * result + caustics;
 		result = 31 * result + (this.terrainShading ? 1 : 0);
 		result = 31 * result + (this.modelShading ? 1 : 0);
 		result = 31 * result + (this.water ? 1 : 0);
@@ -263,7 +277,7 @@ public final class HdSettings {
 	@Override
 	public String toString() {
 		return "HdSettings{enabled=" + this.enabled
-				+ ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
+				+ ", caustics=" + caustics + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
 				+ ", models=" + this.modelShading
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength
