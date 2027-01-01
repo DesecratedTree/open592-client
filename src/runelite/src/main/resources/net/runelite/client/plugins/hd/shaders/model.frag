@@ -38,6 +38,7 @@ vec3 pointLight(vec3 normal, vec3 worldPos, vec4 lightWorld, vec3 colour, float 
 }
 
 #include "clouds.glsl"
+#include "lightning.glsl"
 #include "shadow_filter.glsl"
 
 void main() {
@@ -59,6 +60,7 @@ void main() {
 	}
 	vec3 base = texel.rgb * vModelColor.rgb;
 	vec3 lit = base * (ambientColor + sunColor * diffuse + litByPoints);
+	lit += base * lightningGlow * (0.35 + 0.65 * abs(normal.y));
 	vec3 colour = mix(gl_Fog.color.rgb, lit, clamp(vFogAmount, 0.0, 1.0));
 	gl_FragColor = vec4(colour, texel.a * vModelColor.a);
 }

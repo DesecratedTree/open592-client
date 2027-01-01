@@ -35,6 +35,7 @@ public final class HdEnvironment {
 	public static final HdEnvironment DEFAULT = new HdEnvironment(Kind.OUTDOOR, 0, 0, 0,
 		DEFAULT_SUN_X, DEFAULT_SUN_Y, DEFAULT_SUN_Z, 1.0F, 1.0F, 1.0F);
 
+	private final HdSkyLighting lighting;
 	private final Kind kind;
 
 	private final int regionX;
@@ -57,6 +58,12 @@ public final class HdEnvironment {
 
 	private HdEnvironment(Kind kind, int regionX, int regionY, int plane, float sunX, float sunY,
 			float sunZ, float sunScale, float ambientScale, float planeScale) {
+		this(kind, regionX, regionY, plane, sunX, sunY, sunZ, sunScale, ambientScale, planeScale, null);
+	}
+
+	private HdEnvironment(Kind kind, int regionX, int regionY, int plane, float sunX, float sunY,
+			float sunZ, float sunScale, float ambientScale, float planeScale, HdSkyLighting lighting) {
+		this.lighting = lighting;
 		this.kind = kind;
 		this.regionX = regionX;
 		this.regionY = regionY;
@@ -152,6 +159,12 @@ public final class HdEnvironment {
 		return !Float.isNaN(value) && !Float.isInfinite(value);
 	}
 
+	HdEnvironment withLighting(HdSkyLighting light) {
+		if (light == null || kind != Kind.OUTDOOR) return this;
+		return new HdEnvironment(kind, regionX, regionY, plane, light.x, light.y, light.z,
+				sunScale, ambientScale, planeScale, light);
+	}
+
 	public Kind getKind() {
 		return this.kind;
 	}
@@ -191,18 +204,22 @@ public final class HdEnvironment {
 	}
 
 	public float getSunTintR() {
+		if (lighting != null) return lighting.red;
 		return this.kind == Kind.UNDERWATER ? 0.55F : 1.00F;
 	}
 
 	public float getSunTintG() {
+		if (lighting != null) return lighting.green;
 		return this.kind == Kind.UNDERWATER ? 0.85F : 0.95F;
 	}
 
 	public float getSunTintB() {
+		if (lighting != null) return lighting.blue;
 		return this.kind == Kind.UNDERWATER ? 1.00F : 0.85F;
 	}
 
 	public float getAmbientTintR() {
+		if (lighting != null) return lighting.ambientR;
 		if (this.kind == Kind.UNDERWATER) {
 			return 0.75F;
 		}
@@ -210,6 +227,7 @@ public final class HdEnvironment {
 	}
 
 	public float getAmbientTintG() {
+		if (lighting != null) return lighting.ambientG;
 		if (this.kind == Kind.UNDERWATER) {
 			return 0.95F;
 		}
@@ -217,6 +235,7 @@ public final class HdEnvironment {
 	}
 
 	public float getAmbientTintB() {
+		if (lighting != null) return lighting.ambientB;
 		if (this.kind == Kind.UNDERWATER) {
 			return 1.15F;
 		}

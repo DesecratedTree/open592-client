@@ -72,6 +72,30 @@ class HdPluginTest {
 	}
 
 	@Test
+	void mapsLightningAndRain() {
+		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public int rain() { return 40; }
+			@Override public int lightning() { return 63; }
+		}, true);
+		assertEquals(40, settings.rain);
+		assertEquals(63, settings.lightning);
+		assertEquals(0, HdPlugin.settingsFrom(new HdConfig() {}, true).lightning);
+	}
+
+	@Test
+	void mapsWaterSpecularReflections() {
+		HdSettings on = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public boolean waterSpecularReflections() { return true; }
+		}, true);
+		HdSettings off = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public boolean waterSpecularReflections() { return false; }
+		}, true);
+		assertTrue(on.waterSpecular);
+		assertFalse(off.waterSpecular);
+		assertTrue(HdPlugin.settingsFrom(new HdConfig() {}, true).waterSpecular);
+	}
+
+	@Test
 	@DisplayName("plugin start maps config to an enabled request")
 	void settingsFrom_shouldEnableRequestedFeatures() {
 		HdSettings settings = HdPlugin.settingsFrom(config(true, false, false, false, 100, 100), true);

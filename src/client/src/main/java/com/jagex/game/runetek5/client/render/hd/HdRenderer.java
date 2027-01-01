@@ -67,6 +67,8 @@ final class HdRenderer {
 	private HdProgram waterProgram;
 	private HdSky sky;
 	private HdRain rain;
+	private HdLightning lightning = HdLightning.NONE;
+	private HdWaterSpecular waterSpecular = HdWaterSpecular.NONE;
 
 	private HdShadowPass shadowPass;
 	private final HdShadowSelection selection = new HdShadowSelection();
@@ -108,6 +110,7 @@ final class HdRenderer {
 	private int lastLightCount;
 
 	private int shadowPasses;
+	private int lightningFrames;
 
 	private int shadowCastersLast;
 
@@ -199,6 +202,7 @@ final class HdRenderer {
 		this.pendingCasters.clear();
 		this.shadowReady = false;
 		if (requested.equals(this.lastAttempted)) {
+			if (activePlan.isAnyEnabled()) applySkyLighting(gl, requested);
 			return;
 		}
 		this.lastAttempted = requested;
@@ -334,9 +338,17 @@ final class HdRenderer {
 			this.shadowView = null;
 			this.shadowReady = false;
 		}
-		gl.setHdFogColor(requested.fogColor);
 		this.activePlan = plan;
+		applySkyLighting(gl, requested);
 		this.status = plan.isAnyEnabled() ? "active (" + plan.describe() + ")" : "unavailable: requested effects";
+	}
+
+	// The scene can enter an interior without changing plugin settings.
+	private void applySkyLighting(GlToolkit gl, HdSettings settings) {
+		HdSkyLighting light = sky == null ? null : HdSkyLighting.select(settings.sky,
+				activeEnvironment.getKind(), GlMemoryPool.aClass242_1 != null);
+		activeEnvironment = activeEnvironment.withLighting(light);
+		gl.setHdFogColor(light == null ? settings.fogColor : light.fog(settings.fogColor));
 	}
 
 	private void releaseRain() {
@@ -436,6 +448,7 @@ final class HdRenderer {
 			+ " outsideShadow=" + outsideShadow
 			+ (rain == null ? "" : " rainFrames=" + rain.frames + " shelteredTiles=" + rain.shelter.tiles + " shelterUploads=" + rain.shelter.uploads)
 			+ (sky == null ? "" : " skyFrames=" + sky.frames)
+			+ " lightningFrames=" + lightningFrames
 			+ " uniformWrites=" + (writes(terrainProgram) + writes(modelProgram) + writes(waterProgram))
 			+ " uniformReuses=" + (reuses(terrainProgram) + reuses(modelProgram) + reuses(waterProgram))
 			+ (ground == null ? "" : " groundDraws=" + ground.draws())
@@ -547,6 +560,7 @@ final class HdRenderer {
 
 	void prepareMirrorLighting(HdMirrorLighting lighting, HdProgram mirror) {
 		mirror.setClouds(sky == null ? null : sky.clouds);
+		mirror.setLightning(lightning);
 		// The mirror pass saves and restores all texture bindings with glPushAttrib.
 		lighting.rainIntensity = rain == null ? 0 : rain.intensity;
 		if (lighting.rainIntensity > 0) rain.shelter.bind(mirror);
@@ -613,13 +627,21 @@ final class HdRenderer {
 		sceneWidth = width;
 		sceneHeight = height;
 		wasReflecting = mirrorActive();
+		lightning = activePlan.isLightning()
+				? HdLightning.select(activeSettings, activeEnvironment, Class4_Sub1_Sub11.aLong107)
+				: HdLightning.NONE;
+		if (lightning.flash > 0F) lightningFrames++;
+		waterSpecular = activePlan.isWaterSpecular()
+				? HdWaterSpecular.select(activeSettings, activeEnvironment,
+						GlMemoryPool.aClass242_1 != null, sky != null)
+				: HdWaterSpecular.NONE;
 		if (activePlan.isWater()) wakes.begin(Class4_Sub1_Sub11.aLong107);
 		if (rain != null) {
 			rain.begin(activeEnvironment, activeSettings.rain, Class4_Sub1_Sub11.aLong107, gl.aClass31_Sub1_4.method5161());
 		}
 		if (sky != null) {
 			sky.begin(activeSettings, activeEnvironment, GlMemoryPool.aClass242_1 != null,
-					gl.resolveFogColor(Js5MasterIndex.anInt6110), Class4_Sub1_Sub11.aLong107);
+					gl.resolveFogColor(Js5MasterIndex.anInt6110), Class4_Sub1_Sub11.aLong107, lightning);
 			sky.draw(activeSettings, activeEnvironment, gl.aClass31_Sub1_4.method5161(),
 					gl.anInt2309, gl.anInt2294, left, top, width, height);
 		}
@@ -823,6 +845,8 @@ final class HdRenderer {
 								waterProgram.setAtmosphere(0, 0, 0);
 								waterProgram.setClouds(null);
 							}
+							waterProgram.setLightning(lightning);
+							waterSpecular.apply(waterProgram);
 							int previousMap = rain != null && rain.intensity > 0 ? rain.shelter.bind(waterProgram) : -1;
 							try {
 								drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
@@ -912,6 +936,7 @@ final class HdRenderer {
 				terrainProgram.setAtmosphere(0, 0, 0);
 				terrainProgram.setClouds(null);
 			}
+			terrainProgram.setLightning(lightning);
 			this.terrainProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, normals == null);
 			boolean path = HdTerrainMaterial.pathOverlay(materialId, material != null);
 			this.terrainProgram.setTerrainMaterial(normalStrength, texelSize, normals != null,
@@ -1033,6 +1058,7 @@ final class HdRenderer {
 			this.modelProgram.bind();
 			this.modelProgram.setClouds(sky == null ? null : sky.clouds);
 			this.modelProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, false);
+			this.modelProgram.setLightning(lightning);
 			this.modelProgram.setModelTransform(worldMatrix);
 			this.modelProgram.setShadow(shadowActive ? this.shadowView : null);
 			applyPointLights(modelProgram, activePlan.isLights() ? readPointLights(gl) : HdPointLights.NONE);
@@ -1079,6 +1105,8 @@ final class HdRenderer {
 
 	private void releaseProgram() {
 		releaseRain();
+		lightning = HdLightning.NONE;
+		waterSpecular = HdWaterSpecular.NONE;
 		if (toolkit != null) toolkit.setHdFogColor(HdSettings.NATIVE_FOG);
 		releaseSky();
 		if (lightAtlas != null) lightAtlas.destroy();
@@ -1141,6 +1169,7 @@ final class HdRenderer {
 		staticScene.release();
 		offscreenDraws = 0;
 		this.shadowPasses = 0;
+		lightningFrames = 0;
 		this.shadowCastersLast = 0;
 		this.shadowSkipped = 0;
 		shadowStale = shadowBudgetDrops = shadowMerged = 0;
@@ -1162,6 +1191,8 @@ final class HdRenderer {
 	void resetForTest() {
 		rain = null;
 		sky = null;
+		lightning = HdLightning.NONE;
+		waterSpecular = HdWaterSpecular.NONE;
 		lightAtlas = null;
 		waterScene = null;
 		post = null;

@@ -234,6 +234,7 @@ final class HdFixtureRenderer {
 		OpenGL.glClear(GL11.GL_COLOR_BUFFER_BIT);
 		program.bind();
 		program.setLighting(settings, HdFixture.ENVIRONMENT);
+		program.setLightning(HdLightning.NONE);
 		if (terrain) {
 			program.setTerrainMaterial(0.0F, 0.0F, false);
 		} else {

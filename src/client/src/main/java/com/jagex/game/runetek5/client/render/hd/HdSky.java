@@ -13,6 +13,7 @@ final class HdSky {
 	private final int[] viewport = new int[4];
 	private int horizon;
 	private float mode, drift;
+	HdLightning lightning = HdLightning.NONE;
 	int frames;
 
 	HdSky() throws IOException, HdProgram.HdShaderException {
@@ -32,13 +33,20 @@ final class HdSky {
 		return Math.floorMod(millis, 1600000L) / 50000f;
 	}
 
-	void begin(HdSettings options, HdEnvironment env, boolean customBackground, int colour, long millis) {
+	void begin(HdSettings options, HdEnvironment env, boolean customBackground, int colour, long millis,
+			HdLightning lightning) {
 		mode = 0;
 		clouds.strength = 0;
+		this.lightning = lightning == null ? HdLightning.NONE : lightning;
 		if (!eligible(options.sky, env.getKind(), customBackground)) return;
 		horizon = colour;
-		mode = options.sky == HdSettings.Sky.CLOUDY ? 2 : 1;
-		drift = mode == 2 ? drift(millis) : 0;
+		HdSkyLighting light = HdSkyLighting.select(options.sky, env.getKind(), customBackground);
+		mode = light != null ? light.mode : options.sky == HdSettings.Sky.CLOUDY ? 2 : 1;
+		drift = hasClouds() ? drift(millis) : 0;
+	}
+
+	private boolean hasClouds() {
+		return mode == 2 || mode == HdSkyLighting.SUNSET.mode;
 	}
 
 	void draw(HdSettings options, HdEnvironment env, float[] camera, int focalX, int focalY,
@@ -50,7 +58,7 @@ final class HdSky {
 			mode = 0;
 			return;
 		}
-		if (mode == 2) clouds.prepare(options, env, camera, drift);
+		if (hasClouds()) clouds.prepare(options, env, camera, drift);
 		int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_VIEWPORT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
 		try {
@@ -64,6 +72,7 @@ final class HdSky {
 			GL11.glColorMask(true, true, true, false);
 			program.bind();
 			program.setLighting(options, env);
+			program.setLightning(lightning);
 			apply(program);
 			// Inverse of the native camera rotation. The native pixel Y axis points down.
 			axis(right, camera, 0, (float) width / focalX);
@@ -87,7 +96,7 @@ final class HdSky {
 
 	void apply(HdProgram target) {
 		target.setAtmosphere(horizon, mode, drift);
-	target.setClouds(clouds);
+		target.setClouds(clouds);
 	}
 
 	void destroy() {

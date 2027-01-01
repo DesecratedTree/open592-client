@@ -175,6 +175,7 @@ void main() {
 	// Legacy terrain colours include baked shade. A local source illuminates
 	// the underlying material even where the directional light cannot reach.
 	vec3 lit = base * (ambientColor + sunColor * direct) + texel.rgb * litByPoints;
+	lit += base * lightningGlow * (0.25 + 0.75 * groundUp);
 	if (wetGround.z > 0.0) {
 		vec2 footprint = fwidth(vTerrainPos.xz) / 128.0;
 		if (moisture.x > 0.0) lit = reflectPuddle(lit, eye, groundUp, max(footprint.x, footprint.y));

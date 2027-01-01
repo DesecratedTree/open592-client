@@ -105,6 +105,56 @@ class HdPlanTest {
 	}
 
 	@Test
+	@DisplayName("lightning requires rain, shaders and a visible receiver")
+	void plan_shouldGateLightning() {
+		HdSettings lightning = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0, 60);
+		HdPlan plan = HdPlan.plan(lightning, SHADERS_ONLY);
+		assertTrue(plan.isRain());
+		assertTrue(plan.isLightning());
+		assertEquals("terrain,rain,lightning", plan.describe());
+		assertEquals(HdPlan.NONE, HdPlan.plan(lightning, HdCapabilities.NONE));
+		assertFalse(plan.withoutRain().isLightning());
+		assertTrue(plan.withoutWater().withoutPost().withoutShadows().isLightning());
+		HdSettings noRain = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 60);
+		assertFalse(HdPlan.plan(noRain, SHADERS_ONLY).isLightning());
+		HdSettings noReceiver = new HdSettings(true, false, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0, 60);
+		HdPlan rainOnly = HdPlan.plan(noReceiver, SHADERS_ONLY);
+		assertTrue(rainOnly.isRain());
+		assertFalse(rainOnly.isLightning());
+		HdSettings skyOnly = new HdSettings(true, false, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, HdSettings.Sky.CLOUDY, -1, 0, 0, 50, 0, 60);
+		HdPlan skyPlan = HdPlan.plan(skyOnly, SHADERS_ONLY);
+		assertTrue(skyPlan.isSky() && skyPlan.isLightning());
+		assertEquals("sky,rain,lightning", skyPlan.describe());
+		assertFalse(skyPlan.withoutSky().isLightning());
+	}
+
+	@Test
+	@DisplayName("water sun and moon reflections require the water pass")
+	void plan_shouldGateWaterSpecular() {
+		HdSettings on = new HdSettings(true, false, false, true, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, true);
+		HdPlan plan = HdPlan.plan(on, SHADERS_ONLY);
+		assertTrue(plan.isWater());
+		assertTrue(plan.isWaterSpecular());
+		assertEquals("water,waterSpecular", plan.describe());
+		assertFalse(plan.withoutWater().isWaterSpecular());
+		assertFalse(plan.withoutWater().isAnyEnabled());
+		assertFalse(plan.withoutSky().isWaterSpecular());
+		assertTrue(plan.withoutSky().isWater());
+		assertEquals(HdPlan.NONE, HdPlan.plan(on, HdCapabilities.NONE));
+		HdSettings off = new HdSettings(true, false, false, true, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false);
+		assertFalse(HdPlan.plan(off, SHADERS_ONLY).isWaterSpecular());
+		HdSettings noWater = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, true);
+		assertFalse(HdPlan.plan(noWater, SHADERS_ONLY).isWaterSpecular());
+	}
+
+	@Test
 	@DisplayName("models stay off when only terrain is requested")
 	void plan_shouldKeepModelsOff_whenNotRequested() {
 		HdSettings modelsOff = new HdSettings(true, true, false, false, false, 100, 100);

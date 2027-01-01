@@ -22,7 +22,7 @@ public final class HdSettings {
 		}
 	}
 
-	public enum Sky { NATIVE, CLEAR, CLOUDY }
+	public enum Sky { NATIVE, CLEAR, CLOUDY, SUNSET, MOONLIGHT }
 
 	public final Sky sky;
 	/** Unset overrides retain native region transitions. All RGB values including white are valid. */
@@ -32,6 +32,8 @@ public final class HdSettings {
 	public final int cloudShadows;
 	public final int rain;
 	public final int caustics;
+	public final int lightning;
+	public final boolean waterSpecular;
 
 	public enum PointLights { FOLLOW_SHADOWS, ON, OFF }
 
@@ -147,6 +149,30 @@ public final class HdSettings {
 			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
 			int fogColor, int groundMist, int cloudShadows, int rain, int caustics) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, caustics, 0);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, caustics,
+				lightning, false);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
+			boolean waterSpecular) {
+		this.waterSpecular = waterSpecular;
+		this.lightning = Math.max(0, Math.min(100, lightning));
 		this.caustics = Math.max(0, Math.min(100, caustics));
 		this.rain = Math.max(0, Math.min(100, rain));
 		this.cloudShadows = Math.max(0, Math.min(100, cloudShadows));
@@ -236,7 +262,7 @@ public final class HdSettings {
 				&& groundTextures == that.groundTextures && bloom == that.bloom
 				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality && sky == that.sky
 				&& fogColor == that.fogColor && groundMist == that.groundMist && cloudShadows == that.cloudShadows && rain == that.rain
-				&& caustics == that.caustics
+				&& caustics == that.caustics && lightning == that.lightning && waterSpecular == that.waterSpecular
 				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
@@ -263,6 +289,8 @@ public final class HdSettings {
 		result = 31 * result + cloudShadows;
 		result = 31 * result + rain;
 		result = 31 * result + caustics;
+		result = 31 * result + lightning;
+		result = 31 * result + (waterSpecular ? 1 : 0);
 		result = 31 * result + (this.terrainShading ? 1 : 0);
 		result = 31 * result + (this.modelShading ? 1 : 0);
 		result = 31 * result + (this.water ? 1 : 0);
@@ -277,7 +305,7 @@ public final class HdSettings {
 	@Override
 	public String toString() {
 		return "HdSettings{enabled=" + this.enabled
-				+ ", caustics=" + caustics + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
+				+ ", caustics=" + caustics + ", lightning=" + lightning + ", waterSpecular=" + waterSpecular + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
 				+ ", models=" + this.modelShading
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength

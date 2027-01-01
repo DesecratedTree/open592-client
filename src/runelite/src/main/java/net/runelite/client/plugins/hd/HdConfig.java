@@ -139,7 +139,7 @@ public interface HdConfig extends Config
 	}
 
 	@ConfigItem(keyName = "sky", name = "Sky", position = 15,
-		description = "Outdoor sky and water reflections. Native preserves the original background.")
+		description = "Outdoor sky and reflections. Sunset and Moonlight also change scene lighting and fog.")
 	default HdSettings.Sky sky()
 	{
 		return HdSettings.Sky.NATIVE;
@@ -179,6 +179,21 @@ public interface HdConfig extends Config
 	@ConfigItem(keyName = "rain", name = "Rain", position = 20,
 		description = "Outdoor rainfall intensity. Enable Water to see impact ripples. Zero disables rain.")
 	default int rain()
+	{
+		return 0;
+	}
+
+	@ConfigItem(keyName = "waterSpecularReflections", name = "Water sun & moon reflections", position = 23,
+		description = "Show a glittering sun or moon path on HD water. Requires Water. Turn off to remove the extra path.")
+	default boolean waterSpecularReflections()
+	{
+		return true;
+	}
+
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "lightning", name = "Lightning", position = 22,
+		description = "Bright lightning strikes during outdoor rain. Needs Rain above zero and an HD terrain, model, water or sky pass. Higher values strike more often. Contains flashing lights. Zero disables it.")
+	default int lightning()
 	{
 		return 0;
 	}

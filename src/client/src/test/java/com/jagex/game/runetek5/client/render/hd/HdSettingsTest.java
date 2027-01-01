@@ -54,6 +54,45 @@ class HdSettingsTest {
 	}
 
 	@Test
+	@DisplayName("constructor clamps lightning and equality includes it")
+	void constructor_shouldClampLightning() {
+		HdSettings base = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0, 20);
+		assertEquals(20, base.lightning);
+		assertEquals(100, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0, 500).lightning);
+		assertEquals(0, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0, -5).lightning);
+		HdSettings other = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0, 21);
+		assertNotEquals(base, other);
+		assertTrue(base.toString().contains("lightning=20"));
+		HdSettings old = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 50, 0);
+		assertEquals(0, old.lightning);
+	}
+
+	@Test
+	@DisplayName("constructor carries water reflections and equality includes it")
+	void constructor_shouldCarryWaterSpecular() {
+		HdSettings on = new HdSettings(true, true, false, true, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, HdSettings.Sky.CLEAR, -1, 0, 0, 0, 0, 0, true);
+		HdSettings same = new HdSettings(true, true, false, true, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, HdSettings.Sky.CLEAR, -1, 0, 0, 0, 0, 0, true);
+		HdSettings off = new HdSettings(true, true, false, true, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, HdSettings.Sky.CLEAR, -1, 0, 0, 0, 0, 0, false);
+		assertTrue(on.waterSpecular);
+		assertFalse(off.waterSpecular);
+		assertNotEquals(on, off);
+		assertEquals(on, same);
+		assertEquals(on.hashCode(), same.hashCode());
+		assertTrue(on.toString().contains("waterSpecular=true"));
+		HdSettings old = new HdSettings(true, true, false, true, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, HdSettings.Sky.CLEAR, -1, 0, 0, 0, 0, 0);
+		assertFalse(old.waterSpecular);
+	}
+
+	@Test
 	@DisplayName("equal values compare equal and differ when any toggle changes")
 	void equals_shouldCompareAllFields() {
 		HdSettings a = new HdSettings(true, true, false, false, false, 80, 60);

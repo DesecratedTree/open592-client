@@ -136,6 +136,41 @@ class HdShaderSourceTest {
 	}
 
 	@Test
+	@DisplayName("lightning include lights the sky and world passes")
+	void lightningShadersShouldLoad() throws IOException {
+		String terrain = HdShaderSource.load(HdShaderSource.TERRAIN_FRAGMENT);
+		String model = HdShaderSource.load(HdShaderSource.MODEL_FRAGMENT);
+		String water = HdShaderSource.load(HdShaderSource.WATER_FRAGMENT);
+		String mirror = HdShaderSource.load(HdShaderSource.MIRROR_FRAGMENT);
+		String sky = HdShaderSource.load(HdShaderSource.SKY_FRAGMENT);
+		for (String source : new String[] {terrain, model, water, mirror, sky}) {
+			assertTrue(source.contains("uniform vec3 lightningGlow"));
+			assertTrue(source.contains("uniform vec4 lightningStrike"));
+			assertTrue(!source.contains("#include \"lightning.glsl\""));
+		}
+		assertTrue(sky.contains("applyLightning("));
+		assertTrue(sky.contains("lightningBolt("));
+		assertTrue(water.contains("applyLightning("));
+		assertTrue(terrain.contains("lightningGlow *"));
+		assertTrue(model.contains("lightningGlow *"));
+		assertTrue(water.contains("lightningGlow *"));
+		assertTrue(mirror.contains("lightningGlow *"));
+	}
+
+	@Test
+	@DisplayName("water specular include adds the sun and moon reflection path")
+	void waterSpecularShadersShouldLoad() throws IOException {
+		String water = HdShaderSource.load(HdShaderSource.WATER_FRAGMENT);
+		assertTrue(water.contains("uniform vec4 waterSpecular"));
+		assertTrue(water.contains("waterSpecularReflection("));
+		assertTrue(water.contains("celestialCloudCover("));
+		assertTrue(water.contains("waterSpecular.x > 0.0 || waterSpecular.y > 0.0"));
+		assertTrue(!water.contains("#include \"water_specular.glsl\""));
+		String include = HdShaderSource.load("net/runelite/client/plugins/hd/shaders/water_specular.glsl");
+		assertTrue(include.contains("waterSpecularReflection"));
+	}
+
+	@Test
 	@DisplayName("missing shader resources fail with a clear message")
 	void load_shouldThrowForMissingResource() {
 		IOException error = assertThrows(IOException.class,

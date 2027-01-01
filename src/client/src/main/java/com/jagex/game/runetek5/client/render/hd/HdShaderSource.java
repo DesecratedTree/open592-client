@@ -80,6 +80,14 @@ public final class HdShaderSource {
 				source = source.replace("#include \"shelter.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/shelter.glsl"));
 			}
+			if (source.contains("#include \"moonlight.glsl\"")) {
+				source = source.replace("#include \"moonlight.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/moonlight.glsl"));
+			}
+			if (source.contains("#include \"lightning.glsl\"")) {
+				source = source.replace("#include \"lightning.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/lightning.glsl"));
+			}
 			if (source.contains("#include \"clouds.glsl\"")) {
 				String scale = "#define CLOUD_SCALE (1.0 / vec2(" + HdCloudShadows.X_TILES * 128
 						+ ".0, " + HdCloudShadows.Z_TILES * 128 + ".0))\n";
@@ -89,6 +97,10 @@ public final class HdShaderSource {
 			if (source.contains("#include \"atmosphere.glsl\"")) {
 				source = source.replace("#include \"atmosphere.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/atmosphere.glsl"));
+			}
+			if (source.contains("#include \"water_specular.glsl\"")) {
+				source = source.replace("#include \"water_specular.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/water_specular.glsl"));
 			}
 			if (source.contains("#include \"light_grid.glsl\"")) {
 				source = source.replace("#include \"light_grid.glsl\"",

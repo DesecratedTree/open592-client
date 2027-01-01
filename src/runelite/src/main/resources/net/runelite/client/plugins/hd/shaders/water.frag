@@ -92,6 +92,7 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 }
 
 #include "atmosphere.glsl"
+#include "water_specular.glsl"
 
 #include "shelter.glsl"
 #include "rain_ring.glsl"
@@ -175,7 +176,11 @@ void main() {
 	vec2 sunFlat = normalize(sunDir.xz + vec2(1e-4));
 	float crest = flatSurface ? 0.0 : dot(ripple, sunFlat);
 	vec3 crestLight = vec3(1.0) + crest * vec3(1.4, 1.3, 1.05);
-	vec3 colour = mix(body * light * crestLight, sky * (1.0 + crest * 1.2), fresnel) + directSun * glint;
+	vec3 glintColour = directSun * glint;
+	if (waterSpecular.x > 0.0 || waterSpecular.y > 0.0) {
+		glintColour = waterSpecularReflection(ray, sunDir, directSun, crest, waterPosition);
+	}
+	vec3 colour = mix(body * light * crestLight, sky * (1.0 + crest * 1.2), fresnel) + glintColour;
 	if (gridOrigin.z > 0.0) {
 		vec2 tile = waterPosition.xz / 128.0 - gridOrigin.xy;
 		if (all(greaterThanEqual(tile, vec2(0.0))) && all(lessThan(tile, vec2(40.0)))) {
@@ -200,6 +205,7 @@ void main() {
 		if (hdLightCount > 3) colour += waterLight(hdLightPos3, hdLightColour3, n, ray);
 	}
 	colour = mix(colour, vec3(0.87, 0.95, 0.98), min(1.0, foam * 0.6 + rainGlint));
+	colour += lightningGlow * (0.12 + 0.25 * fresnel);
 	float alpha = tint.a * coverage * clamp(0.32 + 0.38 * deep + fresnel * 0.30 + foam * 0.25, 0.0, 1.0);
 	if (flatSurface) alpha = tint.a;
 	// Darken every water path, including flat water, foam and fog mix.

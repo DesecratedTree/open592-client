@@ -47,6 +47,8 @@ final class HdProgram {
 	private final int skyLocation, sceneColour, sceneDepth, waterRect, waterViewport;
 	private final int hasSkyLocation;
 	private final int skyHorizon, skyDrift;
+	private final int lightningGlow, lightningStrike;
+	private final int waterSpecular;
 	private final int cloudField, cloudEye;
 	private final int wetGround, rainRipples, shelterMap, shelterSize;
 
@@ -124,6 +126,9 @@ final class HdProgram {
 		this.hasSkyLocation = OpenGL.glGetUniformLocationARB(handle, "hasSky");
 		skyHorizon = OpenGL.glGetUniformLocationARB(handle, "skyHorizon");
 		skyDrift = OpenGL.glGetUniformLocationARB(handle, "skyDrift");
+		lightningGlow = uniform("lightningGlow");
+		lightningStrike = uniform("lightningStrike");
+		waterSpecular = uniform("waterSpecular");
 		wetGround = uniform("wetGround");
 		rainRipples = uniform("rainRipples");
 		shelterMap = uniform("shelterMap");
@@ -418,6 +423,19 @@ final class HdProgram {
 	void setAtmosphere(int rgb, float mode, float drift) {
 		uniform4f(skyHorizon, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, mode);
 		uniform1f(skyDrift, drift);
+	}
+
+	void setLightning(HdLightning state) {
+		HdLightning lightning = state == null ? HdLightning.NONE : state;
+		float flash = lightning.flash;
+		uniform3f(lightningGlow, flash * HdLightning.TINT_R, flash * HdLightning.TINT_G,
+				flash * HdLightning.TINT_B);
+		uniform4f(lightningStrike, flash, lightning.dirX, lightning.dirZ, lightning.seed);
+	}
+
+	void setWaterSpecular(HdWaterSpecular specular) {
+		HdWaterSpecular state = specular == null ? HdWaterSpecular.NONE : specular;
+		uniform4f(waterSpecular, state.sun, state.moon, 0F, 0F);
 	}
 
 	void setLightGrid(int x, int z, float gain) {

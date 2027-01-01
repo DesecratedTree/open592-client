@@ -22,11 +22,21 @@ In **117 HD → Sky**, choose **Clear** for a sunlit gradient or **Cloudy** for 
 
 **Native** is the default. Interiors, underwater views, and areas with custom skyboxes keep their original backgrounds.
 
+### Water sun and moon reflections
+
+Enable **117 HD → Water**; **Water sun & moon reflections** is on by default. Sunlight forms a warm, sharp path across rippled water. **Moonlight** forms a wider, cool blue path. **Clear** skies give the strongest sun path; clouds in **Cloudy** and **Sunset** partly hide it.
+
+The effect works outdoors. Interiors, underwater views, and scenes with their own skybox skip the moonlight path. Turn the option off to remove the extra path.
+
+### Sunset and Moonlight
+
+Choose **Sunset** for a low orange sun and drifting clouds or **Moonlight** for a starry sky and cool blue lighting. Both presets change outdoor HD lighting, shadows, fog, and reflections. Your custom fog color takes priority. Select **Clear**, **Cloudy**, or **Native** to restore regional lighting.
+
 ### Cloud shadows
 
-Choose **Cloudy** and try **Cloud shadows** at **40**. Moving clouds soften direct sunlight on HD terrain, shaded models, water, and reflections. Higher values block more sunlight. Local lights and ambient lighting keep their original strength.
+Choose **Cloudy** or **Sunset** and try **Cloud shadows** at **40**. Moving clouds soften direct sunlight on HD terrain, shaded models, water, and reflections. Higher values block more sunlight. Local lights and ambient lighting keep their original strength.
 
-The effect works independently of **Shadows**. Set the slider to **0** (the default) to restore the original sky and lighting. Clear skies and native skyboxes ignore the slider.
+The effect works independently of **Shadows**. Set the slider to **0** (the default) to restore the original sky and lighting. Clear, Moonlight, and native skyboxes ignore the slider.
 
 ## Water caustics
 
@@ -53,6 +63,12 @@ Rain stops at roof tiles, upper floors, and bridge decks, even when the camera h
 With terrain shading enabled, rain darkens exposed ground. Stone and paths catch highlights from the sun and nearby lights. Dirt darkens more and grass stays mostly matte. Water reflections also show the darker ground. Set **Rain** to **0** to restore dry surfaces immediately.
 
 Try **Rain** at **80** with **Cloudy** skies for shallow puddles with animated raindrop rings. Puddles form on flat, exposed stone above **25**, paths above **35**, and dirt above **55**. Grass stays puddle-free. Puddles reflect the HD sky or use the fog color on Native. They respond immediately to the slider.
+
+## Lightning
+
+Enable **Rain** (any value above **0**; try **45**), then raise **Lightning** to **50**. Bright strikes light the sky, clouds, terrain, models, water, and reflections. Custom skies also show a jagged bolt. Higher values make strikes more frequent and brighter. At least one HD effect must draw the world: **Terrain shading** is on by default, or enable **Model shading**, **Water**, or a custom **Sky**.
+
+Lightning only flashes outdoors while rain is falling. Interiors, underwater views, and scenes with no rain stay dark. Strikes are spaced so no more than three flashes occur in one second. Lightning contains flashing lights; turn it off if bright flashes bother you. Set **Lightning** to **0** (the default) to turn it off.
 
 ## Fog and ground mist
 

@@ -26,6 +26,11 @@ float cloudBroad(vec2 p, float broad) {
 	return 0.55 * broad + 0.26 * cloudNoise(p * 2.0 + 7.0);
 }
 
+float cloudDensity(vec2 p, float broad) {
+	return cloudBroad(p, broad) + 0.13 * cloudNoise(p * 4.0)
+		+ 0.06 * cloudNoise(p * 8.0 + 3.0);
+}
+
 float cloudLight(vec3 world, vec3 sun) {
 	if (cloudField.z <= 0.0) return 1.0;
 	vec2 p = cloudPosition(world, -sun);
