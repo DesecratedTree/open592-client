@@ -1,5 +1,7 @@
 package com.jagex.game.runetek5.entity;
 
+import com.jagex.game.runetek5.client.render.hd.HdController;
+
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -193,6 +195,7 @@ public final class NPCEntity extends PathingEntity {
 			@Pc(211) ParticleList local211 = super.aClass3_Sub2_7.getList();
 			arg0.method4299(super.models, local211, local22, local180 == null ? null : local180.aClass3_Sub5Array1, 0);
 		}
+		HdController.waterWake(this);
 		this.method4741(false, super.models, arg0);
 		if (super.models[2] != null) {
 			if (local27 != 0) {

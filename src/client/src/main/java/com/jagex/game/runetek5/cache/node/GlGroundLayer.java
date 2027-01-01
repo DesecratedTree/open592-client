@@ -309,7 +309,7 @@ public final class GlGroundLayer extends Country {
 		if (anInt1647 >= 0 && aClass19_Sub2_11.materialProvider != null) {
 			MaterialType m = aClass19_Sub2_11.materialProvider.getMetrics(anInt1647);
 			if (m != null && (m.aByte89 == 2 || m.aByte89 == 4 || m.aByte89 == 8 || m.aByte89 == 9)) {
-				hdWaterLevels = new HdWaterLevels(tileTriangleMasks.length);
+				hdWaterLevels = new HdWaterLevels(tileTriangleMasks.length, glGround.anInt5262);
 			}
 		}
 		this.aNativeBuffer1 = this.aClass19_Sub2_11.aNativeHeap2.a(arg0 * 4);

@@ -54,6 +54,11 @@ public final class HdShaderSource {
 				source = source.replace("#include \"caustics.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/caustics.glsl"));
 			}
+			if (source.contains("#include \"water_wakes.glsl\"")) {
+				source = source.replace("#include \"water_wakes.glsl\"",
+						"#define WAKE_LIMIT " + HdWaterWakes.LIMIT + "\n"
+						+ load("net/runelite/client/plugins/hd/shaders/water_wakes.glsl"));
+			}
 			if (source.contains("#include \"water_contact.glsl\"")) {
 				source = source.replace("#include \"water_contact.glsl\"",
 						"#define MIRROR_SIZE " + HdWaterMirror.SIZE + ".0\n"

@@ -6,13 +6,21 @@ import java.util.Arrays;
 public final class HdWaterLevels {
 	static final int NONE = Integer.MIN_VALUE;
 	private final int[] tiles;
+	private final int width;
 	private final int[] heights = new int[16], counts = new int[16];
 	private int size;
 	int first = NONE, second = NONE;
 
-	public HdWaterLevels(int tileCount) {
+	public HdWaterLevels(int tileCount, int width) {
+		this.width = width;
 		tiles = new int[tileCount];
 		Arrays.fill(tiles, NONE);
+	}
+
+	int heightAt(int x, int z) {
+		int column = x >> 7, row = z >> 7;
+		if (column < 0 || column >= width || row < 0 || row >= tiles.length / width) return NONE;
+		return tiles[row * width + column];
 	}
 
 	public void record(int tile, int a, int b, int c) {

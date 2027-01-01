@@ -1,4 +1,6 @@
 package com.jagex.game.runetek5.entity;
+
+import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.core.time.Class168;
 import com.jagex.game.runetek5.graphics.texture.water.Static267;
 import com.jagex.game.runetek5.graphics.texture.Class6;
@@ -429,6 +431,7 @@ public final class PlayerEntity extends PathingEntity {
 			@Pc(367) ParticleList local367 = super.aClass3_Sub2_7.getList();
 			arg0.method4299(super.models, local367, local19, local360.aClass3_Sub5Array1, Static1.aClass16_Sub1_Sub5_Sub1_1 == this ? 1 : 0);
 		}
+		HdController.waterWake(this);
 		this.method4741(false, super.models, arg0);
 		if (super.models[2] != null) {
 			if (local24 != 0) {

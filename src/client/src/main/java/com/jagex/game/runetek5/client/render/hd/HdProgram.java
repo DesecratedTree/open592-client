@@ -38,6 +38,8 @@ final class HdProgram {
 	private final int hasGroundNormalsLocation;
 	private final int modelSunLocation;
 	private final int phaseLocation, causticStrength;
+	private final int wakeCount;
+	private final int[] wakeLocations;
 	private final int flatTint;
 	private final int mirrorColour, contactMap, contactPhase, mirrorHeight, nativeLightPass;
 	private HdPointLights uploadedLights;
@@ -103,6 +105,11 @@ final class HdProgram {
 		this.modelSunLocation = OpenGL.glGetUniformLocationARB(handle, "modelSun");
 		flatTint = uniform("flatTint");
 		causticStrength = uniform("causticStrength");
+		wakeCount = uniform("wakeCount");
+		wakeLocations = wakeCount < 0 ? null : new int[HdWaterWakes.LIMIT];
+		if (wakeLocations != null) {
+			for (int i = 0; i < wakeLocations.length; i++) wakeLocations[i] = uniform("wakes[" + i + "]");
+		}
 		this.phaseLocation = OpenGL.glGetUniformLocationARB(handle, "phase");
 		nativeLightPass = uniform("nativeLightPass");
 		mirrorColour = uniform("mirrorColour");
@@ -262,6 +269,12 @@ final class HdProgram {
 	void waterBounds(int x, int y, int width, int height, int[] viewport) {
 		uniform4f(waterRect, x, y, width, height);
 		uniform4f(waterViewport, viewport[0], viewport[1], viewport[2], viewport[3]);
+	}
+
+	void setWakes(HdWaterWakes wakes) {
+		if (wakeLocations == null) return;
+		uniform1i(wakeCount, wakes.size());
+		wakes.upload(this, wakeLocations);
 	}
 
 	void setCaustics(float strength) {

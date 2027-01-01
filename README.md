@@ -32,6 +32,10 @@ The effect works independently of **Shadows**. Set the slider to **0** (the defa
 
 Enable **117 HD → Water** and try **Water caustics** at **65**. Moving patterns of sunlight appear on visible riverbeds in shallow outdoor water. Cloud shadows and dynamic shadows soften the light. Flat water without depth data, interiors, and deep water skip the effect. Set the slider to **0** (the default) to disable it.
 
+## Player and NPC wakes
+
+With **117 HD → Water** enabled, moving players and NPCs leave short trails of expanding ripples in shallow water. The ripples fade over 1.25 seconds. Standing still or crossing a raised bridge creates no new ripples. The effect uses level water tiles and keeps up to 12 ripples visible at once.
+
 ## Waterline foam
 
 Enable **117 HD → Water** to see foam and moving crests around bridge supports and other objects at the waterline. Try the Wizards’ Tower causeway near **(3113, 3180)**. The effect uses visible geometry in the planar reflection, works in dry weather, and fades with distance.

@@ -96,6 +96,7 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 #include "shelter.glsl"
 #include "rain_ring.glsl"
 #include "water_contact.glsl"
+#include "water_wakes.glsl"
 #include "caustics.glsl"
 
 void main() {
@@ -120,6 +121,8 @@ void main() {
 		ripple += rings.xy * strength * 0.27;
 		rainGlint = rings.z * strength * 0.25;
 	}
+	vec3 wake = actorWakes(footprint);
+	ripple += clamp(wake.xy * 0.29, vec2(-0.2), vec2(0.2));
 	ripple *= 1.0 - smoothstep(0.35, 1.25, footprint);
 	vec3 n = normalize(vec3(ripple.x, -1.0, ripple.y));
 	vec3 view = normalize(waterView);
@@ -164,7 +167,7 @@ void main() {
 		foam = 0.0;
 		body = tint.rgb * flatTint;
 	}
-	foam = max(foam, contactFoam);
+	foam = max(max(foam, contactFoam), wake.z * 0.65);
 	vec3 directSun = sunColor * cloudLight(waterPosition, sunDir);
 	vec3 light = ambientColor + directSun * max(sunDir.y, 0.0);
 	// Light the procedural slopes from the sun direction so crests stay

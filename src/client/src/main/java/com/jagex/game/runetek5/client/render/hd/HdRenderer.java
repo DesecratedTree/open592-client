@@ -18,6 +18,7 @@ import com.jagex.game.runetek5.client.cycle.GameState;
 import com.jagex.game.runetek5.client.scene.SceneAccess;
 import com.jagex.game.runetek5.client.scene.SceneEntities;
 import com.jagex.game.runetek5.entity.PlayerEntity;
+import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.client.render.hd.HdProgram.HdShaderException;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.deob.Class177;
@@ -123,6 +124,7 @@ final class HdRenderer {
 	private boolean underwaterPass, mirrorFailed, wasReflecting;
 	private int earlyShadows, underwaterTransitions, linkedTiles;
 	private HdWaterScene waterScene;
+	private final HdWaterWakes wakes = new HdWaterWakes();
 	private int sceneX, sceneY, sceneWidth, sceneHeight;
 	private int offscreenDraws;
 	private int modelRadius, modelMinY, modelMaxY, outsideShadow;
@@ -184,6 +186,7 @@ final class HdRenderer {
 		if (!continuous) pendingCasters.clear();
 		if (!continuous || activePlan.isLights() && !requested.usePointLights()) sceneLights.reset();
 		animation.advance(continuous && activePlan.isWater());
+		if (!continuous || !requested.isWater()) wakes.clear();
 		// The last pose remains live past shadow replay until water is drawn.
 		HdShadowStreams previousStreams = streams;
 		streams = spareStreams;
@@ -472,6 +475,12 @@ final class HdRenderer {
 		}
 	}
 
+	void waterWake(PathingEntity actor) {
+		if (inScene && !underwaterPass && activePlan.isWater() && actor.aByte82 == activeEnvironment.getPlane()) {
+			wakes.observe(actor, actor.anInt6893, actor.anInt6889, actor.anInt6892);
+		}
+	}
+
 	void entityModels(boolean drawing) { entityModels = drawing; }
 
 	boolean entityReflectionsActive() {
@@ -598,6 +607,7 @@ final class HdRenderer {
 		sceneWidth = width;
 		sceneHeight = height;
 		wasReflecting = mirrorActive();
+		if (activePlan.isWater()) wakes.begin(Class4_Sub1_Sub11.aLong107);
 		if (rain != null) {
 			rain.begin(activeEnvironment, activeSettings.rain, Class4_Sub1_Sub11.aLong107, gl.aClass31_Sub1_4.method5161());
 		}
@@ -789,6 +799,8 @@ final class HdRenderer {
 				HdWater.draw(this.waterProgram, this.activeSettings, this.activeEnvironment,
 						Class4_Sub1_Sub11.aLong107, this.capabilities.isCubeMap() && (effect == 8 || effect == 9), flat, materialId, snapshot, groundLights(layer.hdPlane()),
 						() -> {
+							wakes.water(layer.hdWaterLevels);
+							waterProgram.setWakes(wakes);
 							waterProgram.setRain(rain);
 							if (HdCaustics.strength(activeSettings, activeEnvironment, flat, captured) > 0) {
 								boolean shadowed = activePlan.isShadows() && shadowReady && shadowPass != null && shadowView != null;
@@ -1066,6 +1078,7 @@ final class HdRenderer {
 		if (lightAtlas != null) lightAtlas.destroy();
 		lightAtlas = null;
 		animation.clear();
+		wakes.clear();
 		staticScene.release();
 		if (waterScene != null) waterScene.destroy();
 		waterScene = null;
@@ -1103,6 +1116,7 @@ final class HdRenderer {
 		streams.clear();
 		spareStreams.clear();
 		animation.clear();
+		wakes.clear();
 		streamedCasters = 0;
 		outsideShadow = 0;
 		this.terrainDraws = 0;

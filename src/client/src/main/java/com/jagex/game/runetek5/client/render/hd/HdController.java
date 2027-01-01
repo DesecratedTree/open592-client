@@ -3,6 +3,7 @@ package com.jagex.game.runetek5.client.render.hd;
 import com.jagex.game.runetek5.buffer.ArrayBufferGL;
 import com.jagex.game.runetek5.buffer.ElementsBufferGL;
 import com.jagex.game.runetek5.cache.node.GlGroundLayer;
+import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.graphics.Toolkit;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.graphics.gl.GlToolkit;
@@ -152,6 +153,10 @@ public final class HdController {
 	/** Scope around native player/NPC model submissions, not their ground shadows or overheads. */
 	public static void entityModels(boolean drawing) {
 		if (active) RENDERER.entityModels(drawing);
+	}
+
+	public static void waterWake(PathingEntity actor) {
+		if (active) RENDERER.waterWake(actor);
 	}
 
 	public static boolean replayActive() { return active && RENDERER.replayActive(); }

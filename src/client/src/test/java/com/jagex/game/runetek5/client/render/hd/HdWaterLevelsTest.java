@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class HdWaterLevelsTest {
 	@Test
 	void picksCommonVisibleLevelsWithStableTiesAndIgnoresSlopes() {
-		HdWaterLevels levels = new HdWaterLevels(5);
+		HdWaterLevels levels = new HdWaterLevels(5, 5);
 		levels.record(0, 20, 20, 20);
 		levels.record(1, 40, 40, 40);
 		levels.record(2, -5, -5, -5);
