@@ -65,6 +65,7 @@ final class HdRenderer {
 
 	private HdProgram waterProgram;
 	private HdSky sky;
+	private HdRain rain;
 
 	private HdShadowPass shadowPass;
 	private final HdShadowSelection selection = new HdShadowSelection();
@@ -133,7 +134,7 @@ final class HdRenderer {
 			requested = HdSettings.DISABLED;
 		}
 		if (!(candidate instanceof GlToolkit)) {
-			if (this.toolkit != null || this.terrainProgram != null || this.modelProgram != null || this.waterProgram != null || sky != null) {
+			if (this.toolkit != null || this.terrainProgram != null || this.modelProgram != null || this.waterProgram != null || sky != null || rain != null) {
 				releaseProgram();
 				this.toolkit = null;
 				this.capabilities = HdCapabilities.NONE;
@@ -152,6 +153,7 @@ final class HdRenderer {
 		}
 		GlToolkit gl = (GlToolkit) candidate;
 		if (gl != this.toolkit) {
+			rain = null;
 			sky = null;
 			lightAtlas = null;
 			// A replacement context owns fresh GL objects; the old handles died with it.
@@ -286,6 +288,16 @@ final class HdRenderer {
 			waterScene.destroy();
 			waterScene = null;
 		}
+		if (!plan.isRain()) {
+			releaseRain();
+		} else if (rain == null) {
+			try {
+				rain = new HdRain();
+			} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
+				plan = plan.withoutRain();
+				System.err.println("[117hd] rain unavailable: " + error);
+			}
+		}
 		if (!plan.isSky()) {
 			releaseSky();
 		} else if (sky == null) {
@@ -324,6 +336,11 @@ final class HdRenderer {
 		this.status = plan.isAnyEnabled() ? "active (" + plan.describe() + ")" : "unavailable: requested effects";
 	}
 
+	private void releaseRain() {
+		if (rain != null) rain.destroy();
+		rain = null;
+	}
+
 	private void releaseSky() {
 		if (sky != null) sky.destroy();
 		sky = null;
@@ -345,6 +362,17 @@ final class HdRenderer {
 
 	void finishScene(int x, int y, int width, int height) {
 		inScene = false;
+		if (rain != null && rain.intensity > 0) {
+			try {
+				toolkit.copySceneProjection(rain.projection);
+				rain.draw(x, y, width, height);
+			} catch (RuntimeException | LinkageError error) {
+				releaseRain();
+				activePlan = activePlan.withoutRain();
+				status = activePlan.isAnyEnabled() ? "active (" + activePlan.describe() + ")" : "unavailable: rain";
+				System.err.println("[117hd] rain disabled: " + error);
+			}
+		}
 		if (post == null || !activePlan.postProcessing()) return;
 		try {
 			if (post.needsDepth(activeSettings)) toolkit.copySceneProjection(post.projection);
@@ -403,6 +431,7 @@ final class HdRenderer {
 			+ " staleTerrain=" + staleTerrain + " stalePositions=" + stalePositions + " solids=" + solidCasters
 			+ " offscreenDraws=" + offscreenDraws + " streamed=" + streamedCasters
 			+ " outsideShadow=" + outsideShadow
+			+ (rain == null ? "" : " rainFrames=" + rain.frames)
 			+ (sky == null ? "" : " skyFrames=" + sky.frames)
 			+ " uniformWrites=" + (writes(terrainProgram) + writes(modelProgram) + writes(waterProgram))
 			+ " uniformReuses=" + (reuses(terrainProgram) + reuses(modelProgram) + reuses(waterProgram))
@@ -566,6 +595,9 @@ final class HdRenderer {
 		sceneWidth = width;
 		sceneHeight = height;
 		wasReflecting = mirrorActive();
+		if (rain != null) {
+			rain.begin(activeEnvironment, activeSettings.rain, Class4_Sub1_Sub11.aLong107, gl.aClass31_Sub1_4.method5161());
+		}
 		if (sky != null) {
 			sky.begin(activeSettings, activeEnvironment, GlMemoryPool.aClass242_1 != null,
 					gl.resolveFogColor(Js5MasterIndex.anInt6110), Class4_Sub1_Sub11.aLong107);
@@ -753,6 +785,7 @@ final class HdRenderer {
 				HdWater.draw(this.waterProgram, this.activeSettings, this.activeEnvironment,
 						Class4_Sub1_Sub11.aLong107, this.capabilities.isCubeMap() && (effect == 8 || effect == 9), flat, materialId, snapshot, groundLights(layer.hdPlane()),
 						() -> {
+							waterProgram.setRain(rain);
 							if (sky != null) sky.apply(waterProgram);
 							else {
 								waterProgram.setAtmosphere(0, 0, 0);
@@ -997,6 +1030,7 @@ final class HdRenderer {
 	}
 
 	private void releaseProgram() {
+		releaseRain();
 		if (toolkit != null) toolkit.setHdFogColor(HdSettings.NATIVE_FOG);
 		releaseSky();
 		if (lightAtlas != null) lightAtlas.destroy();
@@ -1076,6 +1110,7 @@ final class HdRenderer {
 	}
 
 	void resetForTest() {
+		rain = null;
 		sky = null;
 		lightAtlas = null;
 		waterScene = null;

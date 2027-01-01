@@ -93,6 +93,27 @@ vec3 reflectScene(vec3 sky, vec3 direction) {
 
 #include "atmosphere.glsl"
 
+uniform vec2 rainRipples;
+
+// Stagger overlapping grids to avoid aligned impacts. Rings stay inside
+// their cells and fade before each new impact.
+vec3 rainRing(vec2 p, float time) {
+	vec2 cell = floor(p);
+	float cycle = time + cloudHash(cell);
+	float age = fract(cycle);
+	// Pick a new centre and size on each impact. Wrap with the 100-cycle frame clock.
+	vec2 key = cell + mod(floor(cycle), 100.0) * vec2(3.0, 7.0);
+	float seed = cloudHash(key + 4.0);
+	if (seed > rainRipples.x) return vec3(0.0);
+	vec2 centre = vec2(0.5) + 0.46 * (vec2(cloudHash(key + 13.0), cloudHash(key + 19.0)) - 0.5);
+	vec2 delta = fract(p) - centre;
+	float radius = length(delta);
+	float size = 0.14 + 0.09 * cloudHash(key + 23.0);
+	float wave = (radius - 0.014 - age * size) / 0.026;
+	float ring = max(0.0, 1.0 - wave * wave) * (1.0 - age) * smoothstep(0.0, 0.08, age);
+	return vec3(delta / max(radius, 0.001) * wave * ring, ring);
+}
+
 void main() {
 	float footprint = max(length(dFdx(surface)), length(dFdy(surface)));
 	// A slower, wider flow field bends all three wave bands. Different
@@ -106,6 +127,14 @@ void main() {
 	if (footprint < 0.14) {
 		vec2 fine = swell(anchor * vec2(8.1, 5.7) + mid * 0.55 + rotate * flowB.xz * 3.7);
 		ripple += fine * (0.043 * (1.0 - smoothstep(0.035, 0.14, footprint)));
+	}
+	float rainGlint = 0.0;
+	if (rainRipples.x > 0.0 && footprint < 0.08) {
+		vec3 rings = rainRing(surface * 1.25, rainRipples.y)
+			+ rainRing(rotate * surface * 1.75 + 0.5, rainRipples.y + 0.37);
+		float strength = (0.55 + 0.45 * rainRipples.x) * (1.0 - smoothstep(0.016, 0.065, footprint));
+		ripple += rings.xy * strength * 0.27;
+		rainGlint = rings.z * strength * 0.25;
 	}
 	ripple *= 1.0 - smoothstep(0.35, 1.25, footprint);
 	vec3 n = normalize(vec3(ripple.x, -1.0, ripple.y));
@@ -179,7 +208,7 @@ void main() {
 		if (hdLightCount > 2) colour += waterLight(hdLightPos2, hdLightColour2, n, ray);
 		if (hdLightCount > 3) colour += waterLight(hdLightPos3, hdLightColour3, n, ray);
 	}
-	colour = mix(colour, vec3(0.87, 0.95, 0.98), foam * 0.6);
+	colour = mix(colour, vec3(0.87, 0.95, 0.98), min(1.0, foam * 0.6 + rainGlint));
 	float alpha = tint.a * coverage * clamp(0.32 + 0.38 * deep + fresnel * 0.30 + foam * 0.25, 0.0, 1.0);
 	if (flatSurface) alpha = tint.a;
 	// Darken every water path, including flat water, foam and fog mix.

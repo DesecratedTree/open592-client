@@ -175,6 +175,14 @@ public interface HdConfig extends Config
 		return 0;
 	}
 
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "rain", name = "Rain", position = 20,
+		description = "Outdoor rainfall intensity. Enable Water to see impact ripples. Zero disables rain.")
+	default int rain()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
 		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()

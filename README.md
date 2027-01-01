@@ -28,6 +28,12 @@ Choose **Cloudy** and try **Cloud shadows** at **40**. Moving clouds soften dire
 
 The effect works independently of **Shadows**. Set the slider to **0** (the default) to restore the original sky and lighting. Clear skies and native skyboxes ignore the slider.
 
+## Rain
+
+Try **117 HD → Rain** at **45** for outdoor showers. Raise the slider for heavier rain or set it to **0** (the default) to turn it off. Enable **Water** for expanding ripples. Rain works with any sky setting.
+
+The client uses the region’s lighting to identify interiors and skips underwater scenes. A roof inside an outdoor region can still have rain beneath it.
+
 ## Fog and ground mist
 
 In **117 HD**, enable **Custom fog color** and pick a **Fog color**. The color applies to distance fog, the horizon, and ground mist. Turn off the override to restore the current region’s color. Underwater fog keeps its native color.
