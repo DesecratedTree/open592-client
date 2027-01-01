@@ -50,6 +50,10 @@ public final class HdShaderSource {
 				output.write(buffer, 0, read);
 			}
 			String source = new String(output.toByteArray(), UTF_8);
+			if (source.contains("#include \"wet_ground.glsl\"")) {
+				source = source.replace("#include \"wet_ground.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/wet_ground.glsl"));
+			}
 			if (source.contains("#include \"shelter.glsl\"")) {
 				source = source.replace("#include \"shelter.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/shelter.glsl"));

@@ -64,10 +64,14 @@ vec4 surfaceColour(vec2 uv) {
 #include "clouds.glsl"
 #include "shadow_filter.glsl"
 
+#include "wet_ground.glsl"
+float rainSheen;
+
 float highlight(vec3 eye, vec3 incident, vec3 normal) {
-	if (materialParams.y <= 0.0 || dot(incident, normal) <= 0.0) return 0.0;
+	if ((materialParams.y <= 0.0 && rainSheen <= 0.0) || dot(incident, normal) <= 0.0) return 0.0;
 	float alignment = clamp(dot(eye, reflect(-incident, normal)), 0.0, 1.0);
-	return materialParams.y * pow(alignment, materialParams.z);
+	float dry = materialParams.y > 0.0 ? materialParams.y * pow(alignment, materialParams.z) : 0.0;
+	return rainSheen > 0.0 ? dry + rainSheen * pow(alignment, 32.0) : dry;
 }
 
 #include "point_light.glsl"
@@ -96,6 +100,9 @@ void main() {
 	if (normal.y < 0.0) {
 		normal = -normal;
 	}
+	vec2 moisture = groundMoisture(vTerrainPos, normal.y);
+	texel.rgb *= 1.0 - moisture.x;
+	rainSheen = moisture.y;
 	if (normalStrength > 0.0 || materialParams.x > 0.0) {
 		vec2 slope;
 		if (materialParams.x > 0.0) {
@@ -127,7 +134,7 @@ void main() {
 	if (dot(viewNormal, -vTerrainViewPos) < 0.0) {
 		viewNormal = -viewNormal;
 	}
-	if (materialParams.y > 0.0 && hdLightCount > 0) {
+	if ((materialParams.y > 0.0 && hdLightCount > 0) || rainSheen > 0.0) {
 		viewNormal = normalize(gl_NormalMatrix * -normal);
 	}
 	vec3 litByPoints = vec3(0.0);

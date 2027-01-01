@@ -34,6 +34,8 @@ Try **117 HD → Rain** at **45** for outdoor showers. Raise the slider for heav
 
 Rain stops at roof tiles, upper floors, and bridge decks, even when the camera hides a roof. Sheltered water stays free of rain ripples. The client also skips rain in interiors and underwater. Cover follows tile boundaries, so partially covered tiles and decorative awnings can be approximate.
 
+With terrain shading enabled, rain darkens exposed ground. Stone and paths catch highlights from the sun and nearby lights. Dirt darkens more and grass stays mostly matte. Water reflections also show the darker ground. Set **Rain** to **0** to restore dry surfaces immediately.
+
 ## Fog and ground mist
 
 In **117 HD**, enable **Custom fog color** and pick a **Fog color**. The color applies to distance fog, the horizon, and ground mist. Turn off the override to restore the current region’s color. Underwater fog keeps its native color.

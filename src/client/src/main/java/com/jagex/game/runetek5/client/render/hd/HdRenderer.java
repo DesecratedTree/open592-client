@@ -532,6 +532,9 @@ final class HdRenderer {
 
 	void prepareMirrorLighting(HdMirrorLighting lighting, HdProgram mirror) {
 		mirror.setClouds(sky == null ? null : sky.clouds);
+		// The mirror pass saves and restores all texture bindings with glPushAttrib.
+		lighting.rainIntensity = rain == null ? 0 : rain.intensity;
+		if (lighting.rainIntensity > 0) rain.shelter.bind(mirror);
 		boolean shadows = activePlan.isShadows() && shadowReady && shadowPass != null && shadowView != null;
 		lighting.begin(shadows ? shadowView : null, shadows ? shadowPass.getTexture() : 0);
 	}
@@ -882,7 +885,13 @@ final class HdRenderer {
 			this.terrainProgram.setShadow(shadowActive ? this.shadowView : null);
 			terrainProgram.setNativeLightPass(layer.hasNativeLights());
 			applyPointLights(terrainProgram, groundLights(layer.hdPlane()));
-			drawLitLayer(terrainProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
+			boolean wet = terrainProgram.setWetGround(materialId, rain == null ? 0 : rain.intensity);
+			int previousMap = wet ? rain.shelter.bind(terrainProgram) : -1;
+			try {
+				drawLitLayer(terrainProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
+			} finally {
+				HdRainShelter.restore(previousMap);
+			}
 			drawn = true;
 			this.terrainDraws++;
 			if (variants != 0) variedDraws++;

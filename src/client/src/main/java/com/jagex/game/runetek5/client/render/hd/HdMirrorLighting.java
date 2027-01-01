@@ -9,6 +9,7 @@ import org.lwjgl.opengl.GL13;
 /** Shares the main pass lighting and resident materials without loading textures during replay. */
 final class HdMirrorLighting {
 	private final HdProgram program;
+	float rainIntensity;
 	private final int lit, scale, smooth, mode, gain;
 
 	HdMirrorLighting(HdProgram program) {
@@ -62,6 +63,7 @@ final class HdMirrorLighting {
 		}
 		if (texture != 0) GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
 		program.uniform1i(mode, texture == 0 ? 0 : 2);
+		program.setWetGround(layer == null ? -1 : layer.anInt1647, rainIntensity);
 		program.uniform1f(gain, multiplier);
 		program.uniform1f(scale, repeat);
 		program.uniform1i(smooth, normals ? 1 : 0);

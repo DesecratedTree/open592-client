@@ -9,6 +9,7 @@ uniform sampler2D surfaceTexture;
 uniform int mirrorLit;
 uniform float terrainScale;
 uniform float surfaceGain;
+#include "wet_ground.glsl"
 uniform vec3 sunDir;
 uniform vec3 modelSun;
 uniform vec3 ambientColor;
@@ -65,6 +66,7 @@ void main() {
 		n *= inversesqrt(max(dot(n,n), 0.000001));
 		bool ground = terrainScale != 0.0;
 		if (ground && n.y > 0.0) n = -n;
+		if (ground) rgb *= 1.0 - groundMoisture(world, -n.y).x;
 		float diffuse = max(dot(n, ground ? -sunDir : modelSun), 0.0);
 		vec3 light = ambientColor + sunColor * diffuse * shadowVisibility(world) * cloudLight(world, sunDir) + localLights(n);
 		rgb = mix(gl_Fog.color.rgb, rgb * surfaceGain * light, fogAmount);
