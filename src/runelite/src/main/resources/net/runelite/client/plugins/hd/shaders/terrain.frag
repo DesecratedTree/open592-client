@@ -61,10 +61,11 @@ vec4 surfaceColour(vec2 uv) {
 	return mixed;
 }
 
-#include "clouds.glsl"
+#include "atmosphere.glsl"
 #include "shadow_filter.glsl"
 
 #include "wet_ground.glsl"
+#include "puddles.glsl"
 float rainSheen;
 
 float highlight(vec3 eye, vec3 incident, vec3 normal) {
@@ -100,7 +101,8 @@ void main() {
 	if (normal.y < 0.0) {
 		normal = -normal;
 	}
-	vec2 moisture = groundMoisture(vTerrainPos, normal.y);
+	float groundUp = normal.y;
+	vec2 moisture = groundMoisture(vTerrainPos, groundUp);
 	texel.rgb *= 1.0 - moisture.x;
 	rainSheen = moisture.y;
 	if (normalStrength > 0.0 || materialParams.x > 0.0) {
@@ -173,6 +175,10 @@ void main() {
 	// Legacy terrain colours include baked shade. A local source illuminates
 	// the underlying material even where the directional light cannot reach.
 	vec3 lit = base * (ambientColor + sunColor * direct) + texel.rgb * litByPoints;
+	if (wetGround.z > 0.0) {
+		vec2 footprint = fwidth(vTerrainPos.xz) / 128.0;
+		if (moisture.x > 0.0) lit = reflectPuddle(lit, eye, groundUp, max(footprint.x, footprint.y));
+	}
 	vec3 colour = mix(gl_Fog.color.rgb, lit, clamp(vFogAmount, 0.0, 1.0));
 	float weight = vTerrainColor.a;
 	if (terrainRoleData == 0) {

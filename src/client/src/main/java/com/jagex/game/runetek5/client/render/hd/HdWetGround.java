@@ -12,6 +12,18 @@ enum HdWetGround {
 		this.sheen = sheen;
 	}
 
+	// Paving pools first. Porous dirt needs heavier rain before it holds water.
+	float pooling(float rain) {
+		float onset;
+		switch (this) {
+		case STONE: onset = 0.25f; break;
+		case PATH: onset = 0.35f; break;
+		case DIRT: onset = 0.55f; break;
+		default: return 0;
+		}
+		return Math.max(0, Math.min(1, (rain - onset) / (1 - onset)));
+	}
+
 	static HdWetGround material(int id) {
 		if (HdTerrainMaterial.isGrass(id)) return GRASS;
 		if (HdTerrainMaterial.isDirt(id)) return DIRT;

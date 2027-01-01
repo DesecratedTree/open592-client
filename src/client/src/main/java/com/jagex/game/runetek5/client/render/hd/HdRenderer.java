@@ -877,7 +877,12 @@ final class HdRenderer {
 				pack.bindChoices(activeEnvironment, layer.hdPlane());
 			}
 			this.terrainProgram.bind();
-			this.terrainProgram.setClouds(sky == null ? null : sky.clouds);
+			terrainProgram.setRain(rain);
+			if (sky != null) sky.apply(terrainProgram);
+			else {
+				terrainProgram.setAtmosphere(0, 0, 0);
+				terrainProgram.setClouds(null);
+			}
 			this.terrainProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, normals == null);
 			boolean path = HdTerrainMaterial.pathOverlay(materialId, material != null);
 			this.terrainProgram.setTerrainMaterial(normalStrength, texelSize, normals != null,

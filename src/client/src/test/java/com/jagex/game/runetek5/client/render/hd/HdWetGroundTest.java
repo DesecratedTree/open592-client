@@ -13,6 +13,22 @@ class HdWetGroundTest {
 		assertEquals(expected, HdWetGround.material(id));
 	}
 
+	@ParameterizedTest
+	@CsvSource({"STONE,0.25", "PATH,0.35", "DIRT,0.55"})
+	void poolsGrowFromMaterialThresholdAndSaturate(HdWetGround ground, float onset) {
+		assertEquals(0f, ground.pooling(-1));
+		assertEquals(0f, ground.pooling(onset));
+		assertEquals(0.5f, ground.pooling((1 + onset) / 2), 0.00001f);
+		assertEquals(1f, ground.pooling(1));
+		assertEquals(1f, ground.pooling(2));
+	}
+
+	@Test
+	void grassAndUnknownSurfacesNeverPool() {
+		assertEquals(0f, HdWetGround.GRASS.pooling(1));
+		assertEquals(0f, HdWetGround.DRY.pooling(1));
+	}
+
 	@Test
 	void porousSurfacesAbsorbMoreLightAndReflectLess() {
 		assertEquals(0f, HdWetGround.DRY.darkening);

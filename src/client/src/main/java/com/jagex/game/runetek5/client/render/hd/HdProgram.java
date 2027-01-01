@@ -369,7 +369,7 @@ final class HdProgram {
 
 	boolean setWetGround(int id, float intensity) {
 		HdWetGround material = intensity > 0 ? HdWetGround.material(id) : HdWetGround.DRY;
-		uniform2f(wetGround, material.darkening * intensity, material.sheen * intensity);
+		uniform3f(wetGround, material.darkening * intensity, material.sheen * intensity, material.pooling(intensity));
 		return material != HdWetGround.DRY;
 	}
 

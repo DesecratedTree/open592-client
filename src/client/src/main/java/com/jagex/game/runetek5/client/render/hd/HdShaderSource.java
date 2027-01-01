@@ -50,6 +50,14 @@ public final class HdShaderSource {
 				output.write(buffer, 0, read);
 			}
 			String source = new String(output.toByteArray(), UTF_8);
+			if (source.contains("#include \"puddles.glsl\"")) {
+				source = source.replace("#include \"puddles.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/puddles.glsl"));
+			}
+			if (source.contains("#include \"rain_ring.glsl\"")) {
+				source = source.replace("#include \"rain_ring.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/rain_ring.glsl"));
+			}
 			if (source.contains("#include \"wet_ground.glsl\"")) {
 				source = source.replace("#include \"wet_ground.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/wet_ground.glsl"));

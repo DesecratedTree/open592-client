@@ -36,6 +36,8 @@ Rain stops at roof tiles, upper floors, and bridge decks, even when the camera h
 
 With terrain shading enabled, rain darkens exposed ground. Stone and paths catch highlights from the sun and nearby lights. Dirt darkens more and grass stays mostly matte. Water reflections also show the darker ground. Set **Rain** to **0** to restore dry surfaces immediately.
 
+Try **Rain** at **80** with **Cloudy** skies for shallow puddles with animated raindrop rings. Puddles form on flat, exposed stone above **25**, paths above **35**, and dirt above **55**. Grass stays puddle-free. Puddles reflect the HD sky or use the fog color on Native. They respond immediately to the slider.
+
 ## Fog and ground mist
 
 In **117 HD**, enable **Custom fog color** and pick a **Fog color**. The color applies to distance fog, the horizon, and ground mist. Turn off the override to restore the current region’s color. Underwater fog keeps its native color.
