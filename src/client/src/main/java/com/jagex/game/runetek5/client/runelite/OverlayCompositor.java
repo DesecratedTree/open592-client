@@ -270,34 +270,37 @@ public final class OverlayCompositor {
 		if (buffer == null) {
 			return null;
 		}
-		int minX = frameWidth;
-		int minY = frameHeight;
-		int maxX = -1;
-		int maxY = -1;
-		for (int y = 0; y < frameHeight; y++) {
-			int row = y * frameWidth;
-			for (int x = 0; x < frameWidth; x++) {
-				if ((buffer[row + x] >>> 24) == 0) {
-					continue;
-				}
-				if (x < minX) {
-					minX = x;
-				}
-				if (x > maxX) {
-					maxX = x;
-				}
-				if (y < minY) {
-					minY = y;
-				}
-				if (y > maxY) {
-					maxY = y;
-				}
-			}
+		int end = frameWidth * frameHeight;
+		int first = firstVisible(buffer, 0, end);
+		if (first == end) return null;
+		int last = lastVisible(buffer, first, end);
+		int top = first / frameWidth, bottom = last / frameWidth;
+		int left = first % frameWidth, right = last % frameWidth;
+		// Only pixels outside the known horizontal range can expand it.
+		for (int row = top * frameWidth; row <= bottom * frameWidth; row += frameWidth) {
+			if (left > 0) left = firstVisible(buffer, row, row + left) - row;
+			if (right < frameWidth - 1) right = lastVisible(buffer, row + right + 1, row + frameWidth) - row;
+			if (left == 0 && right == frameWidth - 1) break;
 		}
-		if (maxX < 0) {
-			return null;
-		}
-		return new int[] {minX, minY, maxX, maxY};
+		return new int[] {left, top, right, bottom};
+	}
+
+	// Skip transparent runs eight pixels per branch. RGB may be nonzero at zero alpha.
+	private static boolean transparent(int[] p, int i) {
+		return ((p[i] | p[i + 1] | p[i + 2] | p[i + 3]
+				| p[i + 4] | p[i + 5] | p[i + 6] | p[i + 7]) >>> 24) == 0;
+	}
+
+	private static int firstVisible(int[] pixels, int start, int end) {
+		while (start <= end - 8 && transparent(pixels, start)) start += 8;
+		while (start < end && (pixels[start] >>> 24) == 0) start++;
+		return start;
+	}
+
+	private static int lastVisible(int[] pixels, int start, int end) {
+		while (end - 8 >= start && transparent(pixels, end - 8)) end -= 8;
+		while (end > start && (pixels[end - 1] >>> 24) == 0) end--;
+		return end - 1;
 	}
 
 	/**

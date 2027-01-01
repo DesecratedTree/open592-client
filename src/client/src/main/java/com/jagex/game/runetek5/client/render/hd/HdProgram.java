@@ -49,7 +49,9 @@ final class HdProgram {
 	private final int skyHorizon, skyDrift;
 	private final int lightningGlow, lightningStrike;
 	private final int waterSpecular;
-	private final int seasonGround;
+	private final int scenerySnow, seasonGround, snowLayer, trackCount, trackBounds;
+	private final int[] trackLocations;
+	private int trackRevision = -1;
 	private final int cloudField, cloudEye;
 	private final int wetGround, rainRipples, shelterMap, shelterSize;
 
@@ -130,7 +132,15 @@ final class HdProgram {
 		lightningGlow = uniform("lightningGlow");
 		lightningStrike = uniform("lightningStrike");
 		waterSpecular = uniform("waterSpecular");
+		scenerySnow = uniform("scenerySnow");
 		seasonGround = uniform("seasonGround");
+		snowLayer = uniform("snowLayer");
+		trackCount = uniform("trackCount");
+		trackBounds = uniform("trackBounds");
+		trackLocations = trackCount < 0 ? null : new int[HdFootprints.CAPACITY];
+		if (trackLocations != null) {
+			for (int i = 0; i < trackLocations.length; i++) trackLocations[i] = uniform("tracks[" + i + "]");
+		}
 		wetGround = uniform("wetGround");
 		rainRipples = uniform("rainRipples");
 		shelterMap = uniform("shelterMap");
@@ -376,9 +386,13 @@ final class HdProgram {
 		setLighting(settings, environment, 0.75F, 0.30F, 1.0F);
 	}
 
+	void setSceneBase(HdEnvironment env) {
+		if (sceneBase >= 0) uniform2f(sceneBase, env.getRegionX(), env.getRegionY());
+	}
+
 	private void setLighting(HdSettings settings, HdEnvironment environment, float direct, float fill, float sign) {
 		HdEnvironment env = environment == null ? HdEnvironment.DEFAULT : environment;
-		if (sceneBase >= 0) uniform2f(sceneBase, env.getRegionX(), env.getRegionY());
+		setSceneBase(env);
 		float sun = settings.getSunStrength() / 100.0F * direct * env.getEffectiveSunScale();
 		float ambient = settings.getAmbientStrength() / 100.0F * fill * env.getEffectiveAmbientScale();
 		if (this.modelSunLocation >= 0) {
@@ -438,6 +452,36 @@ final class HdProgram {
 	void setWaterSpecular(HdWaterSpecular specular) {
 		HdWaterSpecular state = specular == null ? HdWaterSpecular.NONE : specular;
 		uniform4f(waterSpecular, state.sun, state.moon, 0F, 0F);
+	}
+
+	boolean setSeasonGround(HdSeasonTheme season, float fresh, int id, HdGroundTextures.Material replacement, boolean dirt) {
+		boolean winter = season == HdSeasonTheme.WINTER;
+		float capacity = winter || fresh > 0 ? HdSnow.capacity(id, replacement, dirt) : 0;
+		setSeasonGround(winter ? capacity : 0, season.autumnCover(id, replacement, dirt));
+		uniform3f(snowLayer, fresh, capacity, id < 0 ? 1f : 0f);
+		return capacity > 0;
+	}
+
+	void setScenerySnow(float depth, boolean plain, boolean baked) {
+		uniform3f(scenerySnow, depth, plain ? 1f : 0f, baked ? 1f : 0f);
+	}
+
+	void setFootprints(HdFootprints trail, int plane) {
+		if (trackLocations == null) return;
+		int count = trail == null || trail.plane != plane ? 0 : trail.count;
+		uniform1i(trackCount, count);
+		if (count == 0 || trackRevision == trail.revision) return;
+		trackRevision = trail.revision;
+		float left = trail.x[0], right = left, top = trail.z[0], bottom = top;
+		for (int i = 0; i < count; i++) {
+			float x = trail.x[i], z = trail.z[i], life = trail.life[i];
+			uniform4f(trackLocations[i], x, z, trail.dx[i] * life, trail.dz[i] * life);
+			left = Math.min(x, left);
+			right = Math.max(x, right);
+			top = Math.min(z, top);
+			bottom = Math.max(z, bottom);
+		}
+		uniform4f(trackBounds, left - 22, top - 22, right + 22, bottom + 22);
 	}
 
 	void setSeasonGround(float snow, float autumn) {

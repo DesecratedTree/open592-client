@@ -17,9 +17,11 @@ import com.jagex.game.runetek5.js5.Js5MasterIndex;
 import com.jagex.game.runetek5.client.cycle.GameState;
 import com.jagex.game.runetek5.client.scene.SceneAccess;
 import com.jagex.game.runetek5.client.scene.SceneEntities;
+import com.jagex.game.runetek5.entity.NPCEntity;
 import com.jagex.game.runetek5.entity.PlayerEntity;
 import com.jagex.game.runetek5.entity.PathingEntity;
 import com.jagex.game.runetek5.client.render.hd.HdProgram.HdShaderException;
+import com.jagex.game.runetek5.QuickChatPhrase;
 import com.jagex.game.runetek5.config.material.MaterialType;
 import com.jagex.game.runetek5.deob.Class177;
 import com.jagex.game.runetek5.deob.Class4_Sub1_Sub11;
@@ -67,6 +69,9 @@ final class HdRenderer {
 	private HdProgram waterProgram;
 	private HdSky sky;
 	private HdRain rain;
+	private final HdSnow snow = new HdSnow();
+	private final HdFootprints footprints = new HdFootprints();
+	private HdRainShelter shelter = new HdRainShelter();
 	private HdLightning lightning = HdLightning.NONE;
 	private HdWaterSpecular waterSpecular = HdWaterSpecular.NONE;
 	private HdSeasonTheme season = HdSeasonTheme.NONE;
@@ -120,6 +125,7 @@ final class HdRenderer {
 	private int staleTerrain, stalePositions, solidCasters;
 	private boolean inScene;
 	private boolean entityModels;
+	boolean sceneryModels;
 	private HdShadowStreams streams = new HdShadowStreams();
 	private HdShadowStreams spareStreams = new HdShadowStreams();
 	private final HdAnimatedReflections animation = new HdAnimatedReflections();
@@ -160,6 +166,9 @@ final class HdRenderer {
 		GlToolkit gl = (GlToolkit) candidate;
 		if (gl != this.toolkit) {
 			rain = null;
+			shelter = new HdRainShelter();
+			snow.clear();
+			footprints.clear();
 			sky = null;
 			lightAtlas = null;
 			// A replacement context owns fresh GL objects; the old handles died with it.
@@ -300,7 +309,7 @@ final class HdRenderer {
 			releaseRain();
 		} else if (rain == null) {
 			try {
-				rain = new HdRain();
+				rain = new HdRain(shelter);
 			} catch (IOException | HdShaderException | RuntimeException | LinkageError error) {
 				plan = plan.withoutRain();
 				System.err.println("[117hd] rain unavailable: " + error);
@@ -387,7 +396,7 @@ final class HdRenderer {
 
 	void finishScene(int x, int y, int width, int height) {
 		inScene = false;
-		if (rain != null && rain.intensity > 0) {
+		if (rain != null && rain.falling()) {
 			try {
 				toolkit.copySceneProjection(rain.projection);
 				rain.draw(x, y, width, height);
@@ -401,7 +410,7 @@ final class HdRenderer {
 		if (post == null || !activePlan.postProcessing()) return;
 		try {
 			if (post.needsDepth(activeSettings)) toolkit.copySceneProjection(post.projection);
-			post.render(x, y, width, height, activeSettings);
+			post.render(x, y, width, height, activeSettings, QuickChatPhrase.anInt7074);
 		} catch (RuntimeException | LinkageError error) {
 			releasePost();
 			activePlan = activePlan.withoutPost();
@@ -456,7 +465,7 @@ final class HdRenderer {
 			+ " staleTerrain=" + staleTerrain + " stalePositions=" + stalePositions + " solids=" + solidCasters
 			+ " offscreenDraws=" + offscreenDraws + " streamed=" + streamedCasters
 			+ " outsideShadow=" + outsideShadow
-			+ (rain == null ? "" : " rainFrames=" + rain.frames + " shelteredTiles=" + rain.shelter.tiles + " shelterUploads=" + rain.shelter.uploads)
+			+ (rain == null ? "" : " rainFrames=" + rain.frames + " shelteredTiles=" + shelter.tiles + " shelterUploads=" + shelter.uploads)
 			+ (sky == null ? "" : " skyFrames=" + sky.frames)
 			+ " lightningFrames=" + lightningFrames
 			+ " uniformWrites=" + (writes(terrainProgram) + writes(modelProgram) + writes(waterProgram))
@@ -505,7 +514,12 @@ final class HdRenderer {
 	}
 
 	void waterWake(PathingEntity actor) {
-		if (inScene && !underwaterPass && activePlan.isWater() && actor.aByte82 == activeEnvironment.getPlane()) {
+		if (!inScene || underwaterPass || actor.aByte82 != activeEnvironment.getPlane()) return;
+		if (actor instanceof NPCEntity && footprints.plane >= 0) {
+			footprints.observeNpc(actor, activeEnvironment.getRegionX() * 128 + actor.anInt6893,
+					activeEnvironment.getRegionY() * 128 + actor.anInt6892, actor.aByte82);
+		}
+		if (activePlan.isWater()) {
 			wakes.observe(actor, actor.anInt6893, actor.anInt6889, actor.anInt6892);
 		}
 	}
@@ -573,9 +587,12 @@ final class HdRenderer {
 		mirror.setLightning(lightning);
 		mirror.setSeasonGround(0F, 0F);
 		lighting.season = season;
+		lighting.footprints = footprints;
 		// The mirror pass saves and restores all texture bindings with glPushAttrib.
 		lighting.rainIntensity = rain == null ? 0 : rain.intensity;
-		if (lighting.rainIntensity > 0) rain.shelter.bind(mirror);
+		lighting.freshSnow = snow.visible;
+		lighting.sceneryDepth = activePlan.isModels() ? HdSnow.sceneryDepth(season, snow.visible) : 0;
+		if (lighting.rainIntensity > 0 || snow.visible > 0 || season == HdSeasonTheme.WINTER) shelter.bind(mirror);
 		boolean shadows = activePlan.isShadows() && shadowReady && shadowPass != null && shadowView != null;
 		lighting.begin(shadows ? shadowView : null, shadows ? shadowPass.getTexture() : 0);
 	}
@@ -648,8 +665,19 @@ final class HdRenderer {
 						GlMemoryPool.aClass242_1 != null, sky != null)
 				: HdWaterSpecular.NONE;
 		if (activePlan.isWater()) wakes.begin(Class4_Sub1_Sub11.aLong107);
+		long weatherTime = Class4_Sub1_Sub11.aLong107;
+		snow.begin(weatherTime, activeEnvironment.getKind(), activeSettings.snowfall, activeSettings.rain);
+		boolean snowy = snow.visible > 0 || season == HdSeasonTheme.WINTER;
+		if (snowy || rain != null) shelter.update(activeEnvironment);
+		PlayerEntity walker = snowy && activePlan.isTerrain() && GameState.current() == 30 ? SceneEntities.localPlayer() : null;
+		if (walker != null) {
+			footprints.move(weatherTime, activeEnvironment.getRegionX() * 128 + walker.anInt6893,
+					activeEnvironment.getRegionY() * 128 + walker.anInt6892, walker.aByte82, activeSettings.snowfall);
+		} else {
+			footprints.clear();
+		}
 		if (rain != null) {
-			rain.begin(activeEnvironment, activeSettings.rain, Class4_Sub1_Sub11.aLong107, gl.aClass31_Sub1_4.method5161());
+			rain.begin(activeEnvironment, activeSettings.rain, activeSettings.snowfall, weatherTime, gl.aClass31_Sub1_4.method5161());
 		}
 		if (sky != null) {
 			sky.begin(activeSettings, activeEnvironment, GlMemoryPool.aClass242_1 != null,
@@ -801,14 +829,11 @@ final class HdRenderer {
 			return false;
 		}
 		int materialId = layer.anInt1647;
-		if (materialId < 0 || gl.materialProvider == null) {
-			return false;
-		}
-		MaterialType metrics = gl.materialProvider.getMetrics(materialId);
-		if (metrics == null) {
-			return false;
-		}
-		int effect = metrics.aByte89;
+		boolean plain = materialId < 0 && layer.anInt1640 == 0 && layer.waterDepth == 0
+				&& (season == HdSeasonTheme.WINTER || snow.visible > 0);
+		MaterialType metrics = materialId < 0 || gl.materialProvider == null ? null : gl.materialProvider.getMetrics(materialId);
+		if (!plain && metrics == null) return false;
+		int effect = plain ? 0 : metrics.aByte89;
 		if (this.activePlan.isWater() && this.waterProgram != null && texCoords != null
 				&& HdWater.eligible(materialId, effect, gl.aBoolean192, texCoords.aByte56)) {
 			try {
@@ -859,7 +884,7 @@ final class HdRenderer {
 							}
 							waterProgram.setLightning(lightning);
 							waterSpecular.apply(waterProgram);
-							int previousMap = rain != null && rain.intensity > 0 ? rain.shelter.bind(waterProgram) : -1;
+							int previousMap = rain != null && rain.intensity > 0 ? shelter.bind(waterProgram) : -1;
 							try {
 								drawLitLayer(waterProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
 							} finally {
@@ -883,7 +908,7 @@ final class HdRenderer {
 			}
 		}
 		if (!this.activePlan.isTerrain() || this.terrainProgram == null
-				|| !HdMaterialMap.isShadeableTerrain(materialId, layer.anInt1640, layer.waterDepth,
+				|| !plain && !HdMaterialMap.isShadeableTerrain(materialId, layer.anInt1640, layer.waterDepth,
 						metrics.aBoolean640, effect, metrics.aByte91, metrics.aByte93)) {
 			if (activePlan.isTerrain() && effect != 0) {
 				nativeEffects++;
@@ -902,7 +927,7 @@ final class HdRenderer {
 		float normalStrength = HdTerrainMaterial.isGrass(materialId) ? 0f
 				: HdTerrainMaterial.normalStrength(materialId);
 		float uvScale = HdTerrainMaterial.uvScale(layer.textureScale);
-		float texelSize = HdTerrainMaterial.texelSize(metrics.isSmall, gl.size);
+		float texelSize = HdTerrainMaterial.texelSize(!plain && metrics.isSmall, gl.size);
 		boolean roleData = roleCoords != null && roleCoords.anInterface11_7 != null
 				&& layer.hdOrder >= 0 && layer.hdRoleMask != 0;
 		int previousProgram = GL11.glGetInteger(CURRENT_PROGRAM);
@@ -954,17 +979,18 @@ final class HdRenderer {
 			boolean path = HdTerrainMaterial.pathOverlay(materialId, material != null);
 			this.terrainProgram.setTerrainMaterial(normalStrength, texelSize, normals != null,
 					material, variants, path, dirt, uvScale, layer.hdOrder, roleData);
-			this.terrainProgram.setSeasonGround(season.snowCover(materialId, material, dirt),
-					season.autumnCover(materialId, material, dirt));
+			boolean snowy = terrainProgram.setSeasonGround(season, snow.visible, materialId, material, dirt);
+			if (snowy) terrainProgram.setFootprints(footprints, layer.hdPlane());
 			this.terrainProgram.setShadow(shadowActive ? this.shadowView : null);
 			terrainProgram.setNativeLightPass(layer.hasNativeLights());
 			applyPointLights(terrainProgram, groundLights(layer.hdPlane()));
 			boolean wet = terrainProgram.setWetGround(materialId, rain == null ? 0 : rain.intensity);
-			int previousMap = wet ? rain.shelter.bind(terrainProgram) : -1;
+			// The terrain material and light atlas both return to unit zero.
+			int previousMap = wet || snowy ? shelter.bind(terrainProgram, GL13.GL_TEXTURE0) : -1;
 			try {
 				drawLitLayer(terrainProgram, layer.hdPlane(), () -> gl.method1967(index, count, buffer));
 			} finally {
-				HdRainShelter.restore(previousMap);
+				HdRainShelter.restore(previousMap, GL13.GL_TEXTURE0);
 			}
 			drawn = true;
 			this.terrainDraws++;
@@ -1014,19 +1040,22 @@ final class HdRenderer {
 	}
 
 	/**
-	 * Shades one model batch through the HD model program when it is active and
-	 * the batch has vertex normals plus a verified opaque 592 material. Returns
-	 * false so the caller runs the stock model draw unchanged.
+	 * Shade verified opaque models and apply snow to eligible scenery batches.
+	 * Return false to leave the draw to the native renderer.
 	 */
 	boolean drawModel(GlToolkit gl, int materialId, int index, int count, ArrayBufferGL buffer,
 			boolean hasNormals, boolean faceAlpha, Class177 colors, Class177 normals,
 			Class177 texCoords, Class177 vertices) {
 		if (!inScene || underwaterPass || gl == null || gl != this.toolkit || gl.aBoolean192 || this.modelTransform == null
 				|| buffer == null || this.activePlan == null) return false;
+		float cover = sceneryModels && !entityModels && activePlan.isModels()
+				? HdSnow.sceneryDepth(season, snow.visible) : 0;
+		if (cover > 0 && !HdSnow.acceptsScenery(gl, materialId, texCoords != null)) cover = 0;
 		boolean streamed = false;
 		if (!entityModels && replayActive()) {
 			HdShadowCaster pose = animation.streamed(streams, vertices, colors, texCoords, materialId,
 					mirrorActive(), buffer, index, count, modelTransform, modelRadius, modelMinY, modelMaxY);
+			if (pose != null) pose.snowReceiver = cover > 0;
 			if (pose != null && activePlan.isShadows()) {
 				pendingCasters.add(pose);
 				streamedCasters++;
@@ -1036,7 +1065,7 @@ final class HdRenderer {
 		if (!activePlan.isModels() || modelProgram == null) return false;
 		boolean shaded = HdMaterialMap.isShadeableModel(materialId, hasNormals, faceAlpha);
 		boolean solid = HdMaterialMap.castsUntextured(materialId, hasNormals, faceAlpha);
-		if (!shaded) {
+		if (!shaded && cover <= 0) {
 			// Solid untextured geometry still uses the native colour path.
 			if (!streamed && activePlan.isShadows() && solid) {
 				recordCaster(vertices, buffer, index, count, modelTransform);
@@ -1045,7 +1074,7 @@ final class HdRenderer {
 			return false;
 		}
 		float[] worldMatrix = this.modelTransform;
-		boolean shadowSampling = this.activePlan.isShadows() && this.shadowReady
+		boolean shadowSampling = hasNormals && this.activePlan.isShadows() && this.shadowReady
 				&& this.shadowPass != null && this.shadowView != null;
 		int previousProgram = GL11.glGetInteger(CURRENT_PROGRAM);
 		int previousActiveTexture = GL11.glGetInteger(ACTIVE_TEXTURE);
@@ -1071,17 +1100,28 @@ final class HdRenderer {
 				shadowActive = true;
 			}
 			this.modelProgram.bind();
-			this.modelProgram.setClouds(sky == null ? null : sky.clouds);
-			this.modelProgram.setSceneLighting(this.activeSettings, this.activeEnvironment, gl, false);
-			this.modelProgram.setLightning(lightning);
-			this.modelProgram.setModelTransform(worldMatrix);
-			this.modelProgram.setShadow(shadowActive ? this.shadowView : null);
-			applyPointLights(modelProgram, activePlan.isLights() ? readPointLights(gl) : HdPointLights.NONE);
-			gl.method1967(index, count, buffer);
+			modelProgram.setScenerySnow(cover, materialId < 0, !hasNormals);
+			modelProgram.setModelTransform(worldMatrix);
+			if (hasNormals) {
+				modelProgram.setClouds(sky == null ? null : sky.clouds);
+				modelProgram.setSceneLighting(activeSettings, activeEnvironment, gl, false);
+				modelProgram.setLightning(lightning);
+				modelProgram.setShadow(shadowActive ? shadowView : null);
+				applyPointLights(modelProgram, activePlan.isLights() ? readPointLights(gl) : HdPointLights.NONE);
+			} else {
+				// The native vertex colour already includes lighting.
+				modelProgram.setSceneBase(activeEnvironment);
+			}
+			int previousMap = cover > 0 ? shelter.bind(modelProgram, GL13.GL_TEXTURE0) : -1;
+			try {
+				gl.method1967(index, count, buffer);
+			} finally {
+				HdRainShelter.restore(previousMap, GL13.GL_TEXTURE0);
+			}
 			drawn = true;
 			this.modelDraws++;
 			this.modelShadedDraws++;
-			if (!streamed) this.recordCaster(vertices, buffer, index, count, worldMatrix);
+			if (!streamed && (shaded || solid)) this.recordCaster(vertices, buffer, index, count, worldMatrix);
 			return true;
 		} catch (RuntimeException error) {
 			fail(error);
@@ -1120,6 +1160,9 @@ final class HdRenderer {
 
 	private void releaseProgram() {
 		releaseRain();
+		snow.clear();
+		footprints.clear();
+		shelter.destroy();
 		lightning = HdLightning.NONE;
 		waterSpecular = HdWaterSpecular.NONE;
 		season = HdSeasonTheme.NONE;
@@ -1205,6 +1248,9 @@ final class HdRenderer {
 	}
 
 	void resetForTest() {
+		snow.clear();
+		footprints.clear();
+		shelter = new HdRainShelter();
 		rain = null;
 		sky = null;
 		lightning = HdLightning.NONE;

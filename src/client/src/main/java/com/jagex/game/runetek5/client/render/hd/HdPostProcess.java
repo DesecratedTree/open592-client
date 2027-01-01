@@ -13,10 +13,12 @@ import com.jagex.game.runetek5.client.render.gpu.GpuController;
 final class HdPostProcess {
 	private static final long MAX_BYTES = 64L * 1024 * 1024;
 	private final HdProgram program;
-	private final int scene, halo, stage, step, bloom, grade, fxaa;
-	private final int colorMode, intensity, depthSampler, aoParams, aoPairs, ray;
+	private final int scene, halo, stage, step, bloom, grade, fxaa, colorAdjust;
+	private final int colorMode, intensity, depthSampler, aoParams, aoPairs, ray, dofParams, dofSamples;
 	final float[] projection = new float[16];
 	private int occlusionFrames;
+	private int depthFrames;
+	private int colorFrames;
 	final HdVolumetricSunlight sunlight;
 	final HdGroundMist mist;
 	private final int maxSize;
@@ -35,6 +37,8 @@ final class HdPostProcess {
 		depthSampler = program.uniform("worldDepth");
 		aoParams = program.uniform("aoParams");
 		aoPairs = program.uniform("aoPairs");
+		dofParams = program.uniform("dofParams");
+		dofSamples = program.uniform("dofSamples");
 		scene = program.uniform("scene");
 		halo = program.uniform("halo");
 		stage = program.uniform("stage");
@@ -42,12 +46,14 @@ final class HdPostProcess {
 		bloom = program.uniform("bloom");
 		grade = program.uniform("grade");
 		fxaa = program.uniform("fxaa");
+		colorAdjust = program.uniform("colorAdjust");
 		colorMode = program.uniform("colorMode");
 		intensity = program.uniform("intensity");
 	}
 
 	boolean needsDepth(HdSettings options) {
-		return options.isEnabled() && (options.ambientOcclusion > 0 || sunlight.ready() || mist.ready());
+		return options.isEnabled() && (options.ambientOcclusion > 0 || options.depthOfField > 0
+				|| sunlight.ready() || mist.ready());
 	}
 
 	static long bytes(int width, int height, int divisor) {
@@ -71,7 +77,7 @@ final class HdPostProcess {
 	}
 
 	// Input coordinates are relative to the top left of the toolkit viewport.
-	void render(int x, int y, int width, int height, HdSettings options) {
+	void render(int x, int y, int width, int height, HdSettings options, int cameraPitch) {
 		int divisor = options.bloom ? options.quality.bloomDivisor : 0;
 		int mode = GpuController.colorMode();
 		if ((!options.postProcessing(sunlight.ready()) && mode == 0) || !fits(width, height, divisor, maxSize)) return;
@@ -123,6 +129,14 @@ final class HdPostProcess {
 				program.uniform4f(aoParams, projection[10], projection[14], focal, options.ambientOcclusion * 0.01f);
 				if (ao) occlusionFrames++;
 			}
+			boolean dof = HdDepthOfField.active(options, hasDepth);
+			program.uniform1i(dofSamples, dof ? HdDepthOfField.samples(options.quality) : 0);
+			if (dof) {
+				float focus = HdDepthOfField.focusDistance(cameraPitch);
+				program.uniform4f(dofParams, HdDepthOfField.maxBlurPixels(height, options.depthOfField),
+						focus, HdDepthOfField.range(focus), 0F);
+				depthFrames++;
+			}
 			boolean rays = hasDepth && projection[0] != 0;
 			if (rays && (sunlight.ready() || mist.ready())) {
 				// The world rectangle may be offset inside the viewport. Native Y points down.
@@ -136,6 +150,9 @@ final class HdPostProcess {
 			program.uniform1i(halo, 1);
 			program.uniform1i(bloom, options.bloom ? 1 : 0);
 			program.uniform1i(grade, options.colorGrading ? 1 : 0);
+			program.uniform3f(colorAdjust, HdColorAdjust.saturation(options.saturation),
+					HdColorAdjust.contrast(options.contrast), HdColorAdjust.gamma(options.brightness));
+			if (HdColorAdjust.active(options)) colorFrames++;
 			program.uniform1i(fxaa, options.fxaa ? 1 : 0);
 			program.uniform1i(colorMode, mode);
 			program.uniform1f(intensity, GpuController.intensity());
@@ -192,7 +209,9 @@ final class HdPostProcess {
 	}
 
 	String summary() {
-		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " sunlightFrames=" + sunlight.frames + " mistFrames=" + mist.frames + " targetsCreated=" + allocations + " targetBytes=" +
+		return "postFrames=" + frames + " aoFrames=" + occlusionFrames + " dofFrames=" + depthFrames
+				+ " colorFrames=" + colorFrames
+				+ " sunlightFrames=" + sunlight.frames + " mistFrames=" + mist.frames + " targetsCreated=" + allocations + " targetBytes=" +
 				(world == null ? 0 : world.w * world.h * 4 + world.depth.bytes(world.w, world.h) + (ping == null ? 0 : ping.w * ping.h * 8));
 	}
 

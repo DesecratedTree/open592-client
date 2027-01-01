@@ -1,5 +1,4 @@
 #include "rain_ring.glsl"
-uniform vec2 sceneBase;
 
 vec3 reflectPuddle(vec3 lit, vec3 incident, float up, float footprint) {
 	// Only shallow grades hold standing water. Fade before individual pools

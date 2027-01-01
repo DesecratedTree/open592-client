@@ -37,12 +37,24 @@ vec3 pointLight(vec3 normal, vec3 worldPos, vec4 lightWorld, vec3 colour, float 
 	return colour * (ndl * attenuation);
 }
 
+uniform vec2 sceneBase;
 #include "clouds.glsl"
+#include "shelter.glsl"
+#include "scenery_snow.glsl"
 #include "lightning.glsl"
 #include "shadow_filter.glsl"
 
 void main() {
-	vec4 texel = texture2D(terrainTex, gl_TexCoord[0].xy);
+	vec4 texel = scenerySnow.y > 0.5 ? vec4(1.0) : texture2D(terrainTex, gl_TexCoord[0].xy);
+	vec3 surface = texel.rgb * vModelColor.rgb;
+	if (scenerySnow.x > 0.0) {
+		vec3 face = normalize(cross(dFdx(vModelWorldPos), dFdy(vModelWorldPos)));
+		surface = snowOnScenery(surface, vModelWorldPos, face);
+		if (scenerySnow.z > 0.5) {
+			gl_FragColor = vec4(mix(gl_Fog.color.rgb, surface, clamp(vFogAmount, 0.0, 1.0)), texel.a * vModelColor.a);
+			return;
+		}
+	}
 	vec3 normal = normalize(vModelNormal);
 	float diffuse = max(dot(normal, normalize(modelSun)), 0.0) * shadowVisibility(vModelWorldPos) * cloudLight(vModelWorldPos, sunDir);
 	vec3 litByPoints = vec3(0.0);
@@ -58,7 +70,7 @@ void main() {
 	if (hdLightCount > 3) {
 		litByPoints += pointLight(normal, vModelWorldPos, hdLightPos3, hdLightColour3, hdLightPos3.w);
 	}
-	vec3 base = texel.rgb * vModelColor.rgb;
+	vec3 base = surface;
 	vec3 lit = base * (ambientColor + sunColor * diffuse + litByPoints);
 	lit += base * lightningGlow * (0.35 + 0.65 * abs(normal.y));
 	vec3 colour = mix(gl_Fog.color.rgb, lit, clamp(vFogAmount, 0.0, 1.0));

@@ -1,4 +1,5 @@
 package com.jagex.game.runetek5.scene.tile;
+import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.graphics.texture.water.Static267;
 import com.jagex.game.runetek5.graphics.texture.Class6_Sub2;
 
@@ -181,7 +182,12 @@ public final class Class16_Sub1_Sub6 extends Class16_Sub1 implements GameObject 
 		if (this.aBoolean631) {
 			local21 = Class28.method672(1);
 		}
-		this.aClass110_7.render(local11, local21 == null ? null : local21.aClass3_Sub5Array1[0], 0);
+		HdController.sceneryModels(true);
+		try {
+			this.aClass110_7.render(local11, local21 == null ? null : local21.aClass3_Sub5Array1[0], 0);
+		} finally {
+			HdController.sceneryModels(false);
+		}
 		return local21;
 	}
 

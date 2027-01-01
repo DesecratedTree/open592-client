@@ -1,6 +1,7 @@
 package com.jagex.game.runetek5.js5;
 
 import com.jagex.game.runetek5.core.time.Class168;
+import com.jagex.game.runetek5.client.cycle.GameState;
 import java.io.IOException;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
@@ -214,7 +215,10 @@ public final class Js5WorkerThread {
 		try {
 			this.socket.method141();
 			requests.sendPending(sender);
-			for (local18 = 0; local18 < 100; local18++) {
+			// Drain larger bursts of already available cache data on the loading screen.
+			// The request window and gameplay work limit stay unchanged.
+			int readLimit = GameState.loading(GameState.current()) ? 400 : 100;
+			for (local18 = 0; local18 < readLimit; local18++) {
 				@Pc(177) int local177 = this.socket.method133();
 				if (local177 < 0) {
 					throw new IOException();
@@ -298,15 +302,30 @@ public final class Js5WorkerThread {
 			}
 			return true;
 		} catch (@Pc(627) IOException local627) {
-			try {
-				this.socket.method138();
-			} catch (@Pc(633) Exception local633) {
-			}
-			this.errors++;
-			this.response = -2;
-			this.socket = null;
+			disconnectOnError();
 			return this.getUrgentRequestCount() == 0 && this.getPrefetchRequestCount() == 0;
 		}
+	}
+
+	/** Submit newly queued requests to the existing writer without another receive poll. */
+	public void flushLoadingRequests() {
+		if (socket == null) return;
+		try {
+			requests.sendPending(sender);
+		} catch (IOException failure) {
+			disconnectOnError();
+		}
+	}
+
+	private void disconnectOnError() {
+		try {
+			socket.method138();
+		} catch (Exception ignored) {
+			// The next connection requeues all in-flight requests.
+		}
+		errors++;
+		response = -2;
+		socket = null;
 	}
 
 	private void sendRequest(boolean urgent, int reference) throws IOException {

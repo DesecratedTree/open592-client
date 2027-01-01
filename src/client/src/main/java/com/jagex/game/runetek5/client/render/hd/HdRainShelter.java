@@ -109,9 +109,12 @@ final class HdRainShelter {
 	}
 
 	int bind(HdProgram program) {
+		return bind(program, tiles == 0 ? GL13.GL_TEXTURE0 : GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE));
+	}
+
+	int bind(HdProgram program, int active) {
 		program.setShelter(tiles == 0 ? 0 : size);
 		if (tiles == 0) return -1;
-		int active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
 		GL13.glActiveTexture(UNIT);
 		int old = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
@@ -120,8 +123,11 @@ final class HdRainShelter {
 	}
 
 	static void restore(int old) {
+		if (old >= 0) restore(old, GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE));
+	}
+
+	static void restore(int old, int active) {
 		if (old < 0) return;
-		int active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
 		GL13.glActiveTexture(UNIT);
 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, old);
 		GL13.glActiveTexture(active);
@@ -130,5 +136,8 @@ final class HdRainShelter {
 	void destroy() {
 		if (texture != 0) GL11.glDeleteTextures(texture);
 		texture = 0;
+		source = null;
+		flags = null;
+		tiles = 0;
 	}
 }

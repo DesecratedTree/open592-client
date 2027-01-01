@@ -6,6 +6,8 @@ import java.util.List;
 /** Render-thread scratch. Only the distance band crossing the budget needs spatial tie breaking. */
 final class HdShadowSelection {
 	private int[] keys = new int[0], order = new int[0], scratch = new int[0];
+	private int[] distances = new int[0], byDistance = new int[0];
+	private int previousSize;
 	private final int[] bins = new int[256];
 	private HdShadowCaster[] selected = new HdShadowCaster[0];
 	int outside, staleTerrain, stalePositions, dropped;
@@ -40,13 +42,27 @@ final class HdShadowSelection {
 			keys = new int[capacity];
 			order = new int[capacity];
 			scratch = new int[capacity];
+			distances = new int[capacity];
+			byDistance = new int[capacity];
 		}
 		if (selected.length < budget) selected = new HdShadowCaster[budget];
+		// Reuse only the permutation, never the objects from an earlier frame. The
+		// cutoff tie still uses current transforms and stable submission order.
+		boolean unchanged = previousSize == n;
 		for (int i = 0; i < n; i++) {
-			keys[i] = sortable(list.get(i).distanceSquared(x, z));
-			order[i] = i;
+			int key = sortable(list.get(i).distanceSquared(x, z));
+			if (distances[i] != key) unchanged = false;
+			keys[i] = key;
 		}
-		sort(0, n);
+		if (unchanged) {
+			System.arraycopy(byDistance, 0, order, 0, n);
+		} else {
+			for (int i = 0; i < n; i++) order[i] = i;
+			sort(0, n);
+			System.arraycopy(keys, 0, distances, 0, n);
+			System.arraycopy(order, 0, byDistance, 0, n);
+			previousSize = n;
+		}
 		int cutoff = keys[order[budget - 1]];
 		if (cutoff == keys[order[budget]]) {
 			int first = budget - 1, end = budget + 1;

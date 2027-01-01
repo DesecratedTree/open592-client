@@ -220,8 +220,48 @@ public interface HdConfig extends Config
 		return HdSettings.SeasonalHemisphere.NORTHERN;
 	}
 
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "depthOfField", name = "Depth of field", position = 26,
+		description = "Soften distant scenery. Focus follows camera zoom. Higher values blur more. Zero disables it.")
+	default int depthOfField()
+	{
+		return 0;
+	}
+
+	@Range(min = HdSettings.MIN_BRIGHTNESS, max = HdSettings.MAX_BRIGHTNESS)
+	@ConfigItem(keyName = "brightness", name = "Brightness (percent)", position = 27,
+		description = "Adjust world brightness with a gamma curve. 100 keeps the normal look. The interface is not changed.")
+	default int brightness()
+	{
+		return 100;
+	}
+
+	@Range(min = HdSettings.MIN_SATURATION, max = HdSettings.MAX_SATURATION)
+	@ConfigItem(keyName = "saturation", name = "Saturation (percent)", position = 28,
+		description = "Adjust color strength in the world. Zero is grayscale. 100 keeps the normal look.")
+	default int saturation()
+	{
+		return 100;
+	}
+
+	@Range(min = HdSettings.MIN_CONTRAST, max = HdSettings.MAX_CONTRAST)
+	@ConfigItem(keyName = "contrast", name = "Contrast (percent)", position = 29,
+		description = "Adjust the range between dark and bright tones in the world. 100 keeps the normal look.")
+	default int contrast()
+	{
+		return 100;
+	}
+
+	@Range(min = 0, max = 100)
+	@ConfigItem(keyName = "snowfall", name = "Snowfall", position = 30,
+		description = "Snow replaces rain and builds up on exposed HD terrain. Set to zero to let fresh snow melt.")
+	default int snowfall()
+	{
+		return 0;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
-		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
+		description = "Adjust bloom resolution, ambient occlusion, sunlight and depth of field samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()
 	{
 		return HdSettings.Quality.BALANCED;

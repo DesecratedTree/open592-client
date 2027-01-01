@@ -188,6 +188,38 @@ class HdShaderSourceTest {
 	}
 
 	@Test
+	@DisplayName("depth of field include softens the composed scene using world depth")
+	void depthOfFieldShadersShouldLoad() throws IOException {
+		String post = HdShaderSource.load(HdShaderSource.POST_FRAGMENT);
+		assertTrue(post.contains("uniform int dofSamples"));
+		assertTrue(post.contains("uniform vec4 dofParams"));
+		assertTrue(post.contains("#define DOF_MAX_SAMPLES " + HdDepthOfField.MAX_SAMPLES));
+		assertTrue(post.contains("if (dofSamples > 0) c = depthOfField(c);"));
+		assertTrue(!post.contains("#include \"depth_of_field.glsl\""));
+		String include = HdShaderSource.load("net/runelite/client/plugins/hd/shaders/depth_of_field.glsl");
+		assertTrue(include.contains("vec3 depthOfField(vec3 centre)"));
+		assertTrue(include.contains("eyeDepth(z)"));
+		assertTrue(include.contains("smoothstep(dofParams.y, dofParams.y + dofParams.z, depth)"));
+		assertTrue(include.contains("for (int i = 0; i < DOF_MAX_SAMPLES; i++)"));
+		assertTrue(include.contains("if (radius <= 0.0) return centre;"));
+		assertTrue(include.contains("texture2D(worldDepth, at)"));
+	}
+
+	@Test
+	@DisplayName("color adjustments scale saturation, contrast and brightness gamma")
+	void colorAdjustShadersShouldLoad() throws IOException {
+		String post = HdShaderSource.load(HdShaderSource.POST_FRAGMENT);
+		assertTrue(post.contains("uniform vec3 colorAdjust"));
+		assertTrue(post.contains("vec3 rgbToHsv(vec3 c)"));
+		assertTrue(post.contains("vec3 hsvToRgb(vec3 hsv)"));
+		assertTrue(post.contains("hsv.y *= colorAdjust.x"));
+		assertTrue(post.contains("hsv.z = 0.5 + (hsv.z - 0.5) * colorAdjust.y"));
+		assertTrue(post.contains("if (colorAdjust.z == 1.0) return c;"));
+		assertTrue(post.contains("c = adjustColor(c);"));
+		assertTrue(post.contains("correctGamma(compensate(c))"));
+	}
+
+	@Test
 	@DisplayName("missing shader resources fail with a clear message")
 	void load_shouldThrowForMissingResource() {
 		IOException error = assertThrows(IOException.class,

@@ -14,11 +14,16 @@ public final class HdStaticScene {
 	final HdMirrorGround[] ground = {new HdMirrorGround(), new HdMirrorGround(), new HdMirrorGround(), new HdMirrorGround()};
 	boolean reflectScene;
 	private Runnable deferredMirror;
+	List<HdShadowCaster> objects = new ArrayList<>();
+	private List<HdShadowCaster> previous = new ArrayList<>();
+	private int uploads, scenePlane;
+	int links;
 
 	/** Avoid scanning the full draw area in dry scenes. A newly visible pool still gets this frame's scene. */
 	void select(boolean shadows, boolean water, boolean wasReflecting, Runnable collectTiles) {
 		reflectScene = water && wasReflecting;
 		if (shadows || reflectScene) collectTiles.run();
+		else previous.clear();
 		deferredMirror = water && !reflectScene ? collectTiles : null;
 	}
 
@@ -27,23 +32,31 @@ public final class HdStaticScene {
 		Runnable collectTiles = deferredMirror;
 		deferredMirror = null;
 		// The shadow queue already owns its casters. Preserve the frame's remaining upload allowance.
-		objects.clear();
+		restartObjects();
 		links = 0;
 		reflectScene = true;
 		collectTiles.run();
 	}
-	final List<HdShadowCaster> objects = new ArrayList<>();
-	private int uploads, scenePlane;
-	int links;
+
+	// Keep just the previous traversal. Repeated clears before the next
+	// above-water traversal must not discard the reusable snapshots.
+	private void restartObjects() {
+		if (objects.isEmpty()) return;
+		List<HdShadowCaster> scratch = previous;
+		previous = objects;
+		objects = scratch;
+		objects.clear();
+	}
 
 	void release() {
 		clear();
+		previous.clear();
 		for (int p = 0; p < ground.length; p++) ground[p] = new HdMirrorGround();
 	}
 
 	void clear() {
 		deferredMirror = null;
-		objects.clear();
+		restartObjects();
 		for (HdMirrorGround plane : ground) plane.begin();
 		uploads = links = 0;
 	}
@@ -87,7 +100,9 @@ public final class HdStaticScene {
 							Class16_Sub1_Sub6 loc = (Class16_Sub1_Sub6) node.aClass16_Sub1_1;
 							if (i != Math.max(left, loc.aShort94) || j != Math.max(bottom, loc.aShort96)) continue;
 							boolean visible = visible(tiles, loc.aShort94, loc.aShort97, loc.aShort96, loc.aShort95);
+							int firstBatch = objects.size();
 							add(loc.aClass110_7, loc.anInt6893, loc.anInt6889, loc.anInt6892, visible);
+							for (int k = firstBatch; k < objects.size(); k++) objects.get(k).snowReceiver = true;
 						}
 					}
 				}
@@ -121,23 +136,38 @@ public final class HdStaticScene {
 			ArrayBufferGL indices, int[] ranges, short[] materials,
 			int x, int y, int z, int radius, int minY, int maxY, boolean visible) {
 		float[] transform = null;
-		HdShadowCaster last = null;
+
 		for (int i = 1; i < ranges.length; i++) {
 			int start = ranges[i - 1], end = ranges[i];
 			if (start < 0 || end <= start || end > materials.length) continue;
+			// Merge adjacent runs before matching so cached casters remain immutable.
+			while (i + 1 < ranges.length && end < materials.length && materials[end] == materials[start]
+					&& ranges[i + 1] > end && ranges[i + 1] <= materials.length) end = ranges[++i];
 			int material = materials[start] & 65535;
 			if (material == 65535) material = -1;
+			int slot = objects.size();
+			HdShadowCaster cached = slot < previous.size() ? previous.get(slot) : null;
+			boolean nativeOnly = !opaqueNormals || material >= 0 && !HdMaterialMap.isShadeableModel(material, true);
+			if (cached != null && cached.indices == indices && cached.index == start * 3
+					&& cached.count == (end - start) * 3 && cached.material == material
+					&& cached.plane == scenePlane && cached.tileCulled != visible && cached.nativeOnly == nativeOnly
+					&& cached.radius == radius && cached.minY == minY && cached.maxY == maxY
+					&& cached.worldMatrix[12] == x && cached.worldMatrix[13] == y && cached.worldMatrix[14] == z
+					&& cached.matchesSurface(vertices, colours, uv)) {
+				cached.snowReceiver = false;
+				objects.add(cached);
+				continue;
+			}
 			if (transform == null) {
 				transform = HdShadowMap.identity();
 				transform[12] = x;
 				transform[13] = y;
 				transform[14] = z;
 			}
-			if (last != null && last.material == material && last.append(vertices, indices, start * 3, (end - start) * 3, transform)) continue;
-			last = new HdShadowCaster(vertices, indices, start * 3, (end - start) * 3, transform, radius, minY, maxY);
+			HdShadowCaster last = new HdShadowCaster(vertices, indices, start * 3, (end - start) * 3, transform, radius, minY, maxY);
 			last.plane = scenePlane;
 			last.tileCulled = !visible;
-			last.nativeOnly = !opaqueNormals || material >= 0 && !HdMaterialMap.isShadeableModel(material, true);
+			last.nativeOnly = nativeOnly;
 			last.surface(colours, uv, material);
 			objects.add(last);
 		}

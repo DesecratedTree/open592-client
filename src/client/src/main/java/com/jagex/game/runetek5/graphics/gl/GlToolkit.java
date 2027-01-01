@@ -1810,33 +1810,38 @@ public final class GlToolkit extends com.jagex.game.runetek5.graphics.Toolkit {
 
 	@OriginalMember(owner = "client!fd", name = "a", descriptor = "(Lclient!pc;ILclient!pc;Lclient!pc;Lclient!pc;)V")
 	public void method1934(@OriginalArg(0) Class177 arg0, @OriginalArg(2) Class177 arg1, @OriginalArg(3) Class177 arg2, @OriginalArg(4) Class177 arg3) {
+		bindVertexArrays(arg0, arg1, arg2, arg3, true);
+	}
+
+	/** Only an uninterrupted HD replay with the same enabled arrays may skip configuration. */
+	public void bindVertexArrays(Class177 arg0, Class177 arg1, Class177 arg2, Class177 arg3, boolean configure) {
 		if (arg3 == null) {
-			OpenGL.glDisableClientState(32884);
+			if (configure) OpenGL.glDisableClientState(32884);
 		} else {
 			this.method1944(arg3.anInterface11_7);
 			OpenGL.glVertexPointer(arg3.aByte56, arg3.aShort68, this.glBinding.method5182(), this.glBinding.getAddress() + (long) arg3.aByte55);
-			OpenGL.glEnableClientState(32884);
+			if (configure) OpenGL.glEnableClientState(32884);
 		}
 		if (arg1 == null) {
-			OpenGL.glDisableClientState(32885);
+			if (configure) OpenGL.glDisableClientState(32885);
 		} else {
 			this.method1944(arg1.anInterface11_7);
 			OpenGL.glNormalPointer(arg1.aShort68, this.glBinding.method5182(), this.glBinding.getAddress() + (long) arg1.aByte55);
-			OpenGL.glEnableClientState(32885);
+			if (configure) OpenGL.glEnableClientState(32885);
 		}
 		if (arg0 == null) {
-			OpenGL.glDisableClientState(32886);
+			if (configure) OpenGL.glDisableClientState(32886);
 		} else {
 			this.method1944(arg0.anInterface11_7);
 			OpenGL.glColorPointer(arg0.aByte56, arg0.aShort68, this.glBinding.method5182(), this.glBinding.getAddress() + (long) arg0.aByte55);
-			OpenGL.glEnableClientState(32886);
+			if (configure) OpenGL.glEnableClientState(32886);
 		}
 		if (arg2 == null) {
-			OpenGL.glDisableClientState(32888);
+			if (configure) OpenGL.glDisableClientState(32888);
 		} else {
 			this.method1944(arg2.anInterface11_7);
 			OpenGL.glTexCoordPointer(arg2.aByte56, arg2.aShort68, this.glBinding.method5182(), this.glBinding.getAddress() + (long) arg2.aByte55);
-			OpenGL.glEnableClientState(32888);
+			if (configure) OpenGL.glEnableClientState(32888);
 		}
 	}
 

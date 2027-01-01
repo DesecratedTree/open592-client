@@ -98,6 +98,10 @@ public final class HdShaderSource {
 				source = source.replace("#include \"atmosphere.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/atmosphere.glsl"));
 			}
+			if (source.contains("#include \"scenery_snow.glsl\"")) {
+				source = source.replace("#include \"scenery_snow.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/scenery_snow.glsl"));
+			}
 			if (source.contains("#include \"season_ground.glsl\"")) {
 				source = source.replace("#include \"season_ground.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/season_ground.glsl"));
@@ -113,6 +117,11 @@ public final class HdShaderSource {
 			if (source.contains("#include \"point_light.glsl\"")) {
 				source = source.replace("#include \"point_light.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/point_light.glsl"));
+			}
+			if (source.contains("#include \"depth_of_field.glsl\"")) {
+				source = source.replace("#include \"depth_of_field.glsl\"",
+						"#define DOF_MAX_SAMPLES " + HdDepthOfField.MAX_SAMPLES + "\n"
+						+ load("net/runelite/client/plugins/hd/shaders/depth_of_field.glsl"));
 			}
 			if (source.contains("#include \"shadow_depth.glsl\"")) {
 				source = source.replace("#include \"shadow_depth.glsl\"",

@@ -1,5 +1,6 @@
 package com.jagex.game.runetek5.entity.gameobject;
 
+import com.jagex.game.runetek5.client.render.hd.HdController;
 import com.jagex.game.runetek5.scene.tile.Class16_Sub1;
 
 import com.jagex.game.runetek5.scene.tile.Class16;
@@ -113,11 +114,16 @@ public final class SceneLocEntity extends Class16_Sub1 implements GameObject {
 		if (this.aBoolean312) {
 			local33 = Class28.method672(1);
 		}
-		if (this.aClass23_2.aClass3_Sub2_1 == null) {
-			local16.render(local23, local33 == null ? null : local33.aClass3_Sub5Array1[0], 0);
-		} else {
-			@Pc(54) ParticleList local54 = this.aClass23_2.aClass3_Sub2_1.getList();
-			arg0.method4262(local16, local54, local23, local33 == null ? null : local33.aClass3_Sub5Array1[0]);
+		HdController.sceneryModels(true);
+		try {
+			if (this.aClass23_2.aClass3_Sub2_1 == null) {
+				local16.render(local23, local33 == null ? null : local33.aClass3_Sub5Array1[0], 0);
+			} else {
+				@Pc(54) ParticleList local54 = this.aClass23_2.aClass3_Sub2_1.getList();
+				arg0.method4262(local16, local54, local23, local33 == null ? null : local33.aClass3_Sub5Array1[0]);
+			}
+		} finally {
+			HdController.sceneryModels(false);
 		}
 		this.aClass23_2.method586(true, super.aShort96, local16, super.aShort97, arg0, super.aShort95, super.aShort94);
 		return local33;

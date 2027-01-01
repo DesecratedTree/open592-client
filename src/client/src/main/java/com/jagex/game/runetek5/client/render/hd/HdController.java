@@ -39,7 +39,7 @@ public final class HdController {
 		} else if (!filterFailed) {
 			try {
 				if (gpuFilter == null) gpuFilter = new HdPostProcess();
-				gpuFilter.render(x, y, width, height, HdSettings.DISABLED);
+				gpuFilter.render(x, y, width, height, HdSettings.DISABLED, 0);
 			} catch (java.io.IOException | HdProgram.HdShaderException | RuntimeException | LinkageError failure) {
 				releaseFilter();
 				filterFailed = true;
@@ -151,6 +151,10 @@ public final class HdController {
 	}
 
 	/** Scope around native player/NPC model submissions, not their ground shadows or overheads. */
+	public static void sceneryModels(boolean drawing) {
+		if (active) RENDERER.sceneryModels = drawing;
+	}
+
 	public static void entityModels(boolean drawing) {
 		if (active) RENDERER.entityModels(drawing);
 	}

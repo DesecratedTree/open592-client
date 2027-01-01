@@ -9,7 +9,8 @@ import org.lwjgl.opengl.GL13;
 /** Shares the main pass lighting and resident materials without loading textures during replay. */
 final class HdMirrorLighting {
 	private final HdProgram program;
-	float rainIntensity;
+	float rainIntensity, freshSnow, sceneryDepth;
+	HdFootprints footprints;
 	HdSeasonTheme season = HdSeasonTheme.NONE;
 	private final int lit, scale, smooth, mode, gain;
 
@@ -34,6 +35,7 @@ final class HdMirrorLighting {
 
 	void reset() {
 		program.uniform1i(lit, 0);
+		program.setScenerySnow(0, false, false);
 		program.setLightGrid(0, 0, 0);
 		program.setShadow(null);
 		models();
@@ -72,6 +74,8 @@ final class HdMirrorLighting {
 		program.uniform1f(scale, repeat);
 		program.uniform1i(smooth, normals ? 1 : 0);
 		boolean dirt = HdTerrainMaterial.isDirt(id);
-		program.setSeasonGround(season.snowCover(id, replacement, dirt), season.autumnCover(id, replacement, dirt));
+		if (program.setSeasonGround(season, freshSnow, id, replacement, dirt)) {
+			program.setFootprints(footprints, layer == null ? 0 : layer.hdPlane());
+		}
 	}
 }

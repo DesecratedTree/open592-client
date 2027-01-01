@@ -24,6 +24,29 @@ import org.junit.jupiter.api.Test;
  */
 class OverlayCompositorTest {
 
+	@Test
+	void boundsMatchReferenceAcrossSparseAndDenseFrames() {
+		java.util.Random random = new java.util.Random(592);
+		for (int w = 1; w <= 67; w++) {
+			for (int density : new int[] {0, 1, 10, 50, 100}) {
+				int h = 1 + random.nextInt(33);
+				int[] pixels = new int[w * h];
+				int left = w, top = h, right = -1, bottom = -1;
+				for (int i = 0; i < pixels.length; i++) {
+					pixels[i] = random.nextInt() & 0xffffff;
+					if (random.nextInt(100) >= density) continue;
+					pixels[i] |= 0x01000000;
+					left = Math.min(left, i % w);
+					top = Math.min(top, i / w);
+					right = Math.max(right, i % w);
+					bottom = Math.max(bottom, i / w);
+				}
+				assertArrayEquals(right < 0 ? null : new int[] {left, top, right, bottom},
+						OverlayCompositor.contentBounds(pixels, w, h));
+			}
+		}
+	}
+
 	@AfterEach
 	void reset() {
 		RuneLiteBootstrap.stop();

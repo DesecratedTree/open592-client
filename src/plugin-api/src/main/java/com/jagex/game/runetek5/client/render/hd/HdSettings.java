@@ -37,6 +37,7 @@ public final class HdSettings {
 	public final int groundMist;
 	public final int cloudShadows;
 	public final int rain;
+	public final int snowfall;
 	public final int caustics;
 	public final int lightning;
 	public final boolean waterSpecular;
@@ -50,8 +51,19 @@ public final class HdSettings {
 	public final boolean colorGrading;
 	public final boolean fxaa;
 	public final int ambientOcclusion;
+	public final int depthOfField;
+	public final int brightness;
+	public final int saturation;
+	public final int contrast;
 	public final int volumetricSunlight;
 	public final Quality quality;
+
+	public static final int MIN_BRIGHTNESS = 25;
+	public static final int MAX_BRIGHTNESS = 400;
+	public static final int MIN_SATURATION = 0;
+	public static final int MAX_SATURATION = 200;
+	public static final int MIN_CONTRAST = 0;
+	public static final int MAX_CONTRAST = 200;
 
 	public static final int MIN_PERCENT = 0;
 
@@ -189,9 +201,53 @@ public final class HdSettings {
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
 			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
 			boolean waterSpecular, SeasonalTheme seasonalTheme, SeasonalHemisphere seasonalHemisphere) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, caustics,
+				lightning, waterSpecular, seasonalTheme, seasonalHemisphere, 0);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
+			boolean waterSpecular, SeasonalTheme seasonalTheme, SeasonalHemisphere seasonalHemisphere,
+			int depthOfField) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, caustics,
+				lightning, waterSpecular, seasonalTheme, seasonalHemisphere, depthOfField, 100, 100, 100);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
+			boolean waterSpecular, SeasonalTheme seasonalTheme, SeasonalHemisphere seasonalHemisphere,
+			int depthOfField, int brightness, int saturation, int contrast) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, caustics,
+				lightning, waterSpecular, seasonalTheme, seasonalHemisphere, depthOfField, brightness, saturation, contrast, 0);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
+			boolean waterSpecular, SeasonalTheme seasonalTheme, SeasonalHemisphere seasonalHemisphere,
+			int depthOfField, int brightness, int saturation, int contrast, int snowfall) {
+		this.snowfall = clamp(snowfall, 0, 100);
+		this.brightness = clamp(brightness, MIN_BRIGHTNESS, MAX_BRIGHTNESS);
+		this.saturation = clamp(saturation, MIN_SATURATION, MAX_SATURATION);
+		this.contrast = clamp(contrast, MIN_CONTRAST, MAX_CONTRAST);
 		this.waterSpecular = waterSpecular;
 		this.seasonalTheme = seasonalTheme == null ? SeasonalTheme.SUMMER : seasonalTheme;
 		this.seasonalHemisphere = seasonalHemisphere == null ? SeasonalHemisphere.NORTHERN : seasonalHemisphere;
+		this.depthOfField = Math.max(0, Math.min(100, depthOfField));
 		this.lightning = Math.max(0, Math.min(100, lightning));
 		this.caustics = Math.max(0, Math.min(100, caustics));
 		this.rain = Math.max(0, Math.min(100, rain));
@@ -217,6 +273,10 @@ public final class HdSettings {
 		this.ambientStrength = clampPercent(ambientStrength);
 	}
 
+	private static int clamp(int value, int min, int max) {
+		return Math.max(min, Math.min(max, value));
+	}
+
 	public static int clampPercent(int value) {
 		if (value < MIN_PERCENT) {
 			return MIN_PERCENT;
@@ -240,8 +300,13 @@ public final class HdSettings {
 	}
 
 	public boolean postProcessing(boolean shadowsAvailable) {
-		return enabled && (bloom || colorGrading || fxaa || ambientOcclusion > 0 || groundMist > 0
-				|| shadowsAvailable && shadows && sunStrength > 0 && volumetricSunlight > 0);
+		return enabled && (bloom || colorGrading || fxaa || ambientOcclusion > 0 || depthOfField > 0
+				|| colorAdjustmentsActive()
+				|| groundMist > 0 || shadowsAvailable && shadows && sunStrength > 0 && volumetricSunlight > 0);
+	}
+
+	public boolean colorAdjustmentsActive() {
+		return brightness != 100 || saturation != 100 || contrast != 100;
 	}
 
 	public boolean isModelShading() {
@@ -281,10 +346,12 @@ public final class HdSettings {
 		return this.enabled == that.enabled
 				&& groundTextures == that.groundTextures && bloom == that.bloom
 				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality && sky == that.sky
-				&& fogColor == that.fogColor && groundMist == that.groundMist && cloudShadows == that.cloudShadows && rain == that.rain
+				&& fogColor == that.fogColor && groundMist == that.groundMist && cloudShadows == that.cloudShadows && rain == that.rain && snowfall == that.snowfall
 				&& caustics == that.caustics && lightning == that.lightning && waterSpecular == that.waterSpecular
 				&& seasonalTheme == that.seasonalTheme && seasonalHemisphere == that.seasonalHemisphere
-				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
+				&& ambientOcclusion == that.ambientOcclusion && depthOfField == that.depthOfField
+				&& brightness == that.brightness && saturation == that.saturation && contrast == that.contrast
+				&& volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
 				&& this.water == that.water
@@ -302,6 +369,10 @@ public final class HdSettings {
 		result = 31 * result + (colorGrading ? 1 : 0);
 		result = 31 * result + (fxaa ? 1 : 0);
 		result = 31 * result + ambientOcclusion;
+		result = 31 * result + depthOfField;
+		result = 31 * result + brightness;
+		result = 31 * result + saturation;
+		result = 31 * result + contrast;
 		result = 31 * result + volumetricSunlight;
 		result = 31 * result + quality.hashCode();
 		result = 31 * result + sky.hashCode();
@@ -309,6 +380,7 @@ public final class HdSettings {
 		result = 31 * result + groundMist;
 		result = 31 * result + cloudShadows;
 		result = 31 * result + rain;
+		result = 31 * result + snowfall;
 		result = 31 * result + caustics;
 		result = 31 * result + lightning;
 		result = 31 * result + (waterSpecular ? 1 : 0);
@@ -329,12 +401,14 @@ public final class HdSettings {
 	public String toString() {
 		return "HdSettings{enabled=" + this.enabled
 				+ ", caustics=" + caustics + ", lightning=" + lightning + ", waterSpecular=" + waterSpecular
-				+ ", seasonalTheme=" + seasonalTheme + ", seasonalHemisphere=" + seasonalHemisphere + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
+				+ ", seasonalTheme=" + seasonalTheme + ", seasonalHemisphere=" + seasonalHemisphere + ", snowfall=" + snowfall + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
 				+ ", models=" + this.modelShading
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength
 				+ ", groundTextures=" + groundTextures + ", bloom=" + bloom
-				+ ", volumetricSunlight=" + volumetricSunlight + ", ambientOcclusion=" + ambientOcclusion + ", grading=" + colorGrading + ", fxaa=" + fxaa + ", quality=" + quality
+				+ ", volumetricSunlight=" + volumetricSunlight + ", ambientOcclusion=" + ambientOcclusion
+				+ ", depthOfField=" + depthOfField + ", brightness=" + brightness + ", saturation=" + saturation
+				+ ", contrast=" + contrast + ", grading=" + colorGrading + ", fxaa=" + fxaa + ", quality=" + quality
 				+ ", sun=" + this.sunStrength
 				+ ", ambient=" + this.ambientStrength + "}";
 	}

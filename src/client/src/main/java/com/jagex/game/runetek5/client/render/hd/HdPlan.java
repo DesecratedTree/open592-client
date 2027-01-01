@@ -72,8 +72,8 @@ public final class HdPlan {
 		boolean post = settings.postProcessing(shadows) && capabilities.supportsGpuShaders()
 				&& capabilities.getMajorVersion() >= 3 && capabilities.isFramebufferObject();
 		boolean sky = settings.sky != HdSettings.Sky.NATIVE && capabilities.supportsGpuShaders();
-		boolean rain = RAIN_IMPLEMENTED && settings.rain > 0 && capabilities.supportsGpuShaders();
-		boolean lightning = LIGHTNING_IMPLEMENTED && settings.lightning > 0 && settings.rain > 0
+		boolean rain = RAIN_IMPLEMENTED && (settings.rain > 0 || settings.snowfall > 0) && capabilities.supportsGpuShaders();
+		boolean lightning = LIGHTNING_IMPLEMENTED && settings.lightning > 0 && settings.rain > 0 && settings.snowfall == 0
 				&& capabilities.supportsGpuShaders() && (terrain || models || water || sky);
 		boolean waterSpecular = WATER_SPECULAR_IMPLEMENTED && settings.waterSpecular && water;
 		boolean season = SEASON_IMPLEMENTED && settings.seasonalTheme != HdSettings.SeasonalTheme.SUMMER

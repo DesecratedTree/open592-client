@@ -134,15 +134,23 @@ final class HdShadowPass {
 			this.program.bind();
 			this.program.setShadowPass(view);
 			silhouette.begin();
+			GL11.glMatrixMode(GL11.GL_MODELVIEW);
+			boolean culling = true; // beginShadowTarget enables back-face culling.
+			float[] lastMatrix = null;
 			for (int index = 0; index < casters.size(); index++) {
 				HdShadowCaster caster = casters.get(index);
 				if (!caster.isCurrent()) {
 					continue;
 				}
-				GL11.glMatrixMode(GL11.GL_MODELVIEW);
-				OpenGL.glLoadMatrixf(caster.worldMatrix, 0);
-				if (caster.colours != null) GL11.glDisable(GL11.GL_CULL_FACE);
-				else GL11.glEnable(GL11.GL_CULL_FACE);
+				if (caster.worldMatrix != lastMatrix) {
+					OpenGL.glLoadMatrixf(caster.worldMatrix, 0);
+					lastMatrix = caster.worldMatrix;
+				}
+				if (culling != (caster.colours == null)) {
+					culling = caster.colours == null;
+					if (culling) GL11.glEnable(GL11.GL_CULL_FACE);
+					else GL11.glDisable(GL11.GL_CULL_FACE);
+				}
 				silhouette.bind(gl, caster);
 				gl.method1967(caster.index, caster.count, caster.indices);
 				rendered++;

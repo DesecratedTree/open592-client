@@ -227,6 +227,57 @@ class HdShadowCasterTest {
 		assertEquals(-0.25f, HdSilhouette.phase(-1600, false));
 	}
 
+	@Test
+	void staticBatchesReuseOnlyMatchingLiveBuffers() {
+		Buffer buffer = new Buffer();
+		Class177 layout = new Class177(buffer, 5126, 3, 0);
+		HdStaticScene scene = new HdStaticScene();
+		int[] ranges = {0, 1, 2};
+		short[] materials = {10, 10};
+		Runnable collect = () -> scene.batch(layout, layout, layout, true, buffer, ranges, materials,
+				10, 20, 30, 4, -2, 0, true);
+		collect.run();
+		assertEquals(1, scene.objects.size());
+		HdShadowCaster original = scene.objects.get(0);
+		assertEquals(6, original.count);
+		scene.clear();
+		scene.clear();
+		collect.run();
+		assertSame(original, scene.objects.get(0));
+		buffer.method3657(new byte[6], 6);
+		scene.clear();
+		collect.run();
+		HdShadowCaster fresh = scene.objects.get(0);
+		assertNotSame(original, fresh);
+		assertFalse(original.isCurrent());
+		assertTrue(fresh.isCurrent());
+		materials[1] = 20;
+		scene.clear();
+		collect.run();
+		assertEquals(2, scene.objects.size());
+		assertNotSame(fresh, scene.objects.get(0));
+		assertEquals(6, fresh.count);
+		scene.release();
+	}
+
+	@Test
+	void equalDistancesStillUseCurrentTransformsAtTheBudgetBoundary() {
+		Buffer buffer = new Buffer();
+		Class177 layout = new Class177(buffer, 5126, 3, 0);
+		HdShadowSelection selection = new HdShadowSelection();
+		for (int sign : new int[] {1, -1, 1}) {
+			java.util.List<HdShadowCaster> list = new java.util.ArrayList<>();
+			for (int x : new int[] {sign, -sign}) {
+				float[] matrix = HdShadowMap.identity();
+				matrix[12] = x;
+				list.add(new HdShadowCaster(layout, buffer, 0, 3, matrix));
+			}
+			HdShadowCaster expected = list.get(sign > 0 ? 1 : 0);
+			selection.select(list, null, 1, 0, 0);
+			assertSame(expected, list.get(0));
+		}
+	}
+
 	private static final class Buffer implements ArrayBufferGL, ElementsBufferGL {
 		private long revision;
 

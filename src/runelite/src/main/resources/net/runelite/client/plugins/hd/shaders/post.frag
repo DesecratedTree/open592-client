@@ -6,6 +6,7 @@ uniform int stage;
 uniform int bloom;
 uniform int grade;
 uniform int fxaa;
+uniform vec3 colorAdjust; // saturation, contrast, brightness gamma
 varying vec2 uv;
 
 uniform sampler2D worldDepth;
@@ -15,6 +16,10 @@ uniform int aoPairs;
 float eyeDepth(float z) {
 	return aoParams.y / (2.0 * z - 1.0 + aoParams.x);
 }
+
+uniform int dofSamples;
+uniform vec4 dofParams; // max blur radius, focus distance, focus range
+#include "depth_of_field.glsl"
 
 // Opposing horizon angles cancel on a tilted plane. Only a concave
 // neighbourhood darkens the receiver. Ignore distant foreground silhouettes.
@@ -129,6 +134,49 @@ float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+// Brightness, saturation and contrast follow the upstream output transform:
+// HSV saturation and value scaling, then a gamma curve for brightness.
+vec3 rgbToHsv(vec3 c) {
+	float maximum = max(max(c.r, c.g), c.b);
+	float minimum = min(min(c.r, c.g), c.b);
+	float delta = maximum - minimum;
+	float hue = 0.0;
+	if (delta > 0.0) {
+		if (maximum == c.r) hue = mod((c.g - c.b) / delta, 6.0);
+		else if (maximum == c.g) hue = (c.b - c.r) / delta + 2.0;
+		else hue = (c.r - c.g) / delta + 4.0;
+	}
+	float saturation = maximum > 0.0 ? delta / maximum : 0.0;
+	return vec3(hue / 6.0, saturation, maximum);
+}
+
+vec3 hsvToRgb(vec3 hsv) {
+	float chroma = hsv.z * hsv.y;
+	float h = fract(hsv.x) * 6.0;
+	float x = chroma * (1.0 - abs(mod(h, 2.0) - 1.0));
+	vec3 rgb;
+	if (h < 1.0) rgb = vec3(chroma, x, 0.0);
+	else if (h < 2.0) rgb = vec3(x, chroma, 0.0);
+	else if (h < 3.0) rgb = vec3(0.0, chroma, x);
+	else if (h < 4.0) rgb = vec3(0.0, x, chroma);
+	else if (h < 5.0) rgb = vec3(x, 0.0, chroma);
+	else rgb = vec3(chroma, 0.0, x);
+	return rgb + (hsv.z - chroma);
+}
+
+vec3 adjustColor(vec3 c) {
+	if (colorAdjust.x == 1.0 && colorAdjust.y == 1.0) return c;
+	vec3 hsv = rgbToHsv(clamp(c, 0.0, 1.0));
+	hsv.y *= colorAdjust.x;
+	hsv.z = 0.5 + (hsv.z - 0.5) * colorAdjust.y;
+	return clamp(hsvToRgb(hsv), 0.0, 1.0);
+}
+
+vec3 correctGamma(vec3 c) {
+	if (colorAdjust.z == 1.0) return c;
+	return pow(clamp(c, 0.0, 1.0), vec3(colorAdjust.z));
+}
+
 // Estimate the edge tangent from diagonal luminance. Keep samples inside
 // the local contrast range to avoid dark lines around small details.
 vec3 smoothEdge(vec3 centre) {
@@ -192,6 +240,7 @@ void main() {
 	vec4 raw = texture2D(scene, uv);
 	vec3 c = raw.rgb;
 	if (fxaa != 0) c = smoothEdge(c);
+	if (dofSamples > 0) c = depthOfField(c);
 	if (aoPairs > 0) c *= occlusion();
 	if (mistStrength.x > 0.0) c = mix(c, gl_Fog.color.rgb, groundMist());
 	if (sunSteps > 0) c += (1.0 - c) * min(scatteredSunlight(), vec3(0.65));
@@ -200,5 +249,6 @@ void main() {
 		c = mix(vec3(luma(c)), c, 1.09);
 		c += 0.18 * c * (1.0 - c) * (2.0 * c - 1.0);
 	}
-	gl_FragColor = vec4(compensate(c), raw.a);
+	c = adjustColor(c);
+	gl_FragColor = vec4(correctGamma(compensate(c)), raw.a);
 }

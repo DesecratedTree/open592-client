@@ -40,9 +40,21 @@ The effect works independently of **Shadows**. Set the slider to **0** (the defa
 
 ## Seasonal themes
 
-In **117 HD → Seasonal theme**, choose **Summer** (default), **Autumn**, **Winter**, or **Automatic**. Summer keeps the normal colors. Autumn adds warm golden fog and drier grass and paths. Winter adds cool blue fog and lighting, plus snow on shaded HD grass, dirt, path, and stone ground. Snow also appears in HD planar water reflections.
+In **117 HD → Seasonal theme**, choose **Summer** (default), **Autumn**, **Winter**, or **Automatic**. Summer keeps the normal colors. Autumn adds warm golden fog and drier grass and paths. Winter immediately covers exposed HD terrain with snow, even with **Snowfall** at zero. Grass holds more snow than stone. Steep banks, sheltered ground and water stay clear. HD water reflections show the same cover.
 
-**Automatic** uses the UTC calendar: September to November is Autumn, December to February is Winter, and March to August is Summer. **Seasonal hemisphere** shifts these months by six for the southern hemisphere. Seasonal ground cover needs **Terrain shading**. **Sunset** and **Moonlight** sky presets take priority over the seasonal lighting and fog palette, but snow and autumn ground colors still apply. Your custom fog color still wins. Roofs and models keep their native colors.
+**Snowfall** controls falling flakes and fresh accumulation in any season. At 100, full coverage takes about 45 seconds. Set it to zero to melt fresh snow over a minute. Rain speeds up melting, and Winter keeps its base layer. Snowfall takes priority over rain and lightning. Fresh snow lasts for the current HD session.
+
+Walking or running on snow leaves up to 12 alternating boot prints. Visible NPCs on your plane share another 12 prints. Prints fade over 16 seconds in clear weather or 4 seconds in heavy snow. Snow thins gradually along canopy edges.
+
+**Automatic** uses the UTC calendar: September to November is Autumn, December to February is Winter, and March to August is Summer. **Seasonal hemisphere** shifts these months by six for the southern hemisphere. Seasonal ground cover needs **Terrain shading**. **Sunset** and **Moonlight** sky presets take priority over the seasonal lighting and fog palette, but snow and autumn ground colors still apply. Your custom fog color still wins. Enable **Model shading** for snow on exposed roof slopes, tree crowns and other upward-facing scenery. Characters and steep trunks stay clear.
+
+## Depth of field
+
+In **117 HD → Depth of field**, set a value above **0** (try **50**) to soften distant scenery. Higher values blur more. The focus point follows camera zoom, so nearby scenery stays sharp. The effect uses the shared world depth buffer and HD post resolve. Rendering quality uses 5, 8, or 12 blur samples. Set it to **0** (the default) to restore the sharp image. Frames without a supported depth buffer skip the effect.
+
+## Color adjustments
+
+In **117 HD**, use **Brightness (percent)**, **Saturation (percent)**, and **Contrast (percent)** to tune the world image. Each slider starts at **100** and keeps the normal look at that value. **Brightness** uses a gamma curve; values above **100** brighten the world and values below **100** darken it. **Saturation** at **0** turns the world grayscale. **Contrast** spreads or flattens light and dark tones around mid-gray. The controls run in the HD post resolve, never change the interface, and return to the stock image when all three are **100**.
 
 ## Water caustics
 

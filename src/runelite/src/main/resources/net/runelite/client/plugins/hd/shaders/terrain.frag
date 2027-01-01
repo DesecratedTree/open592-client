@@ -62,10 +62,11 @@ vec4 surfaceColour(vec2 uv) {
 }
 
 #include "atmosphere.glsl"
-#include "season_ground.glsl"
+
 #include "shadow_filter.glsl"
 
 #include "wet_ground.glsl"
+#include "season_ground.glsl"
 #include "puddles.glsl"
 float rainSheen;
 
@@ -95,7 +96,7 @@ vec3 pointLight(vec3 normal, vec3 viewPos, vec4 lightView, vec3 colour, float ra
 void main() {
 	vec2 uv = gl_TexCoord[0].xy;
 	// GlGround supplies one layer per contributing material and interpolated coverage.
-	vec4 texel = surfaceColour(uv);
+	vec4 texel = snowLayer.z > 0.5 ? vec4(1.0) : surfaceColour(uv);
 	// Match the native smooth height field wherever available.
 	vec3 face = cross(dFdx(vTerrainPos), dFdy(vTerrainPos));
 	vec3 normal = normalize(dot(groundNormal, groundNormal) > 0.0001 ? groundNormal : face);
@@ -128,6 +129,7 @@ void main() {
 		normal = normalize(normal + (tangent * slope.x + bitangent * slope.y) * (materialParams.x > 0.0 ? 1.0 : normalStrength));
 	}
 	texel.rgb = applySeasonGround(texel.rgb, vTerrainPos, groundUp, seasonGround);
+	rainSheen *= 1.0 - snowCoverage;
 	// 592 heights increase downwards. The sun and ground normal above
 	// are both flipped, so reverse the view axis for the same convention.
 	vec3 eye = normalize(vTerrainViewPos * gl_NormalMatrix);
@@ -174,13 +176,18 @@ void main() {
 		}
 	}
 	vec3 base = texel.rgb * vTerrainColor.rgb;
+	// Snow replaces the native green/brown tint but retains baked shade.
+	if (snowCoverage > 0.0) {
+		float shade = clamp(0.72 + 0.36 * luminance(vTerrainColor.rgb), 0.72, 1.0);
+		base = texel.rgb * mix(vTerrainColor.rgb, vec3(shade), snowCoverage);
+	}
 	// Legacy terrain colours include baked shade. A local source illuminates
 	// the underlying material even where the directional light cannot reach.
 	vec3 lit = base * (ambientColor + sunColor * direct) + texel.rgb * litByPoints;
 	lit += base * lightningGlow * (0.25 + 0.75 * groundUp);
 	if (wetGround.z > 0.0) {
 		vec2 footprint = fwidth(vTerrainPos.xz) / 128.0;
-		if (moisture.x > 0.0) lit = reflectPuddle(lit, eye, groundUp, max(footprint.x, footprint.y));
+		if (moisture.x > 0.0) lit = mix(reflectPuddle(lit, eye, groundUp, max(footprint.x, footprint.y)), lit, snowCoverage);
 	}
 	vec3 colour = mix(gl_Fog.color.rgb, lit, clamp(vFogAmount, 0.0, 1.0));
 	float weight = vTerrainColor.a;

@@ -72,6 +72,17 @@ class HdPluginTest {
 	}
 
 	@Test
+	void mapsSnowfall() {
+		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public int snowfall() { return 120; }
+		}, true);
+		assertEquals(100, settings.snowfall);
+		HdSettings dry = HdPlugin.settingsFrom(new HdConfig() {}, true);
+		assertEquals(0, dry.snowfall);
+		assertFalse(dry.equals(settings));
+	}
+
+	@Test
 	void mapsLightningAndRain() {
 		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
 			@Override public int rain() { return 40; }
@@ -108,6 +119,32 @@ class HdPluginTest {
 		HdSettings defaults = HdPlugin.settingsFrom(new HdConfig() {}, true);
 		assertEquals(HdSettings.SeasonalTheme.SUMMER, defaults.seasonalTheme);
 		assertEquals(HdSettings.SeasonalHemisphere.NORTHERN, defaults.seasonalHemisphere);
+	}
+
+	@Test
+	void mapsDepthOfField() {
+		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public int depthOfField() { return 73; }
+		}, true);
+		assertEquals(73, settings.depthOfField);
+		assertEquals(0, HdPlugin.settingsFrom(new HdConfig() {}, true).depthOfField);
+	}
+
+	@Test
+	void mapsColorAdjustments() {
+		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public int brightness() { return 150; }
+			@Override public int saturation() { return 80; }
+			@Override public int contrast() { return 120; }
+		}, true);
+		assertEquals(150, settings.brightness);
+		assertEquals(80, settings.saturation);
+		assertEquals(120, settings.contrast);
+		HdSettings defaults = HdPlugin.settingsFrom(new HdConfig() {}, true);
+		assertEquals(100, defaults.brightness);
+		assertEquals(100, defaults.saturation);
+		assertEquals(100, defaults.contrast);
+		assertFalse(defaults.postProcessing());
 	}
 
 	@Test

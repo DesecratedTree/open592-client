@@ -6,15 +6,19 @@ import jaggl.OpenGL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 
-/** One immutable drop field, advanced from the presentation clock on the GPU. */
+/** Rain and snow share a shader and allocate their particle batches on first use. */
 final class HdRain {
 	static final int PERIOD = 4096;
 	private static final int DROPS = 12288;
+	private static final int BATCHES = 8;
 	private final HdProgram program;
-	final HdRainShelter shelter = new HdRainShelter();
+	private final HdRainShelter shelter;
+	private final int flurry;
+	private int flakes, drops;
+	private float snowfall, drift;
 	private final int eye;
 	private float eyeX, eyeY, eyeZ;
-	private final int list, offset, right, down, forward, lens, clip;
+	private final int offset, right, down, forward, lens, clip;
 	private final float[] rotation = new float[9];
 	final float[] projection = new float[16];
 	private final int[] viewport = new int[4];
@@ -22,32 +26,18 @@ final class HdRain {
 	float intensity, rippleTime;
 	int frames;
 
-	HdRain() throws IOException, HdProgram.HdShaderException {
+	HdRain(HdRainShelter shelter) throws IOException, HdProgram.HdShaderException {
+		this.shelter = shelter;
 		String path = "net/runelite/client/plugins/hd/shaders/rain.";
 		program = HdProgram.compile(HdShaderSource.load(path + "vert"), HdShaderSource.load(path + "frag"));
 		eye = program.uniform("rainEye");
+		flurry = program.uniform("flurry");
 		offset = program.uniform("rainOffset");
 		right = program.uniform("rainRight");
 		down = program.uniform("rainDown");
 		forward = program.uniform("rainForward");
 		lens = program.uniform("rainLens");
 		clip = program.uniform("rainClip");
-		list = GL11.glGenLists(1);
-		if (list == 0) {
-			program.destroy();
-			throw new IllegalStateException("Could not allocate rain geometry");
-		}
-		Random random = new Random(592);
-		GL11.glNewList(list, GL11.GL_COMPILE);
-		GL11.glBegin(GL11.GL_LINES);
-		for (int i = 0; i < DROPS; i++) {
-			float a = random.nextFloat() * PERIOD, b = random.nextFloat() * PERIOD, c = random.nextFloat() * PERIOD;
-			float seed = (i + 0.5f) / DROPS;
-			GL11.glVertex4f(a, b, c, seed);
-			GL11.glVertex4f(a, b, c, -seed);
-		}
-		GL11.glEnd();
-		GL11.glEndList();
 	}
 
 	static float phase(long millis, int periodMillis) {
@@ -59,17 +49,54 @@ final class HdRain {
 		return p - PERIOD * (float) Math.floor(p / PERIOD);
 	}
 
-	void begin(HdEnvironment env, int amount, long millis, float[] camera) {
-		intensity = env.getKind() == HdEnvironment.Kind.OUTDOOR ? amount * 0.01f : 0;
-		if (intensity == 0) return;
-		shelter.update(env);
+	// Seed order matches the intensity threshold. Skip whole batches on light weather.
+	static int batches(float intensity) {
+		return (int) Math.ceil(intensity * BATCHES);
+	}
+
+	private static int geometry(boolean snow) {
+		int first = GL11.glGenLists(BATCHES);
+		if (first == 0) throw new IllegalStateException("Could not allocate precipitation geometry");
+		Random random = new Random(592);
+		for (int batch = 0; batch < BATCHES; batch++) {
+			GL11.glNewList(first + batch, GL11.GL_COMPILE);
+			GL11.glBegin(snow ? GL11.GL_QUADS : GL11.GL_LINES);
+			for (int i = batch * DROPS / BATCHES; i < (batch + 1) * DROPS / BATCHES; i++) {
+				float a = random.nextFloat() * PERIOD, b = random.nextFloat() * PERIOD, c = random.nextFloat() * PERIOD;
+				float seed = (i + 0.5f) / DROPS;
+				if (snow) {
+					for (int corner = 0; corner < 4; corner++) {
+						GL11.glTexCoord2f(corner == 1 || corner == 2 ? 1 : -1, corner < 2 ? -1 : 1);
+						GL11.glVertex4f(a, b, c, seed);
+					}
+				} else {
+					GL11.glVertex4f(a, b, c, seed);
+					GL11.glVertex4f(a, b, c, -seed);
+				}
+			}
+			GL11.glEnd();
+			GL11.glEndList();
+		}
+		return first;
+	}
+
+	boolean falling() {
+		return intensity > 0 || snowfall > 0;
+	}
+
+	void begin(HdEnvironment env, int amount, int snow, long millis, float[] camera) {
+		boolean outdoor = env.getKind() == HdEnvironment.Kind.OUTDOOR;
+		snowfall = outdoor ? snow * 0.01f : 0;
+		intensity = outdoor && snow == 0 ? amount * 0.01f : 0;
+		if (!falling()) return;
 		eyeX = HdGroundMist.cameraCoordinate(camera, 0);
 		eyeY = HdGroundMist.cameraCoordinate(camera, 4);
 		eyeZ = HdGroundMist.cameraCoordinate(camera, 8);
 		// Native Y points down. A shared wind carries the drops west and slightly north.
-		x = relative(eyeX, env.getRegionX(), -PERIOD * phase(millis, 32000));
-		y = relative(eyeY, 0, PERIOD * phase(millis, 2560));
-		z = relative(eyeZ, env.getRegionY(), PERIOD * phase(millis, 64000));
+		drift = phase(millis, 8000) * 6.2831853f;
+		x = relative(eyeX, env.getRegionX(), -PERIOD * phase(millis, snow > 0 ? 96000 : 32000));
+		y = relative(eyeY, 0, PERIOD * phase(millis, snow > 0 ? 26000 : 2560));
+		z = relative(eyeZ, env.getRegionY(), PERIOD * phase(millis, snow > 0 ? 192000 : 64000));
 		rippleTime = phase(millis, 64000) * 100;
 		for (int i = 0; i < 3; i++) {
 			rotation[i * 3] = camera[i];
@@ -79,7 +106,7 @@ final class HdRain {
 	}
 
 	void draw(int left, int top, int width, int height) {
-		if (intensity == 0 || !HdAmbientOcclusion.perspective(projection)) return;
+		if (!falling() || !HdAmbientOcclusion.perspective(projection)) return;
 		GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
 		if (left < 0 || top < 0 || width <= 0 || height <= 0
 				|| left > viewport[2] - width || top > viewport[3] - height) return;
@@ -99,7 +126,8 @@ final class HdRain {
 			GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 			GL11.glColorMask(true, true, true, false);
 			program.bind();
-			program.uniform4f(offset, x, y, z, intensity);
+			program.uniform4f(offset, x, y, z, intensity + snowfall);
+			program.uniform2f(flurry, snowfall, snowfall > 0 ? drift : 0);
 			program.uniform3f(right, rotation[0], rotation[1], rotation[2]);
 			program.uniform3f(down, rotation[3], rotation[4], rotation[5]);
 			program.uniform3f(forward, rotation[6], rotation[7], rotation[8]);
@@ -108,7 +136,15 @@ final class HdRain {
 			program.uniform3f(eye, eyeX, eyeY, eyeZ);
 			int previousMap = shelter.bind(program);
 			try {
-				GL11.glCallList(list);
+				if (snowfall > 0) {
+					GL11.glDisable(GL11.GL_CULL_FACE);
+					if (flakes == 0) flakes = geometry(true);
+				} else if (drops == 0) {
+					drops = geometry(false);
+				}
+				int first = snowfall > 0 ? flakes : drops;
+				int count = batches(intensity + snowfall);
+				for (int i = 0; i < count; i++) GL11.glCallList(first + i);
 			} finally {
 				HdRainShelter.restore(previousMap);
 			}
@@ -120,8 +156,8 @@ final class HdRain {
 	}
 
 	void destroy() {
-		shelter.destroy();
-		GL11.glDeleteLists(list, 1);
+		if (flakes != 0) GL11.glDeleteLists(flakes, BATCHES);
+		if (drops != 0) GL11.glDeleteLists(drops, BATCHES);
 		program.destroy();
 	}
 }

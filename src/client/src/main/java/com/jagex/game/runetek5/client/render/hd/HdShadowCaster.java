@@ -24,7 +24,7 @@ final class HdShadowCaster {
 	int count;
 
 	final boolean terrain;
-	boolean offscreen, tileCulled;
+	boolean offscreen, tileCulled, snowReceiver;
 	Class177 colours, uv;
 	int material = -1;
 	int plane;
@@ -39,6 +39,17 @@ final class HdShadowCaster {
 			uv = snapshot(coordinates);
 			uvRevision = uv.anInterface11_7.contentRevision();
 		}
+	}
+
+	boolean matchesSurface(Class177 positions, Class177 colour, Class177 coordinates) {
+		if (material < 0 || coordinates != null && coordinates.anInterface11_7 == null) coordinates = null;
+		return sameLayout(vertices, positions) && sameLayout(colours, colour)
+				&& sameLayout(uv, coordinates) && isCurrent();
+	}
+
+	private static boolean sameLayout(Class177 a, Class177 b) {
+		return a == b || a != null && b != null && a.anInterface11_7 == b.anInterface11_7
+				&& a.aShort68 == b.aShort68 && a.aByte56 == b.aByte56 && a.aByte55 == b.aByte55;
 	}
 
 	private static Class177 snapshot(Class177 layout) {

@@ -76,6 +76,7 @@ public class HdPlugin extends Plugin
 			config.pointLights(), config.pointLightStrength(), config.ambientOcclusion(), config.volumetricSunlight(), config.sky(),
 			config.customFogColor() ? config.fogColor().getRGB() & 0xffffff : HdSettings.NATIVE_FOG, config.groundMist(),
 			config.cloudShadows(), config.rain(), config.caustics(), config.lightning(),
-			config.waterSpecularReflections(), config.seasonalTheme(), config.seasonalHemisphere());
+			config.waterSpecularReflections(), config.seasonalTheme(), config.seasonalHemisphere(),
+			config.depthOfField(), config.brightness(), config.saturation(), config.contrast(), config.snowfall());
 	}
 }

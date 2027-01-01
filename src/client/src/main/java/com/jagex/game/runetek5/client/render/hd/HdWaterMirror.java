@@ -89,6 +89,7 @@ final class HdWaterMirror {
 						terrainTriangles += scene.ground[planeIndex].draw(gl, ground, lighting, pack);
 					}
 					lighting.models();
+					silhouette.beginModels();
 					program.setSceneLighting(settings, environment, gl, false);
 					for (int i = from; i < to; i++) {
 						HdShadowCaster object = scene.objects.get(i);
@@ -119,6 +120,10 @@ final class HdWaterMirror {
 	}
 
 	private void draw(GlToolkit gl, HdShadowCaster object) {
+		if (lighting.sceneryDepth > 0) {
+			boolean accepts = object.snowReceiver && HdSnow.acceptsScenery(gl, object.material, object.uv != null);
+			program.setScenerySnow(accepts ? lighting.sceneryDepth : 0, false, false);
+		}
 		silhouette.bind(gl, object);
 		gl.method1967(object.index, object.count, object.indices);
 		draws++;

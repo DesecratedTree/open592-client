@@ -115,6 +115,53 @@ class HdSettingsTest {
 	}
 
 	@Test
+	@DisplayName("constructor clamps depth of field and equality includes it")
+	void constructor_shouldClampDepthOfField() {
+		HdSettings base = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 40);
+		assertEquals(40, base.depthOfField);
+		assertEquals(100, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 500).depthOfField);
+		assertEquals(0, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, -5).depthOfField);
+		assertNotEquals(base, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 41));
+		assertTrue(base.toString().contains("depthOfField=40"));
+		HdSettings old = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null);
+		assertEquals(0, old.depthOfField);
+	}
+
+	@Test
+	@DisplayName("constructor clamps color adjustments and equality includes them")
+	void constructor_shouldClampColorAdjustments() {
+		HdSettings base = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 0,
+				150, 80, 120);
+		assertEquals(150, base.brightness);
+		assertEquals(80, base.saturation);
+		assertEquals(120, base.contrast);
+		assertEquals(25, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 0,
+				-10, 500, -5).brightness);
+		assertEquals(200, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 0,
+				-10, 500, -5).saturation);
+		assertEquals(0, new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 0,
+				-10, 500, -5).contrast);
+		assertTrue(new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 0,
+				150, 80, 120).toString().contains("brightness=150"));
+		HdSettings old = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null, 0);
+		assertEquals(100, old.brightness);
+		assertEquals(100, old.saturation);
+		assertEquals(100, old.contrast);
+		assertFalse(old.postProcessing());
+	}
+
+	@Test
 	@DisplayName("equal values compare equal and differ when any toggle changes")
 	void equals_shouldCompareAllFields() {
 		HdSettings a = new HdSettings(true, true, false, false, false, 80, 60);
