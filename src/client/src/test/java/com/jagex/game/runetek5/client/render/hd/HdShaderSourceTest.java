@@ -171,6 +171,23 @@ class HdShaderSourceTest {
 	}
 
 	@Test
+	@DisplayName("seasonal ground include adds snow and autumn blending to terrain and reflections")
+	void seasonGroundShadersShouldLoad() throws IOException {
+		String terrain = HdShaderSource.load(HdShaderSource.TERRAIN_FRAGMENT);
+		String mirror = HdShaderSource.load(HdShaderSource.MIRROR_FRAGMENT);
+		for (String source : new String[] {terrain, mirror}) {
+			assertTrue(source.contains("uniform vec2 seasonGround"));
+			assertTrue(source.contains("applySeasonGround("));
+			assertTrue(source.contains("cloudNoise("));
+			assertTrue(!source.contains("#include \"season_ground.glsl\""));
+		}
+		assertTrue(terrain.contains("applySeasonGround(texel.rgb, vTerrainPos, groundUp, seasonGround)"));
+		assertTrue(mirror.contains("applySeasonGround(rgb, world, abs(n.y), seasonGround)"));
+		String include = HdShaderSource.load("net/runelite/client/plugins/hd/shaders/season_ground.glsl");
+		assertTrue(include.contains("vec3 applySeasonGround("));
+	}
+
+	@Test
 	@DisplayName("missing shader resources fail with a clear message")
 	void load_shouldThrowForMissingResource() {
 		IOException error = assertThrows(IOException.class,

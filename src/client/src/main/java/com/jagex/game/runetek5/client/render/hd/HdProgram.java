@@ -49,6 +49,7 @@ final class HdProgram {
 	private final int skyHorizon, skyDrift;
 	private final int lightningGlow, lightningStrike;
 	private final int waterSpecular;
+	private final int seasonGround;
 	private final int cloudField, cloudEye;
 	private final int wetGround, rainRipples, shelterMap, shelterSize;
 
@@ -129,6 +130,7 @@ final class HdProgram {
 		lightningGlow = uniform("lightningGlow");
 		lightningStrike = uniform("lightningStrike");
 		waterSpecular = uniform("waterSpecular");
+		seasonGround = uniform("seasonGround");
 		wetGround = uniform("wetGround");
 		rainRipples = uniform("rainRipples");
 		shelterMap = uniform("shelterMap");
@@ -436,6 +438,10 @@ final class HdProgram {
 	void setWaterSpecular(HdWaterSpecular specular) {
 		HdWaterSpecular state = specular == null ? HdWaterSpecular.NONE : specular;
 		uniform4f(waterSpecular, state.sun, state.moon, 0F, 0F);
+	}
+
+	void setSeasonGround(float snow, float autumn) {
+		if (seasonGround >= 0) uniform2f(seasonGround, snow, autumn);
 	}
 
 	void setLightGrid(int x, int z, float gain) {

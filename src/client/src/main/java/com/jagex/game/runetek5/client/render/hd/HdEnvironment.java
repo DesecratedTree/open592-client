@@ -36,6 +36,7 @@ public final class HdEnvironment {
 		DEFAULT_SUN_X, DEFAULT_SUN_Y, DEFAULT_SUN_Z, 1.0F, 1.0F, 1.0F);
 
 	private final HdSkyLighting lighting;
+	private final HdSeasonTheme season;
 	private final Kind kind;
 
 	private final int regionX;
@@ -58,12 +59,15 @@ public final class HdEnvironment {
 
 	private HdEnvironment(Kind kind, int regionX, int regionY, int plane, float sunX, float sunY,
 			float sunZ, float sunScale, float ambientScale, float planeScale) {
-		this(kind, regionX, regionY, plane, sunX, sunY, sunZ, sunScale, ambientScale, planeScale, null);
+		this(kind, regionX, regionY, plane, sunX, sunY, sunZ, sunScale, ambientScale, planeScale,
+				null, HdSeasonTheme.NONE);
 	}
 
 	private HdEnvironment(Kind kind, int regionX, int regionY, int plane, float sunX, float sunY,
-			float sunZ, float sunScale, float ambientScale, float planeScale, HdSkyLighting lighting) {
+			float sunZ, float sunScale, float ambientScale, float planeScale, HdSkyLighting lighting,
+			HdSeasonTheme season) {
 		this.lighting = lighting;
+		this.season = season == null ? HdSeasonTheme.NONE : season;
 		this.kind = kind;
 		this.regionX = regionX;
 		this.regionY = regionY;
@@ -162,7 +166,14 @@ public final class HdEnvironment {
 	HdEnvironment withLighting(HdSkyLighting light) {
 		if (light == null || kind != Kind.OUTDOOR) return this;
 		return new HdEnvironment(kind, regionX, regionY, plane, light.x, light.y, light.z,
-				sunScale, ambientScale, planeScale, light);
+				sunScale, ambientScale, planeScale, light, season);
+	}
+
+	HdEnvironment withSeason(HdSeasonTheme value) {
+		HdSeasonTheme selected = value == null ? HdSeasonTheme.NONE : value;
+		if (kind != Kind.OUTDOOR || selected == season) return this;
+		return new HdEnvironment(kind, regionX, regionY, plane, sunX, sunY, sunZ,
+				sunScale, ambientScale, planeScale, lighting, selected);
 	}
 
 	public Kind getKind() {
@@ -195,58 +206,53 @@ public final class HdEnvironment {
 
 	/** Effective sunlight multiplier: environment scale times plane scale. */
 	public float getEffectiveSunScale() {
-		return this.sunScale * this.planeScale;
+		return this.sunScale * this.planeScale * this.season.sunScale;
 	}
 
 	/** Effective ambient multiplier: environment scale times plane scale. */
 	public float getEffectiveAmbientScale() {
-		return this.ambientScale * this.planeScale;
+		return this.ambientScale * this.planeScale * this.season.ambientScale;
 	}
 
 	public float getSunTintR() {
-		if (lighting != null) return lighting.red;
-		return this.kind == Kind.UNDERWATER ? 0.55F : 1.00F;
+		float tint = lighting != null ? lighting.red : this.kind == Kind.UNDERWATER ? 0.55F : 1.00F;
+		return tint * season.sunR;
 	}
 
 	public float getSunTintG() {
-		if (lighting != null) return lighting.green;
-		return this.kind == Kind.UNDERWATER ? 0.85F : 0.95F;
+		float tint = lighting != null ? lighting.green : this.kind == Kind.UNDERWATER ? 0.85F : 0.95F;
+		return tint * season.sunG;
 	}
 
 	public float getSunTintB() {
-		if (lighting != null) return lighting.blue;
-		return this.kind == Kind.UNDERWATER ? 1.00F : 0.85F;
+		float tint = lighting != null ? lighting.blue : this.kind == Kind.UNDERWATER ? 1.00F : 0.85F;
+		return tint * season.sunB;
 	}
 
 	public float getAmbientTintR() {
-		if (lighting != null) return lighting.ambientR;
-		if (this.kind == Kind.UNDERWATER) {
-			return 0.75F;
-		}
-		return this.kind == Kind.INTERIOR ? 1.05F : 1.00F;
+		float tint = lighting != null ? lighting.ambientR : this.kind == Kind.UNDERWATER ? 0.75F
+				: this.kind == Kind.INTERIOR ? 1.05F : 1.00F;
+		return tint * season.ambientR;
 	}
 
 	public float getAmbientTintG() {
-		if (lighting != null) return lighting.ambientG;
-		if (this.kind == Kind.UNDERWATER) {
-			return 0.95F;
-		}
-		return this.kind == Kind.INTERIOR ? 1.00F : 1.02F;
+		float tint = lighting != null ? lighting.ambientG : this.kind == Kind.UNDERWATER ? 0.95F
+				: this.kind == Kind.INTERIOR ? 1.00F : 1.02F;
+		return tint * season.ambientG;
 	}
 
 	public float getAmbientTintB() {
-		if (lighting != null) return lighting.ambientB;
-		if (this.kind == Kind.UNDERWATER) {
-			return 1.15F;
-		}
-		return this.kind == Kind.INTERIOR ? 0.92F : 1.08F;
+		float tint = lighting != null ? lighting.ambientB : this.kind == Kind.UNDERWATER ? 1.15F
+				: this.kind == Kind.INTERIOR ? 0.92F : 1.08F;
+		return tint * season.ambientB;
 	}
 
 	public String describe() {
 		return "kind=" + this.kind + " region=" + this.regionX + "," + this.regionY
-			+ " plane=" + this.plane + " sun=" + round(this.sunX) + "," + round(this.sunY) + ","
-			+ round(this.sunZ) + " sunScale=" + round(getEffectiveSunScale())
-			+ " ambientScale=" + round(getEffectiveAmbientScale());
+				+ " plane=" + this.plane + " sun=" + round(this.sunX) + "," + round(this.sunY) + ","
+				+ round(this.sunZ) + " sunScale=" + round(getEffectiveSunScale())
+				+ " ambientScale=" + round(getEffectiveAmbientScale())
+				+ (season.isNone() ? "" : " season=" + season.resolved);
 	}
 
 	private static float round(float value) {

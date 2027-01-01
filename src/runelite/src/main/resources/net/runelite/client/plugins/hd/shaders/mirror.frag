@@ -28,6 +28,7 @@ uniform float shadowStrength;
 #include "point_light.glsl"
 #include "light_grid.glsl"
 #include "clouds.glsl"
+#include "season_ground.glsl"
 #include "lightning.glsl"
 #include "shadow_filter.glsl"
 
@@ -68,6 +69,7 @@ void main() {
 		bool ground = terrainScale != 0.0;
 		if (ground && n.y > 0.0) n = -n;
 		if (ground) rgb *= 1.0 - groundMoisture(world, -n.y).x;
+		if (ground) rgb = applySeasonGround(rgb, world, abs(n.y), seasonGround);
 		float diffuse = max(dot(n, ground ? -sunDir : modelSun), 0.0);
 		vec3 light = ambientColor + sunColor * diffuse * shadowVisibility(world) * cloudLight(world, sunDir) + localLights(n)
 				+ lightningGlow * (0.25 + 0.75 * abs(n.y));

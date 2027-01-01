@@ -96,6 +96,21 @@ class HdPluginTest {
 	}
 
 	@Test
+	void mapsSeasonalThemeAndHemisphere() {
+		HdSettings settings = HdPlugin.settingsFrom(new HdConfig() {
+			@Override public HdSettings.SeasonalTheme seasonalTheme() { return HdSettings.SeasonalTheme.AUTUMN; }
+			@Override public HdSettings.SeasonalHemisphere seasonalHemisphere() {
+				return HdSettings.SeasonalHemisphere.SOUTHERN;
+			}
+		}, true);
+		assertEquals(HdSettings.SeasonalTheme.AUTUMN, settings.seasonalTheme);
+		assertEquals(HdSettings.SeasonalHemisphere.SOUTHERN, settings.seasonalHemisphere);
+		HdSettings defaults = HdPlugin.settingsFrom(new HdConfig() {}, true);
+		assertEquals(HdSettings.SeasonalTheme.SUMMER, defaults.seasonalTheme);
+		assertEquals(HdSettings.SeasonalHemisphere.NORTHERN, defaults.seasonalHemisphere);
+	}
+
+	@Test
 	@DisplayName("plugin start maps config to an enabled request")
 	void settingsFrom_shouldEnableRequestedFeatures() {
 		HdSettings settings = HdPlugin.settingsFrom(config(true, false, false, false, 100, 100), true);

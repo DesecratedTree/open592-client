@@ -10,6 +10,7 @@ import org.lwjgl.opengl.GL13;
 final class HdMirrorLighting {
 	private final HdProgram program;
 	float rainIntensity;
+	HdSeasonTheme season = HdSeasonTheme.NONE;
 	private final int lit, scale, smooth, mode, gain;
 
 	HdMirrorLighting(HdProgram program) {
@@ -42,14 +43,17 @@ final class HdMirrorLighting {
 		program.uniform1i(smooth, 0);
 		program.uniform1f(scale, 0);
 		program.uniform1f(gain, 1);
+		program.setSeasonGround(0F, 0F);
 	}
 
 	void ground(GlToolkit gl, GlGroundLayer layer, HdGroundTextures pack, boolean normals) {
 		int texture = 0;
 		float repeat = 128, multiplier = 1;
+		int id = -1;
+		HdGroundTextures.Material replacement = null;
 		if (layer != null) {
-			int id = layer.anInt1647;
-			HdGroundTextures.Material replacement = pack == null ? null : HdGroundTextures.material(id);
+			id = layer.anInt1647;
+			replacement = pack == null ? null : HdGroundTextures.material(id);
 			repeat = HdTerrainMaterial.uvScale(layer.textureScale);
 			if (replacement != null) {
 				texture = pack.colourTexture(replacement);
@@ -67,5 +71,7 @@ final class HdMirrorLighting {
 		program.uniform1f(gain, multiplier);
 		program.uniform1f(scale, repeat);
 		program.uniform1i(smooth, normals ? 1 : 0);
+		boolean dirt = HdTerrainMaterial.isDirt(id);
+		program.setSeasonGround(season.snowCover(id, replacement, dirt), season.autumnCover(id, replacement, dirt));
 	}
 }

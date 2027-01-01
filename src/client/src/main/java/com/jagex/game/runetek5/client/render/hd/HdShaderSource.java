@@ -98,6 +98,10 @@ public final class HdShaderSource {
 				source = source.replace("#include \"atmosphere.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/atmosphere.glsl"));
 			}
+			if (source.contains("#include \"season_ground.glsl\"")) {
+				source = source.replace("#include \"season_ground.glsl\"",
+						load("net/runelite/client/plugins/hd/shaders/season_ground.glsl"));
+			}
 			if (source.contains("#include \"water_specular.glsl\"")) {
 				source = source.replace("#include \"water_specular.glsl\"",
 						load("net/runelite/client/plugins/hd/shaders/water_specular.glsl"));

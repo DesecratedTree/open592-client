@@ -38,6 +38,12 @@ Choose **Cloudy** or **Sunset** and try **Cloud shadows** at **40**. Moving clou
 
 The effect works independently of **Shadows**. Set the slider to **0** (the default) to restore the original sky and lighting. Clear, Moonlight, and native skyboxes ignore the slider.
 
+## Seasonal themes
+
+In **117 HD → Seasonal theme**, choose **Summer** (default), **Autumn**, **Winter**, or **Automatic**. Summer keeps the normal colors. Autumn adds warm golden fog and drier grass and paths. Winter adds cool blue fog and lighting, plus snow on shaded HD grass, dirt, path, and stone ground. Snow also appears in HD planar water reflections.
+
+**Automatic** uses the UTC calendar: September to November is Autumn, December to February is Winter, and March to August is Summer. **Seasonal hemisphere** shifts these months by six for the southern hemisphere. Seasonal ground cover needs **Terrain shading**. **Sunset** and **Moonlight** sky presets take priority over the seasonal lighting and fog palette, but snow and autumn ground colors still apply. Your custom fog color still wins. Roofs and models keep their native colors.
+
 ## Water caustics
 
 Enable **117 HD → Water** and try **Water caustics** at **65**. Moving patterns of sunlight appear on visible riverbeds in shallow outdoor water. Cloud shadows and dynamic shadows soften the light. Flat water without depth data, interiors, and deep water skip the effect. Set the slider to **0** (the default) to disable it.

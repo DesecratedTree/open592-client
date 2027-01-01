@@ -154,6 +154,59 @@ class HdPlanTest {
 		assertFalse(HdPlan.plan(noWater, SHADERS_ONLY).isWaterSpecular());
 	}
 
+	private static HdSettings seasonal(boolean terrain, boolean models, boolean water, HdSettings.Sky sky,
+			HdSettings.SeasonalTheme theme, HdSettings.SeasonalHemisphere hemisphere) {
+		return new HdSettings(true, terrain, models, water, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, sky, -1, 0, 0, 0, 0, 0, false,
+				theme, hemisphere);
+	}
+
+	@Test
+	@DisplayName("seasonal themes need shaders and an HD receiver")
+	void plan_shouldGateSeason() {
+		HdSettings winter = seasonal(true, false, false, HdSettings.Sky.NATIVE,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.NORTHERN);
+		HdPlan plan = HdPlan.plan(winter, SHADERS_ONLY);
+		assertTrue(plan.isSeason());
+		assertEquals("terrain,season", plan.describe());
+		assertTrue(plan.withoutSky().isSeason());
+		assertTrue(plan.withoutWater().isSeason());
+		assertTrue(plan.withoutShadows().isSeason());
+		assertTrue(plan.withoutPost().isSeason());
+		assertEquals(HdPlan.NONE, HdPlan.plan(winter, HdCapabilities.NONE));
+		assertFalse(HdPlan.plan(settingsSummer(), SHADERS_ONLY).isSeason());
+		HdSettings noReceiver = seasonal(false, false, false, HdSettings.Sky.NATIVE,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.NORTHERN);
+		assertEquals(HdPlan.NONE, HdPlan.plan(noReceiver, SHADERS_ONLY));
+		HdSettings skyOnly = seasonal(false, false, false, HdSettings.Sky.CLOUDY,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.NORTHERN);
+		HdPlan skyPlan = HdPlan.plan(skyOnly, SHADERS_ONLY);
+		assertTrue(skyPlan.isSky() && skyPlan.isSeason());
+		assertEquals("sky,season", skyPlan.describe());
+		assertFalse(skyPlan.withoutSky().isAnyEnabled());
+		HdSettings waterOnly = seasonal(false, false, true, HdSettings.Sky.NATIVE,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.NORTHERN);
+		HdPlan waterPlan = HdPlan.plan(waterOnly, SHADERS_ONLY);
+		assertTrue(waterPlan.isWater() && waterPlan.isSeason());
+		assertEquals("water,season", waterPlan.describe());
+		assertFalse(waterPlan.withoutWater().isAnyEnabled());
+	}
+
+	private static HdSettings settingsSummer() {
+		return seasonal(true, false, false, HdSettings.Sky.NATIVE,
+				HdSettings.SeasonalTheme.SUMMER, HdSettings.SeasonalHemisphere.NORTHERN);
+	}
+
+	@Test
+	@DisplayName("automatic season keeps the seasonal pass available across month changes")
+	void plan_shouldEnableAutomaticSeason() {
+		HdSettings northern = seasonal(true, false, false, HdSettings.Sky.NATIVE,
+				HdSettings.SeasonalTheme.AUTOMATIC, HdSettings.SeasonalHemisphere.NORTHERN);
+		assertTrue(HdPlan.plan(northern, SHADERS_ONLY).isSeason());
+		assertTrue(HdPlan.plan(seasonal(true, false, false, HdSettings.Sky.SUNSET,
+				HdSettings.SeasonalTheme.AUTUMN, HdSettings.SeasonalHemisphere.NORTHERN), SHADERS_ONLY).isSeason());
+	}
+
 	@Test
 	@DisplayName("models stay off when only terrain is requested")
 	void plan_shouldKeepModelsOff_whenNotRequested() {

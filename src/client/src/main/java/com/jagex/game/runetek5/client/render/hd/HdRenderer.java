@@ -69,6 +69,7 @@ final class HdRenderer {
 	private HdRain rain;
 	private HdLightning lightning = HdLightning.NONE;
 	private HdWaterSpecular waterSpecular = HdWaterSpecular.NONE;
+	private HdSeasonTheme season = HdSeasonTheme.NONE;
 
 	private HdShadowPass shadowPass;
 	private final HdShadowSelection selection = new HdShadowSelection();
@@ -347,8 +348,17 @@ final class HdRenderer {
 	private void applySkyLighting(GlToolkit gl, HdSettings settings) {
 		HdSkyLighting light = sky == null ? null : HdSkyLighting.select(settings.sky,
 				activeEnvironment.getKind(), GlMemoryPool.aClass242_1 != null);
-		activeEnvironment = activeEnvironment.withLighting(light);
-		gl.setHdFogColor(light == null ? settings.fogColor : light.fog(settings.fogColor));
+		HdSeasonTheme selected = activePlan.isSeason()
+				? HdSeasonTheme.select(settings, activeEnvironment.getKind(), Class4_Sub1_Sub11.aLong107)
+				: HdSeasonTheme.NONE;
+		this.season = selected;
+		// Ground cover still follows the season under Sunset and Moonlight; only
+		// the seasonal lighting and fog palette yields to those sky presets.
+		activeEnvironment = activeEnvironment.withLighting(light)
+				.withSeason(light == null ? selected : HdSeasonTheme.NONE);
+		int fog = light != null ? light.fog(settings.fogColor)
+				: settings.fogColor != HdSettings.NATIVE_FOG ? settings.fogColor : selected.fogColor();
+		gl.setHdFogColor(fog);
 	}
 
 	private void releaseRain() {
@@ -561,6 +571,8 @@ final class HdRenderer {
 	void prepareMirrorLighting(HdMirrorLighting lighting, HdProgram mirror) {
 		mirror.setClouds(sky == null ? null : sky.clouds);
 		mirror.setLightning(lightning);
+		mirror.setSeasonGround(0F, 0F);
+		lighting.season = season;
 		// The mirror pass saves and restores all texture bindings with glPushAttrib.
 		lighting.rainIntensity = rain == null ? 0 : rain.intensity;
 		if (lighting.rainIntensity > 0) rain.shelter.bind(mirror);
@@ -863,6 +875,7 @@ final class HdRenderer {
 				return true;
 			} catch (RuntimeException | LinkageError error) {
 				this.activePlan = this.activePlan.withoutWater();
+				applySkyLighting(gl, activeSettings);
 				this.status = this.activePlan.isAnyEnabled()
 						? "active (" + this.activePlan.describe() + ")" : "unavailable: water draw";
 				System.err.println("[117hd] water draw failed: " + error);
@@ -941,6 +954,8 @@ final class HdRenderer {
 			boolean path = HdTerrainMaterial.pathOverlay(materialId, material != null);
 			this.terrainProgram.setTerrainMaterial(normalStrength, texelSize, normals != null,
 					material, variants, path, dirt, uvScale, layer.hdOrder, roleData);
+			this.terrainProgram.setSeasonGround(season.snowCover(materialId, material, dirt),
+					season.autumnCover(materialId, material, dirt));
 			this.terrainProgram.setShadow(shadowActive ? this.shadowView : null);
 			terrainProgram.setNativeLightPass(layer.hasNativeLights());
 			applyPointLights(terrainProgram, groundLights(layer.hdPlane()));
@@ -1107,6 +1122,7 @@ final class HdRenderer {
 		releaseRain();
 		lightning = HdLightning.NONE;
 		waterSpecular = HdWaterSpecular.NONE;
+		season = HdSeasonTheme.NONE;
 		if (toolkit != null) toolkit.setHdFogColor(HdSettings.NATIVE_FOG);
 		releaseSky();
 		if (lightAtlas != null) lightAtlas.destroy();
@@ -1193,6 +1209,7 @@ final class HdRenderer {
 		sky = null;
 		lightning = HdLightning.NONE;
 		waterSpecular = HdWaterSpecular.NONE;
+		season = HdSeasonTheme.NONE;
 		lightAtlas = null;
 		waterScene = null;
 		post = null;

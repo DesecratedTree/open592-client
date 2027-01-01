@@ -24,7 +24,13 @@ public final class HdSettings {
 
 	public enum Sky { NATIVE, CLEAR, CLOUDY, SUNSET, MOONLIGHT }
 
+	public enum SeasonalTheme { SUMMER, AUTUMN, WINTER, AUTOMATIC }
+
+	public enum SeasonalHemisphere { NORTHERN, SOUTHERN }
+
 	public final Sky sky;
+	public final SeasonalTheme seasonalTheme;
+	public final SeasonalHemisphere seasonalHemisphere;
 	/** Unset overrides retain native region transitions. All RGB values including white are valid. */
 	public static final int NATIVE_FOG = -1;
 	public final int fogColor;
@@ -171,7 +177,21 @@ public final class HdSettings {
 			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
 			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
 			boolean waterSpecular) {
+		this(enabled, terrainShading, modelShading, water, shadows, sunStrength, ambientStrength,
+				groundTextures, bloom, colorGrading, fxaa, quality, pointLights, pointLightStrength,
+				ambientOcclusion, volumetricSunlight, sky, fogColor, groundMist, cloudShadows, rain, caustics,
+				lightning, waterSpecular, SeasonalTheme.SUMMER, SeasonalHemisphere.NORTHERN);
+	}
+
+	public HdSettings(boolean enabled, boolean terrainShading, boolean modelShading, boolean water,
+			boolean shadows, int sunStrength, int ambientStrength, boolean groundTextures,
+			boolean bloom, boolean colorGrading, boolean fxaa, Quality quality,
+			PointLights pointLights, int pointLightStrength, int ambientOcclusion, int volumetricSunlight, Sky sky,
+			int fogColor, int groundMist, int cloudShadows, int rain, int caustics, int lightning,
+			boolean waterSpecular, SeasonalTheme seasonalTheme, SeasonalHemisphere seasonalHemisphere) {
 		this.waterSpecular = waterSpecular;
+		this.seasonalTheme = seasonalTheme == null ? SeasonalTheme.SUMMER : seasonalTheme;
+		this.seasonalHemisphere = seasonalHemisphere == null ? SeasonalHemisphere.NORTHERN : seasonalHemisphere;
 		this.lightning = Math.max(0, Math.min(100, lightning));
 		this.caustics = Math.max(0, Math.min(100, caustics));
 		this.rain = Math.max(0, Math.min(100, rain));
@@ -263,6 +283,7 @@ public final class HdSettings {
 				&& colorGrading == that.colorGrading && fxaa == that.fxaa && quality == that.quality && sky == that.sky
 				&& fogColor == that.fogColor && groundMist == that.groundMist && cloudShadows == that.cloudShadows && rain == that.rain
 				&& caustics == that.caustics && lightning == that.lightning && waterSpecular == that.waterSpecular
+				&& seasonalTheme == that.seasonalTheme && seasonalHemisphere == that.seasonalHemisphere
 				&& ambientOcclusion == that.ambientOcclusion && volumetricSunlight == that.volumetricSunlight
 				&& this.terrainShading == that.terrainShading
 				&& this.modelShading == that.modelShading
@@ -291,6 +312,8 @@ public final class HdSettings {
 		result = 31 * result + caustics;
 		result = 31 * result + lightning;
 		result = 31 * result + (waterSpecular ? 1 : 0);
+		result = 31 * result + seasonalTheme.hashCode();
+		result = 31 * result + seasonalHemisphere.hashCode();
 		result = 31 * result + (this.terrainShading ? 1 : 0);
 		result = 31 * result + (this.modelShading ? 1 : 0);
 		result = 31 * result + (this.water ? 1 : 0);
@@ -305,7 +328,8 @@ public final class HdSettings {
 	@Override
 	public String toString() {
 		return "HdSettings{enabled=" + this.enabled
-				+ ", caustics=" + caustics + ", lightning=" + lightning + ", waterSpecular=" + waterSpecular + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
+				+ ", caustics=" + caustics + ", lightning=" + lightning + ", waterSpecular=" + waterSpecular
+				+ ", seasonalTheme=" + seasonalTheme + ", seasonalHemisphere=" + seasonalHemisphere + ", rain=" + rain + ", cloudShadows=" + cloudShadows + ", fogColor=" + fogColor + ", groundMist=" + groundMist + ", sky=" + sky + ", terrain=" + this.terrainShading
 				+ ", models=" + this.modelShading
 				+ ", water=" + this.water
 				+ ", shadows=" + this.shadows + ", pointLights=" + pointLights + ", pointLightStrength=" + pointLightStrength

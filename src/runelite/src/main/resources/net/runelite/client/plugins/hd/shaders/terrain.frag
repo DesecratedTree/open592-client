@@ -62,6 +62,7 @@ vec4 surfaceColour(vec2 uv) {
 }
 
 #include "atmosphere.glsl"
+#include "season_ground.glsl"
 #include "shadow_filter.glsl"
 
 #include "wet_ground.glsl"
@@ -126,6 +127,7 @@ void main() {
 		if (materialParams.x > 0.0 || nativeVariation > 0.0) slope.x = -slope.x;
 		normal = normalize(normal + (tangent * slope.x + bitangent * slope.y) * (materialParams.x > 0.0 ? 1.0 : normalStrength));
 	}
+	texel.rgb = applySeasonGround(texel.rgb, vTerrainPos, groundUp, seasonGround);
 	// 592 heights increase downwards. The sun and ground normal above
 	// are both flipped, so reverse the view axis for the same convention.
 	vec3 eye = normalize(vTerrainViewPos * gl_NormalMatrix);

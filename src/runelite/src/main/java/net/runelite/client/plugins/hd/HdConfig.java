@@ -206,6 +206,20 @@ public interface HdConfig extends Config
 		return 0;
 	}
 
+	@ConfigItem(keyName = "seasonalTheme", name = "Seasonal theme", position = 24,
+		description = "Choose summer, autumn or winter colors, fog and snow. Automatic follows the UTC calendar. Summer keeps the normal look.")
+	default HdSettings.SeasonalTheme seasonalTheme()
+	{
+		return HdSettings.SeasonalTheme.SUMMER;
+	}
+
+	@ConfigItem(keyName = "seasonalHemisphere", name = "Seasonal hemisphere", position = 25,
+		description = "Choose which hemisphere the Automatic seasonal theme uses.")
+	default HdSettings.SeasonalHemisphere seasonalHemisphere()
+	{
+		return HdSettings.SeasonalHemisphere.NORTHERN;
+	}
+
 	@ConfigItem(keyName = "quality", name = "Rendering quality", position = 10,
 		description = "Adjust bloom resolution, ambient occlusion and sunlight samples, and the shadow caster limit.")
 	default HdSettings.Quality quality()

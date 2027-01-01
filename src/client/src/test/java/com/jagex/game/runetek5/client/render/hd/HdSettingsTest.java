@@ -93,6 +93,28 @@ class HdSettingsTest {
 	}
 
 	@Test
+	@DisplayName("constructor carries seasonal theme and equality includes it")
+	void constructor_shouldCarrySeasonalTheme() {
+		HdSettings winter = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.SOUTHERN);
+		HdSettings same = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.SOUTHERN);
+		HdSettings northern = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false,
+				HdSettings.SeasonalTheme.WINTER, HdSettings.SeasonalHemisphere.NORTHERN);
+		assertEquals(winter, same);
+		assertEquals(winter.hashCode(), same.hashCode());
+		assertNotEquals(winter, northern);
+		assertTrue(winter.toString().contains("seasonalTheme=WINTER"));
+		HdSettings nulls = new HdSettings(true, true, false, false, false, 100, 100,
+				false, false, false, false, null, null, 100, 0, 0, null, -1, 0, 0, 0, 0, 0, false, null, null);
+		assertEquals(HdSettings.SeasonalTheme.SUMMER, nulls.seasonalTheme);
+		assertEquals(HdSettings.SeasonalHemisphere.NORTHERN, nulls.seasonalHemisphere);
+	}
+
+	@Test
 	@DisplayName("equal values compare equal and differ when any toggle changes")
 	void equals_shouldCompareAllFields() {
 		HdSettings a = new HdSettings(true, true, false, false, false, 80, 60);

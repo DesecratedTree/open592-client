@@ -18,8 +18,9 @@ public final class HdPlan {
 	private static final boolean RAIN_IMPLEMENTED = true;
 	private static final boolean LIGHTNING_IMPLEMENTED = true;
 	private static final boolean WATER_SPECULAR_IMPLEMENTED = true;
+	private static final boolean SEASON_IMPLEMENTED = true;
 
-	public static final HdPlan NONE = new HdPlan(false, false, false, false, false, false, false, false, false, false, false);
+	public static final HdPlan NONE = new HdPlan(false, false, false, false, false, false, false, false, false, false, false, false);
 
 	private final boolean terrain;
 
@@ -36,9 +37,11 @@ public final class HdPlan {
 	private final boolean rain;
 	private final boolean lightning;
 	private final boolean waterSpecular;
+	private final boolean season;
 
 	private HdPlan(boolean terrain, boolean models, boolean water, boolean shadows, boolean lights, boolean post,
-			boolean sky, boolean fog, boolean rain, boolean lightning, boolean waterSpecular) {
+			boolean sky, boolean fog, boolean rain, boolean lightning, boolean waterSpecular, boolean season) {
+		this.season = season;
 		this.waterSpecular = waterSpecular;
 		this.lightning = lightning;
 		this.rain = rain;
@@ -73,8 +76,10 @@ public final class HdPlan {
 		boolean lightning = LIGHTNING_IMPLEMENTED && settings.lightning > 0 && settings.rain > 0
 				&& capabilities.supportsGpuShaders() && (terrain || models || water || sky);
 		boolean waterSpecular = WATER_SPECULAR_IMPLEMENTED && settings.waterSpecular && water;
+		boolean season = SEASON_IMPLEMENTED && settings.seasonalTheme != HdSettings.SeasonalTheme.SUMMER
+				&& capabilities.supportsGpuShaders() && (terrain || models || water || sky);
 		return new HdPlan(terrain, models, water, shadows, lights, post, sky,
-				settings.fogColor != HdSettings.NATIVE_FOG, rain, lightning, waterSpecular);
+				settings.fogColor != HdSettings.NATIVE_FOG, rain, lightning, waterSpecular, season);
 	}
 
 	boolean isRain() {
@@ -82,7 +87,11 @@ public final class HdPlan {
 	}
 
 	HdPlan withoutRain() {
-		return new HdPlan(terrain, models, water, shadows, lights, post, sky, fog, false, false, waterSpecular);
+		return new HdPlan(terrain, models, water, shadows, lights, post, sky, fog, false, false, waterSpecular, season);
+	}
+
+	boolean isSeason() {
+		return season;
 	}
 
 	boolean isLightning() {
@@ -95,7 +104,7 @@ public final class HdPlan {
 
 	HdPlan withoutSky() {
 		return new HdPlan(terrain, models, water, shadows, lights, post, false, fog, rain,
-				lightning && (terrain || models || water), false);
+				lightning && (terrain || models || water), false, season && (terrain || models || water));
 	}
 
 	public boolean isTerrain() {
@@ -108,7 +117,7 @@ public final class HdPlan {
 
 	HdPlan withoutWater() {
 		return new HdPlan(terrain, models, false, shadows, lights && (terrain || models), post, sky, fog, rain,
-				lightning && (terrain || models || sky), false);
+				lightning && (terrain || models || sky), false, season && (terrain || models || sky));
 	}
 
 	boolean isWaterSpecular() {
@@ -132,7 +141,7 @@ public final class HdPlan {
 		if (!this.shadows) {
 			return this;
 		}
-		return new HdPlan(this.terrain, this.models, this.water, false, this.lights, post, sky, fog, rain, lightning, waterSpecular);
+		return new HdPlan(this.terrain, this.models, this.water, false, this.lights, post, sky, fog, rain, lightning, waterSpecular, season);
 	}
 
 	boolean postProcessing() {
@@ -140,12 +149,12 @@ public final class HdPlan {
 	}
 
 	HdPlan withoutPost() {
-		return new HdPlan(terrain, models, water, shadows, lights, false, sky, fog, rain, lightning, waterSpecular);
+		return new HdPlan(terrain, models, water, shadows, lights, false, sky, fog, rain, lightning, waterSpecular, season);
 	}
 
 	public boolean isAnyEnabled() {
 		return this.terrain || this.models || this.water || this.shadows || this.lights || post || sky || fog
-				|| rain || lightning || waterSpecular;
+				|| rain || lightning || waterSpecular || season;
 	}
 
 	public String describe() {
@@ -161,6 +170,7 @@ public final class HdPlan {
 		append(builder, "fog", fog);
 		append(builder, "rain", rain);
 		append(builder, "lightning", lightning);
+		append(builder, "season", season);
 		return builder.toString();
 	}
 
@@ -190,7 +200,7 @@ public final class HdPlan {
 				&& this.lights == that.lights
 				&& this.post == that.post
 				&& sky == that.sky && fog == that.fog && rain == that.rain && lightning == that.lightning
-				&& waterSpecular == that.waterSpecular;
+				&& waterSpecular == that.waterSpecular && season == that.season;
 	}
 
 	@Override
@@ -205,7 +215,8 @@ public final class HdPlan {
 		result = 31 * result + (fog ? 1 : 0);
 		result = 31 * result + (rain ? 1 : 0);
 		result = 31 * result + (lightning ? 1 : 0);
-		return 31 * result + (waterSpecular ? 1 : 0);
+		result = 31 * result + (waterSpecular ? 1 : 0);
+		return 31 * result + (season ? 1 : 0);
 	}
 
 	@Override

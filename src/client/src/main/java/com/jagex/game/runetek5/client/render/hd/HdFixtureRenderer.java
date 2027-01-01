@@ -235,6 +235,7 @@ final class HdFixtureRenderer {
 		program.bind();
 		program.setLighting(settings, HdFixture.ENVIRONMENT);
 		program.setLightning(HdLightning.NONE);
+		program.setSeasonGround(0F, 0F);
 		if (terrain) {
 			program.setTerrainMaterial(0.0F, 0.0F, false);
 		} else {
